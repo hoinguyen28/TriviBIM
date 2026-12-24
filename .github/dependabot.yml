@@ -1,0 +1,49 @@
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "ci(deps)"
+
+  - package-ecosystem: "nuget"
+    directories:
+      - "/src/*"
+      - "/tests/*"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    groups:
+      nuget-dependencies:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+    ignore:
+      # Major upgrades (Roslyn 5.x, .NET 11 packages, MCP SDK 2.x, etc.) are done deliberately.
+      - dependency-name: "*"
+        update-types:
+          - "version-update:semver-major"
+      # Revit API packages are pinned per host year (2022..2027).
+      - dependency-name: "Nice3point.Revit.Api.*"
+      # Roslyn 4.14+ requires System.Collections.Immutable 9.0, which Revit 2025/2026 (.NET 8) hosts do not provide.
+      - dependency-name: "Microsoft.CodeAnalysis.*"
+        versions:
+          - ">= 4.14.0"
+      # Pinned (2026-12-09): Revit 2022-2027 preload older Newtonsoft.Json (11.0.2 on R22; 13.0.1 on R24/R26/R27).
+      # Newtonsoft.Json 13.0.4 added JToken.ToString(Formatting); compiling plugin shells against 13.0.4+
+      # binds single-arg ToString(Formatting) calls to that overload and throws MissingMethodException inside Revit.
+      - dependency-name: "Newtonsoft.Json"
+        versions:
+          - ">= 13.0.4"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(deps)"

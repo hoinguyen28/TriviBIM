@@ -1,0 +1,15 @@
+HCMcp
+Modified copy of rvt-mcp v2.6.1 (commit dc3ff7e), Copyright 2026 Khoa Le,
+https://github.com/bimwright/rvt-mcp, licensed under the Apache License 2.0
+(see LICENSE).
+
+Changes made by HC in December 2026:
+- Renamed the product, namespaces, assemblies, executable, data folder,
+  environment variables, pipe names and add-in ids in source, scripts, tests
+  and docs. Every file that contained the old names was changed.
+- Replaced the window icons, wordmark and Setup images with the HC logo.
+- Removed the update check, feedback, issue and download links that led to the
+  upstream project.
+
+README*, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, server.json and
+smithery.yaml are the unmodified upstream files and describe rvt-mcp.

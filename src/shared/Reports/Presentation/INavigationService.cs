@@ -1,0 +1,65 @@
+using System;
+using System.Collections.Generic;
+using HCMcp.Plugin.Reports.Model;
+
+namespace HCMcp.Plugin.Reports.Presentation
+{
+    public interface INavigationService
+    {
+        void Navigate(ReportNavigationRequest request);
+        event EventHandler<ReportNavigationRequest> Started;
+        event EventHandler<ReportNavigationResult> Completed;
+        void ToggleQuickPreview(ReportQuickPreviewRequest request);
+        event EventHandler<ReportQuickPreviewResult> QuickPreviewChanged;
+    }
+
+    public sealed class ReportNavigationRequest : EventArgs
+    {
+        internal long TraceId { get; set; }
+        internal long QueuedTimestamp { get; set; }
+        public ReportDocument Document { get; set; }
+        public IReadOnlyList<ReportElement> Elements { get; set; }
+        public ReportView ViewHint { get; set; }
+        public double ZoomFactor { get; set; } = 1.0;
+    }
+
+    public enum ReportNavigationOutcome
+    {
+        Selected, ViewActivated, ElementsGone, NoGraphics, NoViewFound, NotMatched, Failed
+    }
+
+    public sealed class ReportNavigationResult : EventArgs
+    {
+        public ReportNavigationOutcome Outcome { get; set; }
+        public int SelectedCount { get; set; }
+        public int MissingCount { get; set; }
+        public string ViewName { get; set; }
+    }
+
+    public sealed class ReportQuickPreviewRequest : EventArgs
+    {
+        internal long TraceId { get; set; }
+        internal long QueuedTimestamp { get; set; }
+        public string ReportId { get; set; }
+        public ReportDocument Document { get; set; }
+        public IReadOnlyList<ReportElement> Elements { get; set; }
+        public double ZoomFactor { get; set; } = 1.0;
+        public bool RestoreOnly { get; set; }
+    }
+
+    public enum ReportQuickPreviewOutcome
+    {
+        Isolated, Restored, NoVisibleElements, UnsupportedView, NotMatched, Failed
+    }
+
+    public sealed class ReportQuickPreviewResult : EventArgs
+    {
+        public ReportQuickPreviewOutcome Outcome { get; set; }
+        public string ReportId { get; set; }
+        public int IsolatedCount { get; set; }
+        public int MissingCount { get; set; }
+        public string ViewName { get; set; }
+        public bool IsActive { get; set; }
+        public bool Silent { get; set; }
+    }
+}

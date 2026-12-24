@@ -1,0 +1,18 @@
+using Autodesk.Revit.Attributes;
+using Autodesk.Revit.DB;
+using Autodesk.Revit.UI;
+using HCMcp.Plugin.Views.Settings;
+
+namespace HCMcp.Plugin.Commands
+{
+    [Transaction(TransactionMode.Manual)]
+    public sealed class ShowToolsCommand : IExternalCommand
+    {
+        public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)
+        {
+            if (App.Instance == null) return Result.Failed;
+            App.Instance.ShowOrFocusSettingsWindow(SettingsTab.Tools);
+            return Result.Succeeded;
+        }
+    }
+}

@@ -1,0 +1,1027 @@
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Interop;
+using System.Windows.Threading;
+using Microsoft.Win32;
+using HCMcp.Plugin.Localization;
+
+namespace HCMcp.Plugin.Views.Toast
+{
+    /// <summary>
+    /// Reconciles the WPF toast surface with the pure <see cref="ActivityAggregator"/>
+    /// state machine. There is deliberately one window slot: the aggregator owns the
+    /// card lifetime and the manager owns only WPF objects and their dispatcher timer.
+    /// </summary>
+    internal sealed class McpToastManager
+    {
+        private const int TickMilliseconds = 100;
+        // Live tool bursts coalesce to at most ~16 Hz (~60 ms) while single/idle calls render immediately (0 ms delay).
+        private const int BurstRenderIntervalMs = 60;
+        private static readonly long BurstRenderIntervalTicks = (long)(BurstRenderIntervalMs / 1000.0 * System.Diagnostics.Stopwatch.Frequency);
+
+        private readonly Dispatcher _dispatcher;
+        private readonly ActivityAggregator _aggregator;
+        private readonly Func<bool> _isFrameUsable;
+        private readonly Action<string> _onOpenReport;
+        private readonly Action _onOpenSettings;
+        private readonly Func<bool> _showBranding;
+        private readonly Func<int> _glassOpacity;
+        private readonly Func<bool> _darkTheme;
+        private readonly Func<string> _instanceIdentity;
+        private readonly Func<bool> _motionEnabled;
+        private readonly DispatcherTimer _timer;
+        private readonly DispatcherTimer _burstTimer;
+        private long _lastRenderTimestamp;
+        private bool _burstRenderPending;
+        private McpToastWindow _window;
+        private IntPtr _ownerHandle;
+        private readonly Func<ToastPositionOptions> _positionOptions;
+        private readonly Action<ToastPositionOptions> _positionChanged;
+        private readonly Func<Tuple<ToastBounds, ToastBounds>> _geometry;
+        private readonly Func<IReadOnlyList<ToastBounds>> _workAreas;
+        private readonly Func<Point> _cursorPosition;
+        private readonly Func<bool> _isPaused;
+        private readonly Func<bool, bool> _setPaused;
+        private double _compactHeight;
+        private bool _growUp;
+        private IReadOnlyList<ToastBounds> _dragWorkAreas;
+        private IReadOnlyList<ToastBounds> _dragMonitorsPx;
+        private IReadOnlyList<ToastBounds> _cachedMonitorsPx;
+        private bool _renderDeferredDuringDrag;
+        private McpToastWindow _lastPosWindow;
+        private ToastBounds _lastPosOwnerPx;
+        private double _lastPosWidthPx;
+        private double _lastPosHeightPx;
+        private double _lastPosBasisPx;
+        private double _lastPosDipPerPx;
+        private bool _lastPosGrowUp;
+        private bool _lastPosRight;
+        private bool _lastPosBottom;
+        private bool _lastPosDragEnabled;
+        private double? _lastPosOffsetX;
+        private double? _lastPosOffsetY;
+        private int _lastTargetLeftPx;
+        private int _lastTargetTopPx;
+
+        /// <param name="isFrameUsable">
+        /// Returns whether the owner frame can display an activity card. The callback is
+        /// evaluated on the toast dispatcher by the timer; it must be cheap and must not
+        /// call back into this manager. A missing callback means that the frame is usable.
+        /// </param>
+        /// <param name="instanceIdentity">
+        /// Card title identifying this Revit instance so cards from parallel
+        /// Revit processes can be told apart, plus the agent of the latest call.
+        /// Evaluated when a card is created or updated; null/empty falls back to the product name.
+        /// </param>
+        /// <param name="isPaused">Whether toasts are paused for today; the expanded card then offers Resume.</param>
+        /// <param name="setPaused">
+        /// Pause (true) or resume (false) from the expanded card; returns the resulting state. Null hides the button.
+        /// </param>
+        /// <param name="motionEnabled">
+        /// Passed to each card window; null follows the Windows animation setting.
+        /// </param>
+        public McpToastManager(
+            Dispatcher dispatcher,
+            ActivityAggregator aggregator,
+            Func<bool> isFrameUsable = null,
+            Action<string> onOpenReport = null,
+            Func<bool> showBranding = null,
+            Func<string> instanceIdentity = null,
+            Func<bool> motionEnabled = null,
+            Func<ToastPositionOptions> positionOptions = null,
+            Action<ToastPositionOptions> positionChanged = null,
+            Func<Tuple<ToastBounds, ToastBounds>> geometry = null,
+            Func<Point> cursorPosition = null,
+            Func<bool> isPaused = null,
+            Func<bool, bool> setPaused = null,
+            Func<int> glassOpacity = null,
+            Func<bool> darkTheme = null,
+            Action onOpenSettings = null,
+            Func<IReadOnlyList<ToastBounds>> workAreas = null)
+        {
+            _dispatcher = dispatcher ?? throw new ArgumentNullException(nameof(dispatcher));
+            _aggregator = aggregator ?? throw new ArgumentNullException(nameof(aggregator));
+            _isFrameUsable = isFrameUsable ?? (() => true);
+            _onOpenReport = onOpenReport;
+            _onOpenSettings = onOpenSettings;
+            _showBranding = showBranding ?? (() => true);
+            _glassOpacity = glassOpacity ?? (() => PreferenceValues.DefaultToastOpacityPercent);
+            _darkTheme = darkTheme ?? (() => false);
+            _instanceIdentity = instanceIdentity ?? (() => null);
+            _motionEnabled = motionEnabled;
+            _positionOptions = positionOptions ?? (() => new ToastPositionOptions());
+            _positionChanged = positionChanged;
+            _geometry = geometry;
+            _workAreas = workAreas;
+            _cursorPosition = cursorPosition;
+            _isPaused = isPaused;
+            _setPaused = setPaused;
+
+            _timer = new DispatcherTimer(DispatcherPriority.Background, _dispatcher)
+            {
+                Interval = TimeSpan.FromMilliseconds(TickMilliseconds)
+            };
+            _timer.Tick += OnTimerTick;
+            _burstTimer = new DispatcherTimer(DispatcherPriority.Background, _dispatcher)
+            {
+                Interval = TimeSpan.FromMilliseconds(BurstRenderIntervalMs)
+            };
+            _burstTimer.Tick += OnBurstTimerTick;
+            L.Changed += OnLanguageChanged;
+            SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
+        }
+
+        public void SetOwnerHandle(IntPtr hwnd)
+        {
+            if (hwnd != IntPtr.Zero)
+                _ownerHandle = hwnd;
+        }
+
+        /// <summary>Apply the current branding preference to the open card, if any.</summary>
+        public void ApplyShowBranding()
+        {
+            EnsureDispatcher();
+            _window?.SetShowBranding(_showBranding());
+        }
+
+        /// <summary>Apply the current glass background opacity to the open card, if any.</summary>
+        public void ApplyGlassOpacity()
+        {
+            EnsureDispatcher();
+            _window?.SetGlassOpacity(_glassOpacity());
+        }
+
+        /// <summary>Apply the resolved dark/light glass appearance to the open card, if any.</summary>
+        public void ApplyDarkTheme()
+        {
+            EnsureDispatcher();
+            _window?.SetDarkTheme(_darkTheme());
+        }
+
+        /// <summary>Re-anchor the open card after the corner, drag or offset preference changed.</summary>
+        public void ApplyPosition()
+        {
+            EnsureDispatcher();
+            if (_window == null)
+                return;
+            _window.CancelHeaderDrag();
+            _growUp = _positionOptions().Bottom;
+            PositionWindow(_window, animate: true);
+        }
+
+        /// <summary>
+        /// Coalesces high-frequency live tool bursts to ~16 Hz (60 ms) so Revit's UI thread never repaints
+        /// 50+ times/second during batch agent calls. Idle or first calls render immediately with 0 ms delay,
+        /// and every burst's final state is guaranteed to render on the trailing edge.
+        /// </summary>
+        public void ScheduleRender()
+        {
+            EnsureDispatcher();
+            var now = System.Diagnostics.Stopwatch.GetTimestamp();
+            if (_window == null || _lastRenderTimestamp == 0 || now - _lastRenderTimestamp >= BurstRenderIntervalTicks)
+            {
+                Render();
+                return;
+            }
+            _burstRenderPending = true;
+            if (!_burstTimer.IsEnabled)
+                _burstTimer.Start();
+        }
+
+        private void OnBurstTimerTick(object sender, EventArgs e)
+        {
+            _burstTimer.Stop();
+            if (!_burstRenderPending)
+                return;
+            _burstRenderPending = false;
+            Render();
+        }
+
+        /// <summary>
+        /// Reconciles the single WPF window to the aggregator's current render state.
+        /// Call this after a mutator returns true. Calling it more often is safe because
+        /// <see cref="ActivityAggregator.TakeRender"/> always reads current state.
+        /// </summary>
+        public void Render()
+        {
+            EnsureDispatcher();
+            _burstRenderPending = false;
+            if (_burstTimer.IsEnabled)
+                _burstTimer.Stop();
+            _lastRenderTimestamp = System.Diagnostics.Stopwatch.GetTimestamp();
+
+            var render = _aggregator.TakeRender();
+            if (_window != null && _window.IsDragging)
+            {
+                if (render.Phase == ActivityCardPhase.Visible && render.Card != null && _window.CardId == render.Card.CardId)
+                {
+                    ReconcileVisible(render.Card);
+                    return;
+                }
+                // Never destroy or park the window while the user is dragging it; reconcile on drag end.
+                _renderDeferredDuringDrag = true;
+                return;
+            }
+            switch (render.Phase)
+            {
+                case ActivityCardPhase.Visible:
+                    ReconcileVisible(render.Card);
+                    return;
+
+                case ActivityCardPhase.Closing:
+                    ReconcileClosing(render.Card);
+                    return;
+
+                default:
+                    ForceCloseWindow();
+                    StopTimerIfNoWindow();
+                    return;
+            }
+        }
+
+        /// <summary>
+        /// Allows the host/Idling path to supply an explicit frame usability result.
+        /// The timer uses the configured callback and calls this overload internally.
+        /// </summary>
+        internal void Tick(bool frameUsable)
+        {
+            EnsureDispatcher();
+            if (_window == null)
+                return;
+
+            if (_window != null && !_window.IsDragging)
+                _window.ReconcilePointerOutside();
+            if (_aggregator.Tick(frameUsable))
+                Render();
+            // Follow the owner when it moves or resizes, except while the user is dragging.
+            if (_window != null && !_window.IsDragging && !_window.IsPositionAnimating)
+                PositionWindow(_window);
+        }
+
+        /// <summary>
+        /// Closes the current window synchronously. This is used during Revit shutdown,
+        /// before the dispatcher is torn down, and is also safe for a normal dismiss-all.
+        /// </summary>
+        public void DismissAllImmediate()
+        {
+            EnsureDispatcher();
+
+            _timer.Stop();
+            _burstTimer.Stop();
+            _burstRenderPending = false;
+            _dragWorkAreas = null;
+            _dragMonitorsPx = null;
+            _lastPosWindow = null;
+            _renderDeferredDuringDrag = false;
+            var window = _window;
+            _window = null; // Ignore the close callback from this forced close.
+
+            if (window != null)
+            {
+                window.SizeChanged -= OnWindowSizeChanged;
+                try { window.CloseImmediate(); }
+                catch { }
+            }
+
+            // A dismissed card must not be resurrected by a render that was posted
+            // before DismissAllImmediate ran. Reset is idempotent and clears Pending too.
+            _aggregator.Reset();
+            // Reset claims a render request so a concurrent/late notifier cannot leave
+            // the coalescing flag stuck with no posted render left to drain it.
+            _aggregator.TakeRender();
+        }
+
+        /// <summary>Detach global localization and display subscriptions before the host dies.</summary>
+        public void Dispose()
+        {
+            L.Changed -= OnLanguageChanged;
+            SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
+            if (_dispatcher.CheckAccess())
+            {
+                _timer.Stop();
+                _burstTimer.Stop();
+            }
+        }
+
+        private void OnDisplaySettingsChanged(object sender, EventArgs e)
+        {
+            _cachedMonitorsPx = null;
+            _lastPosWindow = null;
+        }
+
+        private void ReconcileVisible(ActivitySnapshot card)
+        {
+            if (card == null)
+            {
+                ForceCloseWindow();
+                StopTimerIfNoWindow();
+                return;
+            }
+
+            if (_window != null && _window.CardId == card.CardId)
+            {
+                // Updating an existing card must not replay its enter/brand animation or
+                // alter its measured height.
+                _window.Update(card);
+                // The latest call may come from another agent.
+                _window.SetIdentityTitle(_instanceIdentity());
+                EnsureTimer();
+                return;
+            }
+
+            // A result arriving while the old card fades starts a new CardId. Force-close
+            // the old HWND first so there can never be two topmost windows.
+            ForceCloseWindow();
+            CreateWindow(card);
+        }
+
+        private void ReconcileClosing(ActivitySnapshot card)
+        {
+            if (card == null)
+            {
+                StopTimerIfNoWindow();
+                return;
+            }
+
+            if (_window != null && _window.CardId == card.CardId)
+            {
+                // BeginClose is idempotent in the window. Repeated stale renders cannot
+                // restart or reverse the fade.
+                _window.BeginClose();
+                EnsureTimer();
+                return;
+            }
+
+            // Pending render for a card whose window was already closed (or replaced).
+            // Complete the aggregator transition immediately; a late callback from an
+            // older window is ignored by OnWindowClosed's identity + CardId fence.
+            ForceCloseWindow();
+            _aggregator.CardClosed(card.CardId);
+            StopTimerIfNoWindow();
+        }
+
+        private void CreateWindow(ActivitySnapshot card)
+        {
+            var window = new McpToastWindow(
+                card,
+                OnWindowClosed,
+                OnDismissRequested,
+                OnReportClicked,
+                OnPointerEntered,
+                OnPointerLeft,
+                motionEnabled: _motionEnabled,
+                cursorPosition: _cursorPosition,
+                instanceIdentity: _instanceIdentity(),
+                isPaused: _isPaused,
+                setPaused: _setPaused,
+                onOpenSettings: _onOpenSettings != null ? (Action)OnSettingsClicked : null,
+                isDark: _darkTheme(),
+                glassOpacity: _glassOpacity(),
+                showBranding: _showBranding());
+
+            _window = window;
+            _lastPosWindow = null;
+            if (window.CompactHeight > 0)
+            {
+                _compactHeight = window.CompactHeight;
+            }
+            else
+            {
+                var surface = (FrameworkElement)window.Content;
+                surface.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                _compactHeight = surface.DesiredSize.Height;
+            }
+            _growUp = _positionOptions().Bottom;
+            window.PrepareExpansion = extra => PrepareExpansion(window, extra);
+            window.DragStarted = () => OnDragStarted(window);
+            window.ConstrainDrag = point => ConstrainDrag(window, point);
+            if (_geometry == null)
+                window.ConstrainDragPixels = (pointPx, pointerPx) => ConstrainDragPixels(window, pointPx, pointerPx);
+            window.DragCompleted = point => SaveDrag(window, point);
+            window.DragEnded = () => OnDragEnded(window);
+            window.SizeChanged += OnWindowSizeChanged;
+            AttachOwner(window);
+
+            // WPF initializes Window.Top/Left to NaN. Set finite coordinates before Show
+            // so an early Loaded/close callback cannot animate from an invalid value.
+            PositionWindow(window);
+            window.CapturePointerBaseline();
+            window.Show();
+            if (_geometry == null)
+                PositionWindow(window);
+            window.PlayEnterAnimation();
+            EnsureTimer();
+        }
+
+        private void OnTimerTick(object sender, EventArgs e)
+        {
+            if (_window == null)
+            {
+                _timer.Stop();
+                return;
+            }
+
+            bool frameUsable;
+            try { frameUsable = _isFrameUsable(); }
+            catch { frameUsable = true; }
+            Tick(frameUsable);
+        }
+
+        private void OnLanguageChanged(object sender, EventArgs e)
+        {
+            if (_dispatcher.HasShutdownStarted || _dispatcher.HasShutdownFinished)
+                return;
+
+            void Refresh()
+            {
+                if (_window != null)
+                    _window.RefreshLocalization();
+            }
+
+            try
+            {
+                if (_dispatcher.CheckAccess())
+                    Refresh();
+                else
+                    _dispatcher.BeginInvoke(DispatcherPriority.DataBind, new Action(Refresh));
+            }
+            catch
+            {
+                // The watcher can race Revit/WPF shutdown. A stale toast is safer
+                // than surfacing an exception from a best-effort localization refresh.
+            }
+        }
+
+        private void OnWindowClosed(McpToastWindow window, long cardId)
+        {
+            EnsureDispatcher();
+            if (!ReferenceEquals(_window, window) || window.CardId != cardId)
+                return;
+
+            window.SizeChanged -= OnWindowSizeChanged;
+            _dragWorkAreas = null;
+            _dragMonitorsPx = null;
+            _lastPosWindow = null;
+            _renderDeferredDuringDrag = false;
+            _window = null;
+            _aggregator.CardClosed(cardId);
+            StopTimerIfNoWindow();
+        }
+
+        private void OnDismissRequested(long cardId)
+        {
+            EnsureDispatcher();
+            if (_window == null || _window.CardId != cardId)
+                return;
+
+            if (_aggregator.Dismiss(cardId))
+                Render();
+        }
+
+        private void OnPointerEntered(long cardId)
+        {
+            EnsureDispatcher();
+            if (_window != null && _window.CardId == cardId && _aggregator.PointerEntered(cardId))
+                Render();
+        }
+
+        private void OnPointerLeft(long cardId)
+        {
+            EnsureDispatcher();
+            if (_window != null && _window.CardId == cardId)
+                _aggregator.PointerLeft(cardId);
+        }
+
+        private void ForceCloseWindow()
+        {
+            var window = _window;
+            if (window == null)
+                return;
+
+            _window = null;
+            _dragWorkAreas = null;
+            _dragMonitorsPx = null;
+            _lastPosWindow = null;
+            _renderDeferredDuringDrag = false;
+            window.SizeChanged -= OnWindowSizeChanged;
+            try { window.CloseImmediate(); }
+            catch { }
+            StopTimerIfNoWindow();
+        }
+
+        /// <summary>A report row of the expanded card was clicked. The host opens that report; the card stays open.</summary>
+        private void OnReportClicked(string reportId)
+        {
+            EnsureDispatcher();
+            if (_window == null || string.IsNullOrEmpty(reportId))
+                return;
+            try { _onOpenReport?.Invoke(reportId); }
+            catch { }
+        }
+
+        /// <summary>The Settings button of the expanded card was clicked. The host opens Settings on the Toast tab; the card stays open.</summary>
+        private void OnSettingsClicked()
+        {
+            EnsureDispatcher();
+            if (_window == null)
+                return;
+            try { _onOpenSettings?.Invoke(); }
+            catch { }
+        }
+
+        private void EnsureTimer()
+        {
+            if (!_timer.IsEnabled && _window != null)
+                _timer.Start();
+        }
+
+        private void StopTimerIfNoWindow()
+        {
+            if (_window == null)
+                _timer.Stop();
+        }
+
+        private void AttachOwner(McpToastWindow window)
+        {
+            var owner = GetValidOwnerHandle();
+            if (owner == IntPtr.Zero)
+                return;
+
+            try
+            {
+                new WindowInteropHelper(window).Owner = owner;
+            }
+            catch
+            {
+                // Best-effort — positioning still works without WPF ownership.
+            }
+        }
+
+        private void OnWindowSizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            if (ReferenceEquals(sender, _window) && !_window.IsDragging)
+                PositionWindow(_window);
+        }
+
+        /// <summary>Owner rectangle and the work area of the monitor holding it, both in DIPs.</summary>
+        private Tuple<ToastBounds, ToastBounds> GetGeometry()
+        {
+            if (_geometry != null)
+                return _geometry();
+
+            var owner = GetValidOwnerHandle();
+            var work = SystemParameters.WorkArea;
+            var ownerBounds = new ToastBounds(0, 0, work.Width, work.Height);
+            var workBounds = new ToastBounds(work.Left, work.Top, work.Width, work.Height);
+            if (owner != IntPtr.Zero && GetWindowRect(owner, out var rect))
+            {
+                GetOwnerDpiScale(owner, out var x, out var y);
+                ownerBounds = new ToastBounds(rect.Left * x, rect.Top * y,
+                    (rect.Right - rect.Left) * x, (rect.Bottom - rect.Top) * y);
+                var monitor = MonitorFromWindow(owner, 2);
+                var info = new MONITORINFO { Size = Marshal.SizeOf(typeof(MONITORINFO)) };
+                if (monitor != IntPtr.Zero && GetMonitorInfo(monitor, ref info))
+                    workBounds = new ToastBounds(info.Work.Left * x, info.Work.Top * y,
+                        (info.Work.Right - info.Work.Left) * x, (info.Work.Bottom - info.Work.Top) * y);
+            }
+            return Tuple.Create(ownerBounds, workBounds);
+        }
+
+        private static double WindowWidth(McpToastWindow window) =>
+            window.ActualWidth > 0 ? window.ActualWidth : ((FrameworkElement)window.Content).DesiredSize.Width;
+
+        private static double WindowHeight(McpToastWindow window) =>
+            window.ActualHeight > 0 ? window.ActualHeight : ((FrameworkElement)window.Content).DesiredSize.Height;
+
+        private void PositionWindow(McpToastWindow window, bool animate = false)
+        {
+            if (window.IsDragging)
+                return;
+
+            var options = _positionOptions();
+            window.SetPositionPreferences(options.DragEnabled, options.Right, _growUp);
+
+            if (_geometry == null && TryGetOwnerGeometryPx(out var ownerPx, out var ownerWorkPx, out var ownerDipPerPx))
+            {
+                PositionWindowPixels(window, options, ownerPx, ownerWorkPx, ownerDipPerPx, animate);
+                return;
+            }
+
+            var geometry = GetGeometry();
+            var width = WindowWidth(window);
+            var height = WindowHeight(window);
+            var basis = _compactHeight > 0 ? _compactHeight : height;
+            var workAreas = GetWorkAreasDip(geometry.Item2);
+
+            // Anchor with the compact height so the fixed edge stays put while the card
+            // grows; growing upward then lifts the top by the extra height. Non-finite
+            // owner/DPI data is replaced by the work-area corner inside Clamp.
+            var rawAnchor = ToastPlacement.Anchor(geometry.Item1, width, basis, options);
+            var targetWork = ToastPlacement.NearestWorkArea(rawAnchor, workAreas, geometry.Item2);
+            var anchor = ToastPlacement.Clamp(rawAnchor, targetWork);
+            var bounds = ToastPlacement.Clamp(new ToastBounds(anchor.Left,
+                anchor.Top - (_growUp ? height - basis : 0), width, height), targetWork);
+
+            // Height may still be animating when a corner changes. Retarget the move
+            // from its current position instead of cancelling it with a jump.
+            if (animate || window.IsPositionAnimating)
+                window.MoveTo(bounds.Top, bounds.Left);
+            else if (!IsFinite(window.Top) || !IsFinite(window.Left)
+                || Math.Abs(window.Top - bounds.Top) > .1 || Math.Abs(window.Left - bounds.Left) > .1)
+                window.SetPosition(bounds.Top, bounds.Left);
+        }
+
+        private void PositionWindowPixels(McpToastWindow window, ToastPositionOptions options,
+            ToastBounds ownerPx, ToastBounds ownerWorkPx, double ownerDipPerPx, bool animate)
+        {
+            var ownerPxPerDip = ownerDipPerPx > 0 ? 1.0 / ownerDipPerPx : 1.0;
+            var winPxPerDip = GetWindowPxPerDip(window, ownerPxPerDip);
+            double widthPx, heightPx;
+            if (window.TryGetWindowDeviceRect(out _, out var liveSizePx))
+            {
+                widthPx = liveSizePx.Width;
+                heightPx = liveSizePx.Height;
+            }
+            else
+            {
+                widthPx = WindowWidth(window) * winPxPerDip;
+                heightPx = WindowHeight(window) * winPxPerDip;
+            }
+            var basisDip = _compactHeight > 0 ? _compactHeight : WindowHeight(window);
+            var basisPx = basisDip * winPxPerDip;
+
+            if (!animate && !window.IsPositionAnimating && window.IsVisible
+                && ReferenceEquals(_lastPosWindow, window)
+                && _lastPosOwnerPx.Left == ownerPx.Left && _lastPosOwnerPx.Top == ownerPx.Top
+                && _lastPosOwnerPx.Width == ownerPx.Width && _lastPosOwnerPx.Height == ownerPx.Height
+                && Math.Abs(_lastPosWidthPx - widthPx) < 0.5 && Math.Abs(_lastPosHeightPx - heightPx) < 0.5
+                && Math.Abs(_lastPosBasisPx - basisPx) < 0.5 && Math.Abs(_lastPosDipPerPx - ownerDipPerPx) < 1e-6
+                && _lastPosGrowUp == _growUp
+                && _lastPosRight == options.Right && _lastPosBottom == options.Bottom
+                && _lastPosDragEnabled == options.DragEnabled
+                && _lastPosOffsetX == options.OffsetX && _lastPosOffsetY == options.OffsetY)
+            {
+                window.SetPositionPixels(_lastTargetLeftPx, _lastTargetTopPx);
+                return;
+            }
+
+            var rawAnchorPx = AnchorPx(ownerPx, widthPx, basisPx, ownerPxPerDip, options);
+            var allMonitorsPx = GetCachedMonitorWorkAreasPx();
+            var destWorkPx = ToastPlacement.NearestWorkArea(rawAnchorPx, allMonitorsPx, ownerWorkPx);
+            var anchorPx = ToastPlacement.Clamp(rawAnchorPx, destWorkPx);
+            var boundsPx = ToastPlacement.Clamp(new ToastBounds(anchorPx.Left,
+                anchorPx.Top - (_growUp ? heightPx - basisPx : 0), widthPx, heightPx), destWorkPx);
+
+            if ((animate || window.IsPositionAnimating) && window.IsVisible)
+            {
+                _lastPosWindow = null;
+                var source = PresentationSource.FromVisual(window);
+                if (source?.CompositionTarget != null)
+                {
+                    var dip = source.CompositionTarget.TransformFromDevice.Transform(new Point(boundsPx.Left, boundsPx.Top));
+                    window.MoveTo(dip.Y, dip.X);
+                    return;
+                }
+            }
+
+            if (window.IsVisible)
+            {
+                var targetLeftPx = (int)Math.Round(boundsPx.Left);
+                var targetTopPx = (int)Math.Round(boundsPx.Top);
+                _lastPosWindow = window;
+                _lastPosOwnerPx = ownerPx;
+                _lastPosWidthPx = widthPx;
+                _lastPosHeightPx = heightPx;
+                _lastPosBasisPx = basisPx;
+                _lastPosDipPerPx = ownerDipPerPx;
+                _lastPosGrowUp = _growUp;
+                _lastPosRight = options.Right;
+                _lastPosBottom = options.Bottom;
+                _lastPosDragEnabled = options.DragEnabled;
+                _lastPosOffsetX = options.OffsetX;
+                _lastPosOffsetY = options.OffsetY;
+                _lastTargetLeftPx = targetLeftPx;
+                _lastTargetTopPx = targetTopPx;
+                window.SetPositionPixels(targetLeftPx, targetTopPx);
+            }
+            else
+            {
+                var targetLeft = boundsPx.Left * ownerDipPerPx;
+                var targetTop = boundsPx.Top * ownerDipPerPx;
+                if (!IsFinite(window.Top) || !IsFinite(window.Left)
+                    || Math.Abs(window.Top - targetTop) > .1 || Math.Abs(window.Left - targetLeft) > .1)
+                    window.SetPosition(targetTop, targetLeft);
+            }
+        }
+
+        private static ToastBounds AnchorPx(ToastBounds ownerPx, double widthPx, double heightPx,
+            double ownerPxPerDip, ToastPositionOptions options)
+        {
+            var marginPx = ToastPlacement.Margin * ownerPxPerDip;
+            var clearancePx = ToastPlacement.RibbonClearance * ownerPxPerDip;
+            var left = options.Right ? ownerPx.Right - marginPx - widthPx : ownerPx.Left + marginPx;
+            var top = options.Bottom ? ownerPx.Bottom - marginPx - heightPx : ownerPx.Top + marginPx + clearancePx;
+            if (options.DragEnabled && options.HasOffset)
+            {
+                left += options.OffsetX.Value * ownerPxPerDip;
+                top += options.OffsetY.Value * ownerPxPerDip;
+            }
+            return new ToastBounds(left, top, widthPx, heightPx);
+        }
+
+        private void PrepareExpansion(McpToastWindow window, double extra)
+        {
+            if (!ReferenceEquals(window, _window) || window.IsDragging || window.HasExpandedRows)
+                return;
+            if (_geometry == null && window.TryGetWindowDeviceRect(out var topLeftPx, out var sizePx)
+                && TryGetOwnerGeometryPx(out _, out var ownerWorkPx, out var ownerDipPerPx))
+            {
+                var winPxPerDip = GetWindowPxPerDip(window, ownerDipPerPx > 0 ? 1.0 / ownerDipPerPx : 1.0);
+                var currentPx = new ToastBounds(topLeftPx.X, topLeftPx.Y, sizePx.Width, sizePx.Height);
+                var destWorkPx = ToastPlacement.NearestWorkArea(currentPx, GetCachedMonitorWorkAreasPx(), ownerWorkPx);
+                _growUp = ToastPlacement.GrowUp(currentPx, destWorkPx, extra * winPxPerDip, _positionOptions().Bottom);
+                PositionWindow(window);
+                return;
+            }
+            var geometry = GetGeometry();
+            var current = new ToastBounds(window.Left, window.Top, WindowWidth(window), WindowHeight(window));
+            var work = ToastPlacement.NearestWorkArea(current, GetWorkAreasDip(geometry.Item2), geometry.Item2);
+            _growUp = ToastPlacement.GrowUp(current, work, extra, _positionOptions().Bottom);
+            PositionWindow(window);
+        }
+
+        private void OnDragStarted(McpToastWindow window)
+        {
+            if (!ReferenceEquals(window, _window))
+                return;
+            _lastPosWindow = null;
+            if (_geometry == null)
+            {
+                // Refresh monitor bounds on drag start so plug/unplug mid-session is always seen.
+                _cachedMonitorsPx = GetAllMonitorWorkAreasPx();
+                _dragMonitorsPx = _cachedMonitorsPx;
+            }
+            else
+                _dragWorkAreas = GetWorkAreasDip(GetGeometry().Item2);
+        }
+
+        private void OnDragEnded(McpToastWindow window)
+        {
+            _dragWorkAreas = null;
+            _dragMonitorsPx = null;
+            if (_renderDeferredDuringDrag && ReferenceEquals(_window, window))
+            {
+                _renderDeferredDuringDrag = false;
+                Render();
+            }
+        }
+
+        private Point ConstrainDrag(McpToastWindow window, Point point)
+        {
+            var workAreas = _dragWorkAreas ?? GetWorkAreasDip(GetGeometry().Item2);
+            var fallback = workAreas.Count > 0 ? workAreas[0] : GetGeometry().Item2;
+            var bounds = ToastPlacement.ClampToMonitors(
+                new ToastBounds(point.X, point.Y, WindowWidth(window), WindowHeight(window)),
+                workAreas, fallback);
+            return new Point(bounds.Left, bounds.Top);
+        }
+
+        private Point ConstrainDragPixels(McpToastWindow window, Point pointPx, Point pointerPx)
+        {
+            var monitors = _dragMonitorsPx ?? GetCachedMonitorWorkAreasPx();
+            var fallback = monitors.Count > 0 ? monitors[0] : PrimaryWorkAreaPx();
+            double widthPx, heightPx;
+            if (window.TryGetWindowDeviceRect(out _, out var sizePx))
+            {
+                widthPx = sizePx.Width;
+                heightPx = sizePx.Height;
+            }
+            else
+            {
+                var scale = GetWindowPxPerDip(window, 1.0);
+                widthPx = WindowWidth(window) * scale;
+                heightPx = WindowHeight(window) * scale;
+            }
+            var bounds = ToastPlacement.ClampToMonitors(
+                new ToastBounds(pointPx.X, pointPx.Y, widthPx, heightPx),
+                monitors, fallback, pointerPx.X, pointerPx.Y);
+            return new Point(bounds.Left, bounds.Top);
+        }
+
+        private void SaveDrag(McpToastWindow window, Point point)
+        {
+            _dragWorkAreas = null;
+            _dragMonitorsPx = null;
+            if (!ReferenceEquals(window, _window))
+                return;
+            var options = _positionOptions();
+            _growUp = options.Bottom;
+
+            if (_geometry == null && window.TryGetWindowDeviceRect(out var winTopLeftPx, out var winSizePx)
+                && TryGetOwnerGeometryPx(out var ownerPx, out _, out var ownerDipPerPx))
+            {
+                var ownerPxPerDip = ownerDipPerPx > 0 ? 1.0 / ownerDipPerPx : 1.0;
+                var winPxPerDip = GetWindowPxPerDip(window, ownerPxPerDip);
+                var basisDip = _compactHeight > 0 ? _compactHeight : WindowHeight(window);
+                var basisPx = basisDip * winPxPerDip;
+                var anchorPx = AnchorPx(ownerPx, winSizePx.Width, basisPx, ownerPxPerDip,
+                    new ToastPositionOptions(options.Right, options.Bottom));
+                var offsetX = (winTopLeftPx.X - anchorPx.Left) * ownerDipPerPx;
+                var offsetY = (winTopLeftPx.Y + (_growUp ? winSizePx.Height - basisPx : 0) - anchorPx.Top) * ownerDipPerPx;
+                _positionChanged?.Invoke(options.WithOffset(offsetX, offsetY));
+                PositionWindow(window);
+                return;
+            }
+
+            var width = WindowWidth(window);
+            var height = WindowHeight(window);
+            var basis = _compactHeight > 0 ? _compactHeight : height;
+            var anchor = ToastPlacement.Anchor(GetGeometry().Item1, width, basis,
+                new ToastPositionOptions(options.Right, options.Bottom));
+            var dy = point.Y + (_growUp ? height - basis : 0) - anchor.Top;
+            _positionChanged?.Invoke(options.WithOffset(point.X - anchor.Left, dy));
+            PositionWindow(window);
+        }
+
+        private IReadOnlyList<ToastBounds> GetWorkAreasDip(ToastBounds fallback)
+        {
+            var custom = _workAreas?.Invoke();
+            if (custom != null && custom.Count > 0)
+                return custom;
+            if (_geometry != null)
+                return new[] { fallback };
+
+            var monitorsPx = GetCachedMonitorWorkAreasPx();
+            if (monitorsPx.Count == 0)
+                return new[] { fallback };
+            var scale = 1.0;
+            var owner = GetValidOwnerHandle();
+            if (owner != IntPtr.Zero)
+                GetOwnerDpiScale(owner, out scale, out _);
+            else if (_window != null)
+            {
+                var pxPerDip = GetWindowPxPerDip(_window, 1.0);
+                if (pxPerDip > 0) scale = 1.0 / pxPerDip;
+            }
+            var result = new List<ToastBounds>(monitorsPx.Count);
+            for (var i = 0; i < monitorsPx.Count; i++)
+            {
+                var m = monitorsPx[i];
+                result.Add(new ToastBounds(m.Left * scale, m.Top * scale, m.Width * scale, m.Height * scale));
+            }
+            return result;
+        }
+
+        private bool TryGetOwnerGeometryPx(out ToastBounds ownerPx, out ToastBounds ownerWorkPx, out double ownerDipPerPx)
+        {
+            ownerPx = default(ToastBounds);
+            ownerWorkPx = default(ToastBounds);
+            ownerDipPerPx = 1.0;
+            var owner = GetValidOwnerHandle();
+            if (owner == IntPtr.Zero || !GetWindowRect(owner, out var rect))
+                return false;
+            var w = rect.Right - rect.Left;
+            var h = rect.Bottom - rect.Top;
+            if (w <= 0 || h <= 0)
+                return false;
+            GetOwnerDpiScale(owner, out ownerDipPerPx, out _);
+            ownerPx = new ToastBounds(rect.Left, rect.Top, w, h);
+            var monitor = MonitorFromWindow(owner, 2);
+            var info = new MONITORINFO { Size = Marshal.SizeOf(typeof(MONITORINFO)) };
+            if (monitor != IntPtr.Zero && GetMonitorInfo(monitor, ref info))
+                ownerWorkPx = new ToastBounds(info.Work.Left, info.Work.Top, info.Work.Right - info.Work.Left, info.Work.Bottom - info.Work.Top);
+            else
+                ownerWorkPx = PrimaryWorkAreaPx();
+            return true;
+        }
+
+        private static double GetWindowPxPerDip(McpToastWindow window, double fallback)
+        {
+            try
+            {
+                var source = window != null ? PresentationSource.FromVisual(window) : null;
+                if (source?.CompositionTarget != null && source.CompositionTarget.TransformToDevice.M11 > 0)
+                    return source.CompositionTarget.TransformToDevice.M11;
+            }
+            catch { }
+            return fallback > 0 ? fallback : 1.0;
+        }
+
+        private IReadOnlyList<ToastBounds> GetCachedMonitorWorkAreasPx()
+        {
+            return _cachedMonitorsPx ?? (_cachedMonitorsPx = GetAllMonitorWorkAreasPx());
+        }
+
+        private static IReadOnlyList<ToastBounds> GetAllMonitorWorkAreasPx()
+        {
+            var list = new List<ToastBounds>();
+            try
+            {
+                EnumDisplayMonitors(IntPtr.Zero, IntPtr.Zero, (IntPtr hMonitor, IntPtr hdc, ref RECT lprc, IntPtr data) =>
+                {
+                    var info = new MONITORINFO { Size = Marshal.SizeOf(typeof(MONITORINFO)) };
+                    if (GetMonitorInfo(hMonitor, ref info))
+                    {
+                        var w = info.Work.Right - info.Work.Left;
+                        var h = info.Work.Bottom - info.Work.Top;
+                        if (w > 0 && h > 0)
+                            list.Add(new ToastBounds(info.Work.Left, info.Work.Top, w, h));
+                    }
+                    return true;
+                }, IntPtr.Zero);
+            }
+            catch { }
+            if (list.Count == 0)
+                list.Add(PrimaryWorkAreaPx());
+            return list;
+        }
+
+        private static ToastBounds PrimaryWorkAreaPx()
+        {
+            var work = SystemParameters.WorkArea;
+            return new ToastBounds(work.Left, work.Top, work.Width, work.Height);
+        }
+
+        private delegate bool MonitorEnumProc(IntPtr hMonitor, IntPtr hdcMonitor, ref RECT lprcMonitor, IntPtr dwData);
+
+        [DllImport("user32.dll")]
+        private static extern bool EnumDisplayMonitors(IntPtr hdc, IntPtr lprcClip, MonitorEnumProc lpfnEnum, IntPtr dwData);
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct MONITORINFO
+        {
+            public int Size;
+            public RECT Monitor;
+            public RECT Work;
+            public uint Flags;
+        }
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint flags);
+
+        [DllImport("user32.dll", CharSet = CharSet.Auto)]
+        private static extern bool GetMonitorInfo(IntPtr monitor, ref MONITORINFO info);
+
+        private IntPtr GetValidOwnerHandle()
+        {
+            if (_ownerHandle != IntPtr.Zero && IsWindow(_ownerHandle))
+                return _ownerHandle;
+
+            // Keep the last known good owner rather than guessing a process main window;
+            // clear only when the native handle is truly invalid.
+            if (_ownerHandle != IntPtr.Zero && !IsWindow(_ownerHandle))
+                _ownerHandle = IntPtr.Zero;
+
+            return _ownerHandle;
+        }
+
+        private void GetOwnerDpiScale(IntPtr hwnd, out double dpiX, out double dpiY)
+        {
+            dpiX = 1.0;
+            dpiY = 1.0;
+
+            try
+            {
+                var dpi = GetDpiForWindow(hwnd);
+                if (dpi > 0)
+                {
+                    dpiX = 96.0 / dpi;
+                    dpiY = dpiX;
+                }
+            }
+            catch (EntryPointNotFoundException)
+            {
+                // Older Windows — retain the 96 DPI default.
+            }
+            catch
+            {
+                // DPI is a positioning hint; retain the safe default on failure.
+            }
+        }
+
+        private void EnsureDispatcher()
+        {
+            if (!_dispatcher.CheckAccess())
+                throw new InvalidOperationException("McpToastManager must run on the toast dispatcher thread.");
+        }
+
+        private static bool IsFinite(double value) => !double.IsNaN(value) && !double.IsInfinity(value);
+
+        [DllImport("user32.dll")]
+        private static extern bool GetWindowRect(IntPtr hWnd, out RECT lpRect);
+
+        [DllImport("user32.dll")]
+        private static extern bool IsWindow(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        private static extern uint GetDpiForWindow(IntPtr hwnd);
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct RECT
+        {
+            public int Left, Top, Right, Bottom;
+        }
+    }
+}

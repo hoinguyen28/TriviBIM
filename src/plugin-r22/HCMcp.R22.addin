@@ -1,0 +1,11 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>HCMcp</Name>
+    <Assembly>HCMcp\HCMcp.Plugin.dll</Assembly>
+    <FullClassName>HCMcp.Plugin.App</FullClassName>
+    <AddInId>{bf524562-c075-42b9-8ce3-5189d60464d7}</AddInId>
+    <VendorId>HC</VendorId>
+    <VendorDescription>Revit MCP Gateway</VendorDescription>
+  </AddIn>
+</RevitAddIns>
