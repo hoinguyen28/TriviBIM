@@ -173,7 +173,7 @@ try {
         $entry = Get-ItemProperty -LiteralPath $installedApps
         Assert ($entry.DisplayVersion -eq '99.0.0' -and $entry.InstallLocation.TrimEnd('\') -eq $script:setupDir) "Installed apps entry: $($entry.DisplayVersion) $($entry.InstallLocation)"
         $names = @(Get-ChildItem -LiteralPath $script:setupDir | ForEach-Object { $_.Name })
-        $expected = 'install-contract.ps1', 'install.ps1', 'trivibim.ico', 'setup-bridge.ps1', 'unins000.dat', 'unins000.exe', 'uninstall-all.ps1'
+        $expected = 'install-contract.ps1', 'install.ps1', 'LICENSE', 'NOTICE', 'trivibim.ico', 'setup-bridge.ps1', 'unins000.dat', 'unins000.exe', 'uninstall-all.ps1'
         Assert (-not (Compare-Object $expected $names)) "setup\ holds: $($names -join ',')"
         Assert (-not (Get-ChildItem -LiteralPath $env:TEMP -Directory -Filter 'is-*')) 'Setup left its extracted files in TEMP'
     }

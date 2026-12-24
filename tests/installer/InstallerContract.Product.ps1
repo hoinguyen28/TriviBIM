@@ -39,7 +39,9 @@ function New-ProductSetup([string]$Root, [string]$ServerStub) {
     foreach ($name in 'install.ps1', 'install-contract.ps1', 'uninstall.ps1', 'uninstall-all.ps1') {
         Copy-Item -LiteralPath (Join-Path $productRepo "scripts/$name") -Destination (Join-Path $Root $name) -Force
     }
-    Copy-Item -LiteralPath (Join-Path $productRepo 'AGENTS.md') -Destination (Join-Path $Root 'AGENTS.md') -Force
+    foreach ($name in 'AGENTS.md', 'LICENSE', 'NOTICE') {
+        Copy-Item -LiteralPath (Join-Path $productRepo $name) -Destination (Join-Path $Root $name) -Force
+    }
     $pluginsDir = Join-Path $Root 'plugins'
     New-Item -ItemType Directory -Path $pluginsDir -Force | Out-Null
     foreach ($year in $Product.PackedYears) {

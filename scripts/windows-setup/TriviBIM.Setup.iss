@@ -56,6 +56,8 @@ Source: "{#Stage}\install.ps1"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Stage}\install-contract.ps1"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Stage}\uninstall-all.ps1"; DestDir: "{app}"; Flags: ignoreversion
 Source: "setup-bridge.ps1"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#Stage}\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#Stage}\NOTICE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "trivibim.ico"; DestDir: "{app}"; Flags: ignoreversion
 
 [UninstallDelete]

@@ -14,7 +14,7 @@
 param(
     [Parameter(Mandatory = $true)][string]$Setup,
     [string]$Stage, # default: the stage folder beside the .exe
-    [string]$AppId = 'Hoi.trivibim'
+    [string]$AppId = 'Hoi.TriviBIM'
 )
 $ErrorActionPreference = 'Stop'
 $Setup = (Resolve-Path -LiteralPath $Setup).ProviderPath

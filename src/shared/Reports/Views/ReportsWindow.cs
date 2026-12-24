@@ -112,7 +112,7 @@ namespace TriviBIM.Plugin.Reports.Views
 
             // Hover reveals host details on the same caption row, without reflowing the reading area.
             Icon = BrandAssets.Logo;
-            var mark = new Image { Source = BrandAssets.Logo, Width = 26, Height = 16,
+            var mark = new Image { Source = BrandAssets.Logo, Width = 16, Height = 16,
                 Margin = new Thickness(10, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center };
             // Brand, feature suffix and host details are separate layers: hover only fades/slides the details, so the
             // brand never moves or changes size. Wide appends the details after the suffix; Compact crossfades them over it.

@@ -30,8 +30,8 @@ internal static class ReportFinishChecks
             Expect(w.CaptionArea.ToolTip == null && w.TitleText.ToolTip == null, "title details do not use a tooltip");
             Expect(System.Windows.Shell.WindowChrome.GetIsHitTestVisibleInChrome(w.CaptionArea), "caption receives real hover input through WindowChrome");
             var runs = w.TitleText.Inlines.OfType<Run>().ToList();
-            Expect(runs[0].Text == "Hoi" && ReferenceEquals(runs[0].Foreground, ReportAssets.Navy)
-                && runs[1].Text == "Mcp" && ReferenceEquals(runs[1].Foreground, ReportAssets.Green), "wordmark keeps brand colours");
+            Expect(runs[0].Text == "Trivi" && ReferenceEquals(runs[0].Foreground, ReportAssets.Navy)
+                && runs[1].Text == "BIM" && ReferenceEquals(runs[1].Foreground, ReportAssets.Green), "wordmark keeps brand colours");
             s.Select("r02");
             Expect(w.HostDetailsText.Contains("Process: 12345 - Pipe: synthetic-revit-12345"), "details identify the owning Revit, independent of report selection");
             s.Select(DemoData.LongReport);

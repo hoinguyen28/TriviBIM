@@ -846,7 +846,7 @@
     },
     {
       "name": "revit_capture_view_image",
-      "description_hash": "sha256:9c709154717803142224d0cf13c2981890ef2a680ad9b33a2327d4e9c4eda630",
+      "description_hash": "sha256:f87aeaee309212c0f686b3f4099aa5d1b6c75824ce14a8460253f828530c41e0",
       "inputSchema": {
         "properties": {
           "hide_markers_outside_crop": {
@@ -3196,7 +3196,7 @@
     },
     {
       "name": "revit_delete_skill",
-      "description_hash": "sha256:da39e35910cf4773ab42e49eee183d752b11382c43eaf7a0274ebbe64d20b054",
+      "description_hash": "sha256:1b41115320041526cdc94ba1dddb521b4b0699582a681905e189b849bbd6f24f",
       "inputSchema": {
         "properties": {
           "name": {
@@ -7391,7 +7391,7 @@
     },
     {
       "name": "revit_save_skill",
-      "description_hash": "sha256:24794a2d945d2d3c95d3d2e00d078623563c36346631659167891c85536b88d2",
+      "description_hash": "sha256:ac146612662f474f5506ae16910d9fb4055459e0e6dc765b26521fe7757c6bce",
       "inputSchema": {
         "properties": {
           "content": {

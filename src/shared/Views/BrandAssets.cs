@@ -1,12 +1,12 @@
 // ----------------------------------------------------------------------------
-// A note from the original author (hoi):
+// A note from the original author (bimwright):
 //
 //   This project is Apache-2.0. Fork it, rebrand it, make it yours — the name
 //   and wordmark below are meant to be changed.
 //
 //   The license's own terms still apply (keep the LICENSE file and copyright
 //   notices, and mark the files you changed). Beyond that, nothing is required.
-//   If you found this useful, a GitHub star or a mention of TriviBIM in your
+//   If you found this useful, a GitHub star or a mention of rvt-mcp in your
 //   product would make the author's day. Issues and PRs are always welcome:
 //   https://github.com/bimwright/rvt-mcp
 //
@@ -27,9 +27,9 @@ namespace TriviBIM.Plugin.Views
     internal static class BrandAssets
     {
         /// <summary>Left run of the wordmark (navy).</summary>
-        public const string WordmarkLeft = "Hoi";
+        public const string WordmarkLeft = "Trivi";
         /// <summary>Right run of the wordmark (green).</summary>
-        public const string WordmarkRight = "Mcp";
+        public const string WordmarkRight = "BIM";
         /// <summary>Full wordmark for titles.</summary>
         public const string Wordmark = "TriviBIM";
         /// <summary>Product tag used in tooltips.</summary>
@@ -38,7 +38,7 @@ namespace TriviBIM.Plugin.Views
         public const string ProductName = "TriviBIM";
 
         private static readonly Lazy<ImageSource> LogoSource = new Lazy<ImageSource>(LoadLogo);
-        /// <summary>Hoi logo shared with HCTools; every window uses it as its icon.</summary>
+        /// <summary>TriviBIM logo; every window uses it as its icon.</summary>
         public static ImageSource Logo => LogoSource.Value;
 
         private static ImageSource LoadLogo()

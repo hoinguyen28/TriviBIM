@@ -81,7 +81,7 @@
     <Compile Include="../../src/shared/Localization/ToolSummaryCatalog.cs" Link="Localization\ToolSummaryCatalog.cs" />
     <EmbeddedResource Include="../../LICENSE" LogicalName="TriviBIM.LICENSE" />
     <EmbeddedResource Include="../../src/shared/Localization/Catalog/strings.en.json" WithCulture="false" LogicalName="ResetStrings" />
-    <EmbeddedResource Include="../../src/shared/Resources/Icons/Logo16x16.png" LogicalName="TriviBIM.Logo.png" />
+    <EmbeddedResource Include="../../src/shared/Resources/Icons/Logo.png" LogicalName="TriviBIM.Logo.png" />
     <EmbeddedResource Include="../../src/shared/Localization/Catalog/strings.*.json" WithCulture="false">
       <LogicalName>TriviBIM.Localization.%(Filename)%(Extension)</LogicalName>
     </EmbeddedResource>

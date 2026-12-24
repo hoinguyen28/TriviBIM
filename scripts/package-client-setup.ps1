@@ -55,8 +55,9 @@ if (-not $OutputDir) {
 }
 
 if (-not $Version) {
-    $serverJsonPath = Join-Path $RepoRoot 'server.json'
-    $Version = ((Get-Content -Raw -Path $serverJsonPath) | ConvertFrom-Json).version
+    # server.json is the unmodified upstream file, so its version is not ours.
+    [xml]$serverProjectXml = Get-Content -Raw -Path (Join-Path $RepoRoot 'src\server\TriviBIM.Server.csproj')
+    $Version = [string]($serverProjectXml.Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1)
 }
 
 if (-not $Version) {
@@ -141,6 +142,8 @@ foreach ($zip in $pluginZips) {
 Copy-Item -Path (Join-Path $RepoRoot 'scripts\install.ps1') -Destination (Join-Path $stageRoot 'install.ps1') -Force
 Copy-Item -Path (Join-Path $RepoRoot 'scripts\install-contract.ps1') -Destination (Join-Path $stageRoot 'install-contract.ps1') -Force
 Copy-Item -Path (Join-Path $RepoRoot 'AGENTS.md') -Destination (Join-Path $stageRoot 'AGENTS.md') -Force
+Copy-Item -Path (Join-Path $RepoRoot 'LICENSE') -Destination (Join-Path $stageRoot 'LICENSE') -Force
+Copy-Item -Path (Join-Path $RepoRoot 'NOTICE') -Destination (Join-Path $stageRoot 'NOTICE') -Force
 Copy-Item -Path (Join-Path $RepoRoot 'CHANGELOG.md') -Destination (Join-Path $stageRoot 'CHANGELOG.md') -Force
 Copy-Item -Path (Join-Path $RepoRoot 'scripts\uninstall.ps1') -Destination (Join-Path $stageRoot 'uninstall.ps1') -Force
 Copy-Item -Path (Join-Path $RepoRoot 'scripts\uninstall-all.ps1') -Destination (Join-Path $stageRoot 'uninstall-all.ps1') -Force

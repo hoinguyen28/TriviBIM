@@ -256,7 +256,7 @@ function Find-ServerSourceExe {
 }
 
 function Get-TriviBIMAddinId([int]$Year) {
-    # Product identity, unchanged since v0.1.0: Hoi-era manifests carry the same IDs.
+    # Product identity: new for TriviBIM, so it never matches HCMcp or rvt-mcp manifests.
     $ids = @{
         2022 = '1633c465-4607-4986-bc47-56de4f74452e'
         2023 = '4d553f5e-3f6d-4ae8-8b07-128154b68027'
@@ -1316,7 +1316,8 @@ function Get-JsonConfigProblem([string]$Path) {
 # Fresh installs default the server to the full tool surface: seed
 # trivibim.config.json with toolsets=["all"]. An existing toolsets key is the
 # user's explicit choice and is kept; --toolsets/--read-only args and
-# TRIVIBIM_* env vars still outrank the file. The write rides the install
+# TRIVIBIM_* env vars still outrank the file. C# execution is full trust, so
+# the seed turns it off unless the file already sets enableSendCode. The write rides the install
 # transaction, so a failed install restores the previous config.
 function Set-DefaultToolsetsConfig {
     [CmdletBinding(SupportsShouldProcess = $true)]
@@ -1341,6 +1342,9 @@ function Set-DefaultToolsetsConfig {
     else { $script:installChanges.Add([pscustomobject]@{Path=$full;Backup=$null;InPlace=$false}) }
     if ($null -eq $root) { $root = [pscustomobject]@{} }
     $root | Add-Member -NotePropertyName toolsets -NotePropertyValue @('all') -Force
+    if (-not $root.PSObject.Properties.Match('enableSendCode').Count) {
+        $root | Add-Member -NotePropertyName enableSendCode -NotePropertyValue $false
+    }
     [IO.File]::WriteAllText($full, ($root | ConvertTo-Json -Depth 8))
     return $(if ($existed) { 'merged' } else { 'seeded' })
 }

@@ -3,7 +3,7 @@
     <TargetFramework>net8.0-windows7.0</TargetFramework>
     <RootNamespace>TriviBIM.Plugin</RootNamespace>
     <AssemblyName>TriviBIM.Plugin</AssemblyName>
-    <Version>2.6.1</Version>
+    <Version>0.1.0</Version>
     <GenerateTargetPlatformAttribute>false</GenerateTargetPlatformAttribute>
     <NuGetAuditMode>all</NuGetAuditMode>
     <UseWPF>true</UseWPF>
@@ -21,7 +21,7 @@
     <EmbeddedResource Include="..\shared\Localization\ToolSummaries\summary.*.json" WithCulture="false" Link="Shared\Localization\ToolSummaries\%(Filename)%(Extension)">
       <LogicalName>TriviBIM.ToolSummaries.%(Filename)%(Extension)</LogicalName>
     </EmbeddedResource>
-    <EmbeddedResource Include="..\shared\Resources\Icons\Logo16x16.png" LogicalName="TriviBIM.Logo.png" />
+    <EmbeddedResource Include="..\shared\Resources\Icons\Logo.png" LogicalName="TriviBIM.Logo.png" />
     <EmbeddedResource Include="..\..\LICENSE">
       <LogicalName>TriviBIM.LICENSE</LogicalName>
     </EmbeddedResource>

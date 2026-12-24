@@ -21,7 +21,7 @@ param(
     [string]$OutputDir,  # default: the folder that holds $Stage
     [string]$Compiler,   # ISCC.exe; default: the installed Inno Setup 6
     # Identity in Installed apps. Tests pass their own, so they never touch a real installation.
-    [string]$AppId = 'Hoi.trivibim'
+    [string]$AppId = 'Hoi.TriviBIM'
 )
 
 $ErrorActionPreference = 'Stop'

@@ -485,6 +485,7 @@ try {
         Assert (Test-Path -LiteralPath $cfgPath) 'trivibim.config.json not seeded'
         $cfg = Get-Content -LiteralPath $cfgPath -Raw | ConvertFrom-Json
         Assert (@($cfg.toolsets) -contains 'all') 'toolsets=all not seeded'
+        Assert ($cfg.enableSendCode -eq $false) 'C# execution not turned off by the seed'
         Assert ($output -match 'Config\s*:\s*seeded toolsets=all') 'Config seed not reported'
         # An explicit toolsets choice survives the next install.
         Set-Content -LiteralPath $cfgPath '{"toolsets":["query","meta"],"enableToast":false}'

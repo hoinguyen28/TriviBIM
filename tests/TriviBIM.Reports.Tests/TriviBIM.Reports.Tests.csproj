@@ -26,7 +26,7 @@
     <Compile Include="../../src/shared/Localization/StringTable.cs" Link="Localization/StringTable.cs" />
     <Compile Include="../../src/shared/Localization/LocaleResolver.cs" Link="Localization/LocaleResolver.cs" />
     <Compile Include="../Shared/WpfBindingErrors.cs" Link="WpfBindingErrors.cs" />
-    <EmbeddedResource Include="../../src/shared/Resources/Icons/Logo16x16.png" LogicalName="TriviBIM.Logo.png" />
+    <EmbeddedResource Include="../../src/shared/Resources/Icons/Logo.png" LogicalName="TriviBIM.Logo.png" />
     <EmbeddedResource Include="../../src/shared/Localization/Catalog/strings.*.json" WithCulture="false">
       <LogicalName>TriviBIM.Localization.%(Filename)%(Extension)</LogicalName>
     </EmbeddedResource>
