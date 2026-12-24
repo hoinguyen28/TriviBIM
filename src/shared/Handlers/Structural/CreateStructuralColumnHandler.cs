@@ -5,7 +5,7 @@ using Autodesk.Revit.DB.Structure;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class CreateStructuralColumnHandler : IRevitCommand
     {
@@ -41,7 +41,7 @@ namespace HCMcp.Plugin.Handlers
 
             var pt = new XYZ(xMm / 304.8, yMm / 304.8, zMm / 304.8);
 
-            using (var tx = new Transaction(doc, "HCMcp: Create structural column"))
+            using (var tx = new Transaction(doc, "TriviBIM: Create structural column"))
             {
                 tx.Start();
                 try

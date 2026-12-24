@@ -1,4 +1,4 @@
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     /// <summary>
     /// Host-free check of an optional sheet point in paper millimetres (the convention

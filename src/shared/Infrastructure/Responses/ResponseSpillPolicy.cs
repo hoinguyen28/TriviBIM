@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     public sealed class ResponseSpillDecision
     {

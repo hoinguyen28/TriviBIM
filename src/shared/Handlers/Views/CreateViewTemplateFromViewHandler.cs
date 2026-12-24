@@ -6,7 +6,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class CreateViewTemplateFromViewHandler : IRevitCommand
     {
@@ -104,7 +104,7 @@ namespace HCMcp.Plugin.Handlers
             int controlledCount = 0;
             int nonControlledCount = 0;
 
-            using (var tx = new Transaction(doc, "HCMcp: create view template"))
+            using (var tx = new Transaction(doc, "TriviBIM: create view template"))
             {
                 tx.Start();
                 try

@@ -45,13 +45,13 @@ function Test([string]$Name, [scriptblock]$Body) {
 }
 $discoveryNames = @('revit-2024.json','revit-2027.json','revit-2024-12345.json','revit-2027-23456.json','revit-2027-34567.json')
 $removableNames = @('rvt','server','spill') + $discoveryNames
-$keptNames = @('hcmcp.config.json','locales','bake.db','bake.db-wal','baked','usage.jsonl','bake-audit.jsonl','firm-profiles','shared-parameters.txt','.migrated-from-hc','logs','revit-mcp.log','mcp-calls.jsonl','send-code-journal.jsonl','journal','captures','mcp-calls.version','notes.txt','custom')
+$keptNames = @('trivibim.config.json','locales','bake.db','bake.db-wal','baked','usage.jsonl','bake-audit.jsonl','firm-profiles','shared-parameters.txt','.migrated-from-hoi','logs','revit-mcp.log','mcp-calls.jsonl','send-code-journal.jsonl','journal','captures','mcp-calls.version','notes.txt','custom')
 function New-RootFixture {
     $root = Join-Path $testRoot ([guid]::NewGuid().ToString('N'))
     # Both server layouts: nested rvt\server (legacy root) and flat server\
     # (current root) must be swept.
     New-Item -ItemType Directory -Path "$root/locales", "$root/baked", "$root/firm-profiles", "$root/logs", "$root/rvt/server/0.6.2", "$root/server/current", "$root/spill", "$root/journal", "$root/captures", "$root/custom" -Force | Out-Null
-    Set-Content "$root/hcmcp.config.json" '{}'
+    Set-Content "$root/trivibim.config.json" '{}'
     Set-Content "$root/locales/strings.vi.json" '{}'
     Set-Content "$root/bake.db" 'db'
     Set-Content "$root/bake.db-wal" 'wal'
@@ -60,13 +60,13 @@ function New-RootFixture {
     Set-Content "$root/bake-audit.jsonl" '{}'
     Set-Content "$root/firm-profiles/f.json" '{}'
     Set-Content "$root/shared-parameters.txt" 'p'
-    Set-Content "$root/.migrated-from-hc" 'm'
+    Set-Content "$root/.migrated-from-hoi" 'm'
     Set-Content "$root/revit-mcp.log" 'l'
     Set-Content "$root/mcp-calls.jsonl" 'l'
     Set-Content "$root/send-code-journal.jsonl" 'l'
     Set-Content "$root/logs/a.log" 'l'
-    Set-Content "$root/rvt/server/0.6.2/hcmcp.exe" 'exe'
-    Set-Content "$root/server/current/hcmcp.exe" 'exe'
+    Set-Content "$root/rvt/server/0.6.2/trivibim.exe" 'exe'
+    Set-Content "$root/server/current/trivibim.exe" 'exe'
     foreach ($name in $discoveryNames) { Set-Content -LiteralPath (Join-Path $root $name) '{}' }
     Set-Content "$root/spill/x.json" '{}'
     Set-Content "$root/journal/j.json" '{}'
@@ -123,18 +123,18 @@ try {
     }
     Test 'Uninstall removes both descriptor formats from current and legacy roots without touching siblings' {
         $fam = Join-Path $testRoot "fam-$([guid]::NewGuid().ToString('N'))"
-        $roots = @("$fam/HC/HCMcp", "$fam/HCMcp")
-        New-Item -ItemType Directory -Path ($roots + @("$fam/HC/ipt-mcp")) -Force | Out-Null
-        Set-Content -LiteralPath "$fam/HC/ipt-mcp/revit-2027-23456.json" '{}'
+        $roots = @("$fam/Hoi/TriviBIM", "$fam/TriviBIM")
+        New-Item -ItemType Directory -Path ($roots + @("$fam/Hoi/ipt-mcp")) -Force | Out-Null
+        Set-Content -LiteralPath "$fam/Hoi/ipt-mcp/revit-2027-23456.json" '{}'
         foreach ($root in $roots) {
             foreach ($name in $discoveryNames) { Set-Content -LiteralPath (Join-Path $root $name) '{}' }
-            Set-Content -LiteralPath "$root/hcmcp.config.json" '{}'
+            Set-Content -LiteralPath "$root/trivibim.config.json" '{}'
             $script:handled=@(); $script:skipped=@(); $script:failed=@()
             Invoke-Step4 -Root $root
-            Assert-RootContents $root @('hcmcp.config.json')
+            Assert-RootContents $root @('trivibim.config.json')
             Assert ($script:handled -contains 'step4-discovery' -and $script:failed.Count -eq 0) 'Cleanup not reported as successful'
         }
-        Assert (Test-Path -LiteralPath "$fam/HC/ipt-mcp/revit-2027-23456.json") 'Sibling discovery file removed'
+        Assert (Test-Path -LiteralPath "$fam/Hoi/ipt-mcp/revit-2027-23456.json") 'Sibling discovery file removed'
     }
     Test 'Uninstall keeps lookalike filenames and directories instead of using a broad discovery glob' {
         $root = New-RootFixture
@@ -168,7 +168,7 @@ try {
     Test 'Uninstall root holding only removable items is removed' {
         $root = Join-Path $testRoot ([guid]::NewGuid().ToString('N'))
         New-Item -ItemType Directory -Path "$root/rvt/server/0.6.2", "$root/spill" -Force | Out-Null
-        Set-Content "$root/rvt/server/0.6.2/hcmcp.exe" 'exe'
+        Set-Content "$root/rvt/server/0.6.2/trivibim.exe" 'exe'
         Set-Content "$root/spill/x.json" '{}'
         Set-Content "$root/revit-2027.json" '{}'
         $script:handled=@(); $script:skipped=@(); $script:failed=@()
@@ -188,7 +188,7 @@ try {
     Test 'Uninstall handles a root path containing brackets' {
         $root = Join-Path $testRoot 'root[1]'
         [IO.Directory]::CreateDirectory((Join-Path $root 'rvt\server\0.6.2')) | Out-Null
-        [IO.File]::WriteAllText((Join-Path $root 'rvt\server\0.6.2\hcmcp.exe'), 'exe')
+        [IO.File]::WriteAllText((Join-Path $root 'rvt\server\0.6.2\trivibim.exe'), 'exe')
         [IO.File]::WriteAllText((Join-Path $root 'revit-2027.json'), '{}')
         [IO.File]::WriteAllText((Join-Path $root 'bake.db'), 'db')
         $script:handled=@(); $script:skipped=@(); $script:failed=@()
@@ -199,17 +199,17 @@ try {
     }
     Test 'Uninstall keeps a server copy that is still running and removes the rest' {
         $root = New-RootFixture
-        Copy-Item -LiteralPath "$env:WINDIR\System32\PING.EXE" -Destination "$root/rvt/server/0.6.2/hcmcp.exe" -Force
-        $proc = Start-Process -FilePath "$root\rvt\server\0.6.2\hcmcp.exe" -ArgumentList '-n','30','127.0.0.1' -WindowStyle Hidden -PassThru
+        Copy-Item -LiteralPath "$env:WINDIR\System32\PING.EXE" -Destination "$root/rvt/server/0.6.2/trivibim.exe" -Force
+        $proc = Start-Process -FilePath "$root\rvt\server\0.6.2\trivibim.exe" -ArgumentList '-n','30','127.0.0.1' -WindowStyle Hidden -PassThru
         try {
             Start-Sleep -Milliseconds 500
             $script:handled=@(); $script:skipped=@(); $script:failed=@()
             Invoke-Step4 -Root $root 3>$null 6>$null
-            Assert (Test-Path -LiteralPath "$root/rvt/server/0.6.2/hcmcp.exe") 'Running server copy was deleted'
+            Assert (Test-Path -LiteralPath "$root/rvt/server/0.6.2/trivibim.exe") 'Running server copy was deleted'
             Assert ($script:failed -contains 'step4-discovery') 'In-use copy not reported as failure'
             Assert (-not (Test-Path -LiteralPath "$root/spill")) 'Spill cache was not removed'
             foreach ($name in $discoveryNames) { Assert (-not (Test-Path -LiteralPath (Join-Path $root $name))) "Discovery file $name survived alongside an in-use server" }
-            Assert (Test-Path -LiteralPath "$root/hcmcp.config.json") 'Personal data removed'
+            Assert (Test-Path -LiteralPath "$root/trivibim.config.json") 'Personal data removed'
         } finally { Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue; $null = $proc.WaitForExit(5000) }
         Start-Sleep -Milliseconds 300
         $script:handled=@(); $script:skipped=@(); $script:failed=@()
@@ -218,50 +218,50 @@ try {
     }
     Test 'Uninstall -Purge keeps the root while a server copy is still running' {
         $root = New-RootFixture
-        Copy-Item -LiteralPath "$env:WINDIR\System32\PING.EXE" -Destination "$root/rvt/server/0.6.2/hcmcp.exe" -Force
-        $proc = Start-Process -FilePath "$root\rvt\server\0.6.2\hcmcp.exe" -ArgumentList '-n','30','127.0.0.1' -WindowStyle Hidden -PassThru
+        Copy-Item -LiteralPath "$env:WINDIR\System32\PING.EXE" -Destination "$root/rvt/server/0.6.2/trivibim.exe" -Force
+        $proc = Start-Process -FilePath "$root\rvt\server\0.6.2\trivibim.exe" -ArgumentList '-n','30','127.0.0.1' -WindowStyle Hidden -PassThru
         try {
             Start-Sleep -Milliseconds 500
             $script:handled=@(); $script:skipped=@(); $script:failed=@()
             Invoke-Step4 -Root $root -Purge 3>$null 6>$null
-            Assert (Test-Path -LiteralPath "$root/rvt/server/0.6.2/hcmcp.exe") 'Running server copy was deleted'
-            Assert (-not (Test-Path -LiteralPath "$root/hcmcp.config.json") -and -not (Test-Path -LiteralPath "$root/logs")) '-Purge did not remove the rest'
+            Assert (Test-Path -LiteralPath "$root/rvt/server/0.6.2/trivibim.exe") 'Running server copy was deleted'
+            Assert (-not (Test-Path -LiteralPath "$root/trivibim.config.json") -and -not (Test-Path -LiteralPath "$root/logs")) '-Purge did not remove the rest'
             Assert ($script:failed -contains 'step4-discovery') 'In-use copy not reported as failure'
         } finally { Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue; $null = $proc.WaitForExit(5000) }
     }
-    Test 'Uninstall -Purge removes product roots but never the HC parent or siblings' {
+    Test 'Uninstall -Purge removes product roots but never the Hoi parent or siblings' {
         $fam = Join-Path $testRoot "fam-$([guid]::NewGuid().ToString('N'))"
-        New-Item -ItemType Directory -Path "$fam/HC/HCMcp/server/current", "$fam/HC/ipt-mcp", "$fam/HC/Dwg", "$fam/HCMcp/rvt/server/current" -Force | Out-Null
-        Set-Content -LiteralPath "$fam/HC/HCMcp/server/current/hcmcp.exe" 'exe'
-        Set-Content -LiteralPath "$fam/HC/HCMcp/hcmcp.config.json" '{}'
-        Set-Content -LiteralPath "$fam/HC/ipt-mcp/keep.txt" 'k'
-        Set-Content -LiteralPath "$fam/HC/Dwg/keep.txt" 'k'
-        Set-Content -LiteralPath "$fam/HCMcp/hcmcp.config.json" '{}'
+        New-Item -ItemType Directory -Path "$fam/Hoi/TriviBIM/server/current", "$fam/Hoi/ipt-mcp", "$fam/Hoi/Dwg", "$fam/TriviBIM/rvt/server/current" -Force | Out-Null
+        Set-Content -LiteralPath "$fam/Hoi/TriviBIM/server/current/trivibim.exe" 'exe'
+        Set-Content -LiteralPath "$fam/Hoi/TriviBIM/trivibim.config.json" '{}'
+        Set-Content -LiteralPath "$fam/Hoi/ipt-mcp/keep.txt" 'k'
+        Set-Content -LiteralPath "$fam/Hoi/Dwg/keep.txt" 'k'
+        Set-Content -LiteralPath "$fam/TriviBIM/trivibim.config.json" '{}'
         $script:handled=@(); $script:skipped=@(); $script:failed=@()
-        Invoke-Step4 -Root "$fam/HC/HCMcp" -Purge
-        Invoke-Step4 -Root "$fam/HCMcp" -Purge
-        Assert (-not (Test-Path -LiteralPath "$fam/HC/HCMcp")) 'new root survived -Purge'
-        Assert (-not (Test-Path -LiteralPath "$fam/HCMcp")) 'legacy root survived -Purge'
-        Assert (Test-Path -LiteralPath "$fam/HC") 'HC family parent removed'
-        Assert ((Get-Content -LiteralPath "$fam/HC/ipt-mcp/keep.txt" -Raw).Trim() -eq 'k') 'ipt-mcp sibling touched'
-        Assert ((Get-Content -LiteralPath "$fam/HC/Dwg/keep.txt" -Raw).Trim() -eq 'k') 'Dwg sibling touched'
+        Invoke-Step4 -Root "$fam/Hoi/TriviBIM" -Purge
+        Invoke-Step4 -Root "$fam/TriviBIM" -Purge
+        Assert (-not (Test-Path -LiteralPath "$fam/Hoi/TriviBIM")) 'new root survived -Purge'
+        Assert (-not (Test-Path -LiteralPath "$fam/TriviBIM")) 'legacy root survived -Purge'
+        Assert (Test-Path -LiteralPath "$fam/Hoi") 'Hoi family parent removed'
+        Assert ((Get-Content -LiteralPath "$fam/Hoi/ipt-mcp/keep.txt" -Raw).Trim() -eq 'k') 'ipt-mcp sibling touched'
+        Assert ((Get-Content -LiteralPath "$fam/Hoi/Dwg/keep.txt" -Raw).Trim() -eq 'k') 'Dwg sibling touched'
     }
     Test 'Uninstall of the new layout removes server\ and discovery files, keeps data' {
         $fam = Join-Path $testRoot "fam-$([guid]::NewGuid().ToString('N'))"
-        New-Item -ItemType Directory -Path "$fam/HC/HCMcp/server/current", "$fam/HC/HCMcp/server/0.6.2", "$fam/HC/HCMcp/spill", "$fam/HC/ipt-mcp" -Force | Out-Null
-        Set-Content -LiteralPath "$fam/HC/HCMcp/server/current/hcmcp.exe" 'exe'
-        Set-Content -LiteralPath "$fam/HC/HCMcp/server/0.6.2/hcmcp.exe" 'exe'
-        Set-Content -LiteralPath "$fam/HC/HCMcp/revit-2027.json" '{}'
-        Set-Content -LiteralPath "$fam/HC/HCMcp/spill/x.json" '{}'
-        Set-Content -LiteralPath "$fam/HC/HCMcp/hcmcp.config.json" '{}'
-        Set-Content -LiteralPath "$fam/HC/ipt-mcp/keep.txt" 'k'
+        New-Item -ItemType Directory -Path "$fam/Hoi/TriviBIM/server/current", "$fam/Hoi/TriviBIM/server/0.6.2", "$fam/Hoi/TriviBIM/spill", "$fam/Hoi/ipt-mcp" -Force | Out-Null
+        Set-Content -LiteralPath "$fam/Hoi/TriviBIM/server/current/trivibim.exe" 'exe'
+        Set-Content -LiteralPath "$fam/Hoi/TriviBIM/server/0.6.2/trivibim.exe" 'exe'
+        Set-Content -LiteralPath "$fam/Hoi/TriviBIM/revit-2027.json" '{}'
+        Set-Content -LiteralPath "$fam/Hoi/TriviBIM/spill/x.json" '{}'
+        Set-Content -LiteralPath "$fam/Hoi/TriviBIM/trivibim.config.json" '{}'
+        Set-Content -LiteralPath "$fam/Hoi/ipt-mcp/keep.txt" 'k'
         $script:handled=@(); $script:skipped=@(); $script:failed=@()
-        Invoke-Step4 -Root "$fam/HC/HCMcp"
-        Assert (-not (Test-Path -LiteralPath "$fam/HC/HCMcp/server")) 'server dir not removed'
-        Assert (-not (Test-Path -LiteralPath "$fam/HC/HCMcp/revit-2027.json")) 'discovery file not removed'
-        Assert (-not (Test-Path -LiteralPath "$fam/HC/HCMcp/spill")) 'spill not removed'
-        Assert (Test-Path -LiteralPath "$fam/HC/HCMcp/hcmcp.config.json") 'personal data removed'
-        Assert ((Get-Content -LiteralPath "$fam/HC/ipt-mcp/keep.txt" -Raw).Trim() -eq 'k') 'sibling product touched'
+        Invoke-Step4 -Root "$fam/Hoi/TriviBIM"
+        Assert (-not (Test-Path -LiteralPath "$fam/Hoi/TriviBIM/server")) 'server dir not removed'
+        Assert (-not (Test-Path -LiteralPath "$fam/Hoi/TriviBIM/revit-2027.json")) 'discovery file not removed'
+        Assert (-not (Test-Path -LiteralPath "$fam/Hoi/TriviBIM/spill")) 'spill not removed'
+        Assert (Test-Path -LiteralPath "$fam/Hoi/TriviBIM/trivibim.config.json") 'personal data removed'
+        Assert ((Get-Content -LiteralPath "$fam/Hoi/ipt-mcp/keep.txt" -Raw).Trim() -eq 'k') 'sibling product touched'
     }
     Test 'IC-PKG-02 uninstall.ps1 wrapper forwards parameters and exit code to uninstall-all.ps1' {
         $wrapDir = Join-Path $testRoot ('wrap-' + [guid]::NewGuid().ToString('N'))

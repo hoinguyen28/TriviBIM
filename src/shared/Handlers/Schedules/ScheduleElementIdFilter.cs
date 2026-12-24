@@ -3,7 +3,7 @@ using System.Linq;
 using Autodesk.Revit.DB;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     internal static class ScheduleElementIdFilter
     {

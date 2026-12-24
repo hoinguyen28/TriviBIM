@@ -3,18 +3,18 @@ using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 
-namespace HCMcp.Plugin.Localization
+namespace TriviBIM.Plugin.Localization
 {
     /// <summary>
     /// Loads the shipped catalog embedded in the plugin assembly. Each shell embeds
     /// <c>src/shared/Localization/Catalog/strings.&lt;locale&gt;.json</c> with
-    /// LogicalName <c>HCMcp.Localization.%(Filename)%(Extension)</c>, so the resource
+    /// LogicalName <c>TriviBIM.Localization.%(Filename)%(Extension)</c>, so the resource
     /// name varies by filename (spec §5.2). Never throws — a missing/broken catalog
     /// returns null and the table falls back to English (spec §4.1).
     /// </summary>
     public static class EmbeddedCatalog
     {
-        public const string ResourcePrefix = "HCMcp.Localization.strings.";
+        public const string ResourcePrefix = "TriviBIM.Localization.strings.";
 
         public static string ResourceName(string locale) => ResourcePrefix + locale + ".json";
 

@@ -23,7 +23,7 @@ Begin the scope with no open transaction. Use one failure helper for both commit
 
 ```csharp
 // bottomLevelId/topLevelId are validated level IDs from the current document.
-var failures = new HCMcp.Plugin.SafeFailuresPreprocessor();
+var failures = new TriviBIM.Plugin.SafeFailuresPreprocessor();
 using (var scope = new StairsEditScope(doc, "Create stairs"))
 {
     try

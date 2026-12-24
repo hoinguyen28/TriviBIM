@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using Autodesk.Revit.DB;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     /// <summary>
     /// Opt-in failure handling for typed/send-code transactions and StairsEditScope.Commit.

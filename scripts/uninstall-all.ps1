@@ -1,32 +1,32 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-  Remove HCMcp from this machine: Revit add-ins, server, discovery files,
-  spill cache and the hcmcp entry in every MCP client that has one.
-  Personal data under %LOCALAPPDATA%\HC\HCMcp is kept unless -Purge.
-  A leftover legacy %LOCALAPPDATA%\HCMcp folder gets the same treatment.
+  Remove TriviBIM from this machine: Revit add-ins, server, discovery files,
+  spill cache and the trivibim entry in every MCP client that has one.
+  Personal data under %LOCALAPPDATA%\Hoi\TriviBIM is kept unless -Purge.
+  A leftover legacy %LOCALAPPDATA%\TriviBIM folder gets the same treatment.
 
 .DESCRIPTION
   Runs this sweep:
-    1. HCMcp add-ins for every Revit year 2022-2027, including other manifests
-       that carry HCMcp's AddInId such as HC-era copies (delegates to
+    1. TriviBIM add-ins for every Revit year 2022-2027, including other manifests
+       that carry TriviBIM's AddInId such as Hoi-era copies (delegates to
        install.ps1 -Uninstall).
-    2. Legacy .NET global tool HCMcp.Server, if present.
-    3. The 'hcmcp' entry in each MCP client that has one (every supported
+    2. Legacy .NET global tool TriviBIM.Server, if present.
+    3. The 'trivibim' entry in each MCP client that has one (every supported
        client, Claude Desktop included; delegates to install.ps1 -Uninstall
        -Client all); other entries stay as they are. An entry that cannot be
        removed is reported (exit 40).
     4. Server copies, discovery files (revit-YYYY.json and revit-YYYY-PID.json)
        and the spill cache in
-       %LOCALAPPDATA%\HC\HCMcp\ (and a leftover legacy
-       %LOCALAPPDATA%\HCMcp\, if one still exists). A server copy that an MCP
+       %LOCALAPPDATA%\Hoi\TriviBIM\ (and a leftover legacy
+       %LOCALAPPDATA%\TriviBIM\, if one still exists). A server copy that an MCP
        client is still running is kept whole and reported; close that client
        and run again. Everything else - settings, locales\, ToolBaker
        data (bake.db + sidecars, baked\), firm-profiles\, shared-parameters.txt,
-       the .migrated-from-hc and .migrated-from-hcmcp-v2 markers, logs,
+       the .migrated-from-hoi and .migrated-from-trivibim-v2 markers, logs,
        journals, captures and anything unrecognized - is kept. -Purge deletes
        the whole folder; -Purge -KeepLogs keeps logs. The shared
-       %LOCALAPPDATA%\HC\ parent and other hc product folders are
+       %LOCALAPPDATA%\Hoi\ parent and other hoi product folders are
        never removed.
     5. The setup\ folder and the Installed apps entry of the Windows Setup
        (.exe), only when every step above is complete, so that an incomplete
@@ -46,7 +46,7 @@
   nothing.
 
 .PARAMETER ResultPath
-  Write the result as JSON (schema hc.install/v1) to this file, outside
+  Write the result as JSON (schema hoi.install/v1) to this file, outside
   the setup folder.
 
 .PARAMETER KeepLogs
@@ -55,8 +55,8 @@
   - any loose `*.log` / `*.jsonl` files at the root of the product folder
 
 .PARAMETER Purge
-  Delete the whole %LOCALAPPDATA%\HC\HCMcp\ tree during step 4 (and a
-  leftover %LOCALAPPDATA%\HCMcp\ tree), including settings, locales\,
+  Delete the whole %LOCALAPPDATA%\Hoi\TriviBIM\ tree during step 4 (and a
+  leftover %LOCALAPPDATA%\TriviBIM\ tree), including settings, locales\,
   ToolBaker data (bake.db + sidecars, baked\), firm-profiles\,
   shared-parameters.txt, migration markers, journals, captures and logs.
   Combine with -KeepLogs to still keep logs.
@@ -82,7 +82,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'install-contract.ps1')
-$script:bwResult = New-BwInstallResult 'hcmcp' 'uninstall-all'
+$script:bwResult = New-BwInstallResult 'trivibim' 'uninstall-all'
 trap { Complete-BwInstallFailure $_ $ResultPath }
 Assert-BwResultPathOutside $PSScriptRoot
 
@@ -94,7 +94,7 @@ $script:failed  = @()
 # A running server's exe cannot be deleted. Probe it first so a copy that an
 # MCP client still runs is kept whole instead of half-deleted.
 function Remove-ServerCopy([string]$Dir) {
-    foreach ($name in 'hcmcp.exe', 'HCMcp.Server.exe') {
+    foreach ($name in 'trivibim.exe', 'TriviBIM.Server.exe') {
         $exe = Join-Path $Dir $name
         if (Test-Path -LiteralPath $exe) {
             try { Remove-Item -LiteralPath $exe -Force -ErrorAction Stop } catch { return $false }
@@ -136,7 +136,7 @@ function Confirm-Sweep {
 }
 
 # Steps 1 and 3: install.ps1 -Uninstall removes the add-ins and, with -Client
-# all, the hcmcp entry from every client that has one. Its result file
+# all, the trivibim entry from every client that has one. Its result file
 # carries the per-plug-in and per-client outcome into this script's result.
 function Invoke-Step1-Plugin {
     $installScript = Join-Path $PSScriptRoot 'install.ps1'
@@ -145,7 +145,7 @@ function Invoke-Step1-Plugin {
         $script:failed += 'step1-plugin'
         return
     }
-    $stepResult = Join-Path ([IO.Path]::GetTempPath()) ('hcmcp-uninstall-' + [guid]::NewGuid().ToString('N') + '.json')
+    $stepResult = Join-Path ([IO.Path]::GetTempPath()) ('trivibim-uninstall-' + [guid]::NewGuid().ToString('N') + '.json')
     try {
         & $installScript -Uninstall -Client all -ResultPath $stepResult -WhatIf:$WhatIfPreference
         $code = $LASTEXITCODE
@@ -177,7 +177,7 @@ function Invoke-Step1-Plugin {
 }
 
 function Invoke-Step2-DotnetTool {
-    $toolName = 'HCMcp.Server'
+    $toolName = 'TriviBIM.Server'
     try {
         $list = & dotnet tool list -g 2>&1 | Out-String
     } catch {
@@ -233,13 +233,13 @@ function Invoke-Step4-Discovery {
         }
     }
     if ($inUse.Count) {
-        Write-Warning ("[step4] server copies still used by an MCP client were kept: {0}. Close MCP clients that use hcmcp, then run again." -f ($inUse -join ', '))
+        Write-Warning ("[step4] server copies still used by an MCP client were kept: {0}. Close MCP clients that use trivibim, then run again." -f ($inUse -join ', '))
         $script:failed += 'step4-discovery'
         $script:serverInUse += $inUse
     }
 
     # The Windows Setup's folder is not user data and is left to Remove-WindowsSetup.
-    $windowsSetup = Join-Path $env:LOCALAPPDATA 'HC\HCMcp\setup'
+    $windowsSetup = Join-Path $env:LOCALAPPDATA 'Hoi\TriviBIM\setup'
     $holdsWindowsSetup = $Root -eq (Split-Path -Parent $windowsSetup) -and (Test-Path -LiteralPath $windowsSetup)
     if ($Purge -and -not $KeepLogs -and $inUse.Count -eq 0 -and -not $holdsWindowsSetup) {
         if ($PSCmdlet.ShouldProcess($Root, 'Remove-Item -Recurse')) {
@@ -353,23 +353,23 @@ function Remove-WindowsSetup {
 }
 
 # --- Main ---
-$step4Plan = 'Step4: %LOCALAPPDATA%\HC\HCMcp\ server copies (kept while an MCP client still runs them), discovery files (revit-YYYY.json and revit-YYYY-PID.json) and spill cache (settings, translations, ToolBaker data, logs and captures are kept); a leftover %LOCALAPPDATA%\HCMcp\ gets the same sweep'
+$step4Plan = 'Step4: %LOCALAPPDATA%\Hoi\TriviBIM\ server copies (kept while an MCP client still runs them), discovery files (revit-YYYY.json and revit-YYYY-PID.json) and spill cache (settings, translations, ToolBaker data, logs and captures are kept); a leftover %LOCALAPPDATA%\TriviBIM\ gets the same sweep'
 if ($Purge) {
-    $step4Plan = 'Step4 (-Purge): PERMANENTLY delete %LOCALAPPDATA%\HC\HCMcp\ (and a leftover %LOCALAPPDATA%\HCMcp\) including settings, translations, ToolBaker data, firm profiles, shared parameters, captures and logs; the HC parent and sibling products are never touched'
+    $step4Plan = 'Step4 (-Purge): PERMANENTLY delete %LOCALAPPDATA%\Hoi\TriviBIM\ (and a leftover %LOCALAPPDATA%\TriviBIM\) including settings, translations, ToolBaker data, firm profiles, shared parameters, captures and logs; the Hoi parent and sibling products are never touched'
     if ($KeepLogs) { $step4Plan += ' (logs kept)' }
 }
 $planned = @(
-    'Step1: HCMcp add-ins for Revit 2022-2027, including legacy manifests with the same AddInId (via install.ps1 -Uninstall)'
-    'Step2: global tool HCMcp.Server, if present'
-    'Step3: the hcmcp entry in every MCP client that has one (via install.ps1 -Uninstall -Client all); other entries are kept'
+    'Step1: TriviBIM add-ins for Revit 2022-2027, including legacy manifests with the same AddInId (via install.ps1 -Uninstall)'
+    'Step2: global tool TriviBIM.Server, if present'
+    'Step3: the trivibim entry in every MCP client that has one (via install.ps1 -Uninstall -Client all); other entries are kept'
     $step4Plan
     if (-not $KeepWindowsSetup) { 'Last: the setup\ folder and Installed apps entry of the Windows Setup (.exe), if present, once everything above is removed' }
 )
 
 $script:serverInUse = @()
 $script:dataKept = @()
-$dataRoot = Join-Path $env:LOCALAPPDATA 'HC\HCMcp'
-$serverExe = Join-Path $dataRoot 'server\current\hcmcp.exe'
+$dataRoot = Join-Path $env:LOCALAPPDATA 'Hoi\TriviBIM'
+$serverExe = Join-Path $dataRoot 'server\current\trivibim.exe'
 $serverExistedBefore = Test-Path -LiteralPath $serverExe
 Set-BwResultField 'mcp_entry' ([ordered]@{ command = $serverExe; args = @() })
 # Without -Yes the sweep runs as -WhatIf, so the result file carries the plan
@@ -389,9 +389,9 @@ if ($hostRunning) {
 try {
     Invoke-Step1-Plugin
     Invoke-Step2-DotnetTool
-    Invoke-Step4-Discovery -Root (Join-Path $env:LOCALAPPDATA 'HC\HCMcp')
-    # A leftover pre-rename %LOCALAPPDATA%\HCMcp\ gets the same Keep/Purge sweep.
-    Invoke-Step4-Discovery -Root (Join-Path $env:LOCALAPPDATA 'HCMcp')
+    Invoke-Step4-Discovery -Root (Join-Path $env:LOCALAPPDATA 'Hoi\TriviBIM')
+    # A leftover pre-rename %LOCALAPPDATA%\TriviBIM\ gets the same Keep/Purge sweep.
+    Invoke-Step4-Discovery -Root (Join-Path $env:LOCALAPPDATA 'TriviBIM')
     if (-not $KeepWindowsSetup) { Remove-WindowsSetup -Root $dataRoot }
 } catch {
     if ((Get-BwErrorOutcome $_.Exception) -eq 'host_running') { throw }
@@ -416,10 +416,10 @@ Set-BwResultField 'server' ([ordered]@{ path = $serverExe
 Set-BwResultField 'data' ([ordered]@{ root = $dataRoot
     action = $(if (-not $Purge) { 'kept' } elseif ($script:dataKept.Count -or $script:failed.Count) { 'partially_purged' } else { 'purged' })
     remaining = @($script:dataKept) })
-if ($script:serverInUse.Count) { Add-BwNextStep 'RESTART_CLIENT' 'Close the MCP clients that still run hcmcp, then run uninstall-all.ps1 again.' }
-if (-not $WhatIfPreference) { Add-BwNextStep 'RESTART_HOST' 'Restart Revit so it stops loading hcmcp.' }
+if ($script:serverInUse.Count) { Add-BwNextStep 'RESTART_CLIENT' 'Close the MCP clients that still run trivibim, then run uninstall-all.ps1 again.' }
+if (-not $WhatIfPreference) { Add-BwNextStep 'RESTART_HOST' 'Restart Revit so it stops loading trivibim.' }
 if ($planOnly) {
-    Add-BwResultItem 'errors' ([ordered]@{ code = 'CONFIRMATION_REQUIRED'; message = 'Run uninstall-all.ps1 with -Yes to remove hcmcp; nothing was removed. The planned actions are listed in this result.' })
+    Add-BwResultItem 'errors' ([ordered]@{ code = 'CONFIRMATION_REQUIRED'; message = 'Run uninstall-all.ps1 with -Yes to remove trivibim; nothing was removed. The planned actions are listed in this result.' })
     Complete-BwInstall 'invalid_arguments' $ResultPath
 }
 Complete-BwInstall $(if ($script:failed.Count -gt 0) { 'partial' } else { 'ok' }) $ResultPath

@@ -1,4 +1,4 @@
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     // API-free limit rule for auto_create_rooms_from_walls, shared with unit tests. A dry run reports how many
     // rooms a real run would create; only the real run is refused above the limit (live Revit 2022, 2026-12-10:

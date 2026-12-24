@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     /// <summary>Shared validation and metadata for offset-based response paging.</summary>
     public static class ResponsePaging

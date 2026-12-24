@@ -1,7 +1,7 @@
 using System;
-using HCMcp.Plugin.Localization;
+using TriviBIM.Plugin.Localization;
 
-namespace HCMcp.Plugin.Views.Settings
+namespace TriviBIM.Plugin.Views.Settings
 {
     /// <summary>Localized lookup with an English fallback, shared by the Settings views.</summary>
     internal static class SettingsText
@@ -33,7 +33,7 @@ namespace HCMcp.Plugin.Views.Settings
         public const string RibbonCaption = "Language";
         public const string AutomationName = "Language";
         public const string AutomationHelp = "Select a session language. An environment override disables this control.";
-        public const string OverrideToolTip = "Environment override is active; restart uses HCMCP_UI_LANGUAGE.";
+        public const string OverrideToolTip = "Environment override is active; restart uses TRIVIBIM_UI_LANGUAGE.";
         public const string SelectionToolTip = "Select a language; changes apply immediately.";
         public const string SessionOnlyWarning = "Environment override is active; this choice is session-only.";
     }

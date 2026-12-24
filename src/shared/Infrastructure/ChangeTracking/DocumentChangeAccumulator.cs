@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     /// <summary>Net element membership for committed events in one MCP call, not a parameter diff.</summary>
     public sealed class DocumentChangeAccumulator

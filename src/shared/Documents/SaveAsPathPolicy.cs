@@ -1,7 +1,7 @@
 using System;
-using HCMcp.Plugin.Handlers;
+using TriviBIM.Plugin.Handlers;
 
-namespace HCMcp.Plugin.Documents
+namespace TriviBIM.Plugin.Documents
 {
     /// <summary>
     /// Rules for revit_save_document(save_as_path): the first save of a document that has no project

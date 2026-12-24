@@ -5,9 +5,9 @@ using System.Globalization;
 using System.Reflection;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
-using HCMcp.Failures;
+using TriviBIM.Failures;
 
-namespace HCMcp.Plugin.Failures
+namespace TriviBIM.Plugin.Failures
 {
     // Reads the TaskDialog and failure catalogue of the Revit running this add-in, once per session on the UI thread,
     // through public APIs only. The local cache lets the server answer revit_lookup_message while Revit is modal.

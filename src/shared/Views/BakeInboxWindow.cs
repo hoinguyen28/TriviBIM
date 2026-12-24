@@ -1,10 +1,10 @@
 using System.Linq;
 using System.Text;
 using Autodesk.Revit.UI;
-using HCMcp.Plugin.Localization;
-using HCMcp.Plugin.ToolBaker;
+using TriviBIM.Plugin.Localization;
+using TriviBIM.Plugin.ToolBaker;
 
-namespace HCMcp.Plugin.Views
+namespace TriviBIM.Plugin.Views
 {
     public sealed class BakeInboxWindow
     {

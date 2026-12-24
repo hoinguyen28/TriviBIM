@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace HCMcp.Plugin.ToolBaker
+namespace TriviBIM.Plugin.ToolBaker
 {
     public sealed class BakeCompilerPolicyResult
     {
@@ -91,7 +91,7 @@ namespace HCMcp.Plugin.ToolBaker
             "System.Collections.Generic",
             "Autodesk.Revit.DB",
             "Autodesk.Revit.UI",
-            "HCMcp.Plugin",
+            "TriviBIM.Plugin",
             "Newtonsoft.Json.Linq",
         };
 
@@ -127,8 +127,8 @@ namespace HCMcp.Plugin.ToolBaker
 
         private static readonly string[] AllowedExactSymbolNames =
         {
-            "HCMcp.Plugin.IRevitCommand",
-            "HCMcp.Plugin.CommandResult",
+            "TriviBIM.Plugin.IRevitCommand",
+            "TriviBIM.Plugin.CommandResult",
             "System.CharEnumerator",
             "System.Collections.IEnumerable",
             "System.Collections.IEnumerator",

@@ -2,9 +2,9 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Hosting;
-using HCMcp.Plugin;
+using TriviBIM.Plugin;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     internal sealed class SpillCleanupService : BackgroundService
     {

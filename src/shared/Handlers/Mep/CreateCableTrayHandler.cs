@@ -7,7 +7,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class CreateCableTrayHandler : IRevitCommand
     {
@@ -130,7 +130,7 @@ namespace HCMcp.Plugin.Handlers
                     return CommandResult.Fail("height must be greater than zero.");
             }
 
-            using (var tx = new Transaction(doc, "HCMcp: create cable tray"))
+            using (var tx = new Transaction(doc, "TriviBIM: create cable tray"))
             {
                 tx.Start();
                 try

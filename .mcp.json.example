@@ -1,7 +1,7 @@
 {
   "mcpServers": {
-    "hcmcp": {
-      "command": "<ABSOLUTE_PATH_TO_REPO>/src/server/bin/Debug/net10.0/HCMcp.Server.exe",
+    "trivibim": {
+      "command": "<ABSOLUTE_PATH_TO_REPO>/src/server/bin/Debug/net10.0/TriviBIM.Server.exe",
       "args": []
     }
   }

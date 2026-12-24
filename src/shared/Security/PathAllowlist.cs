@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     /// <summary>
     /// Directory-boundary checks for capture/toast paths. Uses a trailing separator
@@ -12,7 +12,7 @@ namespace HCMcp.Plugin
         public static string CapturesDirectory =>
             Path.GetFullPath(Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "HC", "HCMcp",
+                "Hoi", "TriviBIM",
                 "captures"));
 
         public static string TempDirectory => Path.GetFullPath(Path.GetTempPath());

@@ -8,7 +8,7 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
 
-namespace HCMcp.Plugin.Views
+namespace TriviBIM.Plugin.Views
 {
     /// <summary>
     /// Overlay scrollbar behavior: hidden by default, revealed on scroll activity or pointer

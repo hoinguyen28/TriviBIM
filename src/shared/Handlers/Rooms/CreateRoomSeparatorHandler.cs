@@ -6,7 +6,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class CreateRoomSeparatorHandler : IRevitCommand
     {
@@ -180,7 +180,7 @@ namespace HCMcp.Plugin.Handlers
             if (curveArray.Size == 0)
                 return CommandResult.Fail("Fewer than one valid segment was produced.");
 
-            using (var tx = new Transaction(doc, "HCMcp: Create Room Separator"))
+            using (var tx = new Transaction(doc, "TriviBIM: Create Room Separator"))
             {
                 tx.Start();
                 try

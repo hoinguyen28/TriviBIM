@@ -1,4 +1,4 @@
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     partial class Program
     {
@@ -10,7 +10,7 @@ namespace HCMcp.Server
         // Product skips keywords the tool index already lists (sheets, families, parameters, materials, rooms).
         // Detail belonging to one tool lives in that tool's description (INSTR-MOVE-TO-TOOL).
         internal const string Product =
-            "hcmcp - Autodesk Revit 2022-2027 MCP gateway (revit_*, mm): .rvt, BIM, walls, doors, windows, floors, ceilings, roofs, "
+            "trivibim - Autodesk Revit 2022-2027 MCP gateway (revit_*, mm): .rvt, BIM, walls, doors, windows, floors, ceilings, roofs, "
             + "levels, grids, schedules, views, templates, filters, MEP/HVAC, ducts, pipes, trays, conduits, lighting, plumbing, "
             + "columns, beams, foundations, rebar, dimensions, tags, keynotes, worksets, phases, links, coordinates, clash, IFC/DWG/NWC/PDF.";
 
@@ -32,7 +32,7 @@ namespace HCMcp.Server
             + "- model: sheets (get_viewport_geometry), schedule, families, annotation, graphics, organization, parameters, materials, rooms, links\n"
             + "- eng/meta: mep, structural, geometry, export, workflows, lint, toolbaker (run_baked_tool), meta (get_document_state, open_model, set_dialog_answers)";
 
-        // HCMcp problems must not be reported to the upstream project. The server opens no network connection for feedback (FB-INV-01, FB-GW-03).
+        // TriviBIM problems must not be reported to the upstream project. The server opens no network connection for feedback (FB-INV-01, FB-GW-03).
         internal const string Feedback = "Problems or feedback: tell the user.";
 
         // INSTR-SAFETY-BLOCK / FC-SRV-06 / BW-PERM-001 R-C: always the last block.

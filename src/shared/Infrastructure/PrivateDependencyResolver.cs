@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     /// <summary>
     /// .NET Framework shells (Revit 2022-2024): Revit applies no binding redirects for the add-in's
@@ -17,7 +17,7 @@ namespace HCMcp.Plugin
     /// </summary>
     internal static class PrivateDependencyResolver
     {
-        // Roslyn and Microsoft.Data.Sqlite net48 runtime dependency set shipped beside HCMcp.Plugin.dll.
+        // Roslyn and Microsoft.Data.Sqlite net48 runtime dependency set shipped beside TriviBIM.Plugin.dll.
         private static readonly HashSet<string> Names = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
             "System.Buffers", "System.Collections.Immutable", "System.Memory", "System.Numerics.Vectors",

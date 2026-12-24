@@ -4,7 +4,7 @@ using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class SetProjectInfoHandler : IRevitCommand
     {
@@ -43,7 +43,7 @@ namespace HCMcp.Plugin.Handlers
             var changed = new List<string>();
             var skipped = new List<object>();
 
-            using (var tx = new Transaction(doc, "HCMcp: Set project info"))
+            using (var tx = new Transaction(doc, "TriviBIM: Set project info"))
             {
                 tx.Start();
                 try

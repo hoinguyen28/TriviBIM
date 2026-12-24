@@ -5,7 +5,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class DuplicateMaterialHandler : IRevitCommand
     {
@@ -84,7 +84,7 @@ namespace HCMcp.Plugin.Handlers
                 return CommandResult.Fail("Either source_material_id or source_material_name must be supplied.");
             }
 
-            using (var tx = new Transaction(doc, "HCMcp: duplicate material"))
+            using (var tx = new Transaction(doc, "TriviBIM: duplicate material"))
             {
                 tx.Start();
                 try

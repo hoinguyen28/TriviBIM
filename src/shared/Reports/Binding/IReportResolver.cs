@@ -1,6 +1,6 @@
-using HCMcp.Plugin.Reports.Model;
+using TriviBIM.Plugin.Reports.Model;
 
-namespace HCMcp.Plugin.Reports.Binding
+namespace TriviBIM.Plugin.Reports.Binding
 {
     public interface IReportResolver
     {

@@ -6,7 +6,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class SetMaterialAppearanceHandler : IRevitCommand
     {
@@ -199,7 +199,7 @@ namespace HCMcp.Plugin.Handlers
 
             var changed = new Dictionary<string, string>();
 
-            using (var tx = new Transaction(doc, "HCMcp: set material appearance"))
+            using (var tx = new Transaction(doc, "TriviBIM: set material appearance"))
             {
                 tx.Start();
                 try

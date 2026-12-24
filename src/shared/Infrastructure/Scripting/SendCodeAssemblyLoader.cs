@@ -12,7 +12,7 @@ using Newtonsoft.Json.Linq;
 using System.Runtime.Loader;
 #endif
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     /// <summary>
     /// Executes compiled send_code assemblies without leaking assemblies across calls:
@@ -141,7 +141,7 @@ namespace HCMcp.Plugin
             private readonly AssemblyLoadContext _hostContext;
 
             public CollectibleScriptLoadContext(AssemblyLoadContext hostContext)
-                : base(name: "HCMcp.SendCode", isCollectible: true)
+                : base(name: "TriviBIM.SendCode", isCollectible: true)
             {
                 _hostContext = hostContext;
             }

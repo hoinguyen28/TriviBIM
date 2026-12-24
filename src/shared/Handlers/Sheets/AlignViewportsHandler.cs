@@ -6,7 +6,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class AlignViewportsHandler : IRevitCommand
     {
@@ -170,7 +170,7 @@ namespace HCMcp.Plugin.Handlers
             }
 
             double maxErrorMm;
-            using (var tx = new Transaction(doc, "HCMcp: align viewports"))
+            using (var tx = new Transaction(doc, "TriviBIM: align viewports"))
             {
                 tx.Start();
                 try

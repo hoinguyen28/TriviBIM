@@ -1,6 +1,6 @@
 using System.IO;
 
-namespace HCMcp.Plugin.Documents
+namespace TriviBIM.Plugin.Documents
 {
     public static class CheckpointFiles
     {

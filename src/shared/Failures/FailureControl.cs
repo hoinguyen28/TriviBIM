@@ -10,11 +10,11 @@ using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using HCMcp.Failures;
-using HCMcp.Plugin.Views;
-using FailureMessage = HCMcp.Failures.FailureMessage;
+using TriviBIM.Failures;
+using TriviBIM.Plugin.Views;
+using FailureMessage = TriviBIM.Failures.FailureMessage;
 
-namespace HCMcp.Plugin.Failures
+namespace TriviBIM.Plugin.Failures
 {
     // Native objects never leave this UI-thread adapter. The ledger stores captured facts only.
     internal static partial class FailureControl

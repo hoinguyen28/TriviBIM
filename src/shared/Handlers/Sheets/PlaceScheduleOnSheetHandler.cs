@@ -5,7 +5,7 @@ using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class PlaceScheduleOnSheetHandler : IRevitCommand
     {
@@ -169,7 +169,7 @@ namespace HCMcp.Plugin.Handlers
 
             var point = new XYZ(xMm.Value / ScheduleLayoutContract.MillimetersPerFoot, yMm.Value / ScheduleLayoutContract.MillimetersPerFoot, 0);
 
-            using (var tx = new Transaction(doc, "HCMcp: place schedule on sheet"))
+            using (var tx = new Transaction(doc, "TriviBIM: place schedule on sheet"))
             {
                 tx.Start();
                 try

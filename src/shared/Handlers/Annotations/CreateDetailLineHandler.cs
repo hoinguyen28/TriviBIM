@@ -4,7 +4,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class CreateDetailLineHandler : IRevitCommand
     {
@@ -95,7 +95,7 @@ namespace HCMcp.Plugin.Handlers
                 return CommandResult.Fail("Detail line must have a non-zero length.");
 
             DetailCurve detailCurve = null;
-            using (var tx = new Transaction(doc, "HCMcp: create detail line"))
+            using (var tx = new Transaction(doc, "TriviBIM: create detail line"))
             {
                 tx.Start();
                 try

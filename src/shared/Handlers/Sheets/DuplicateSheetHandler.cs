@@ -5,7 +5,7 @@ using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class DuplicateSheetHandler : IRevitCommand
     {
@@ -102,7 +102,7 @@ namespace HCMcp.Plugin.Handlers
             FamilyInstance titleBlockInstance = null;
 
             // Atomic rollback via TransactionGroup
-            using (var txGroup = new TransactionGroup(doc, "HCMcp: duplicate sheet"))
+            using (var txGroup = new TransactionGroup(doc, "TriviBIM: duplicate sheet"))
             {
                 txGroup.Start();
                 using (var tx = new Transaction(doc, "Duplicate Sheet Internal"))

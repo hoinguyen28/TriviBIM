@@ -3,7 +3,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Windows.Input;
 
-namespace HCMcp.Plugin.Views.Settings
+namespace TriviBIM.Plugin.Views.Settings
 {
     /// <summary>UI boundary: the Revit adapter owns persistence; the window only presents state/actions.</summary>
     public interface ISettingsPresentation : INotifyPropertyChanged, IDisposable

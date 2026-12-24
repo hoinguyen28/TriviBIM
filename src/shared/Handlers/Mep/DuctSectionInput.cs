@@ -1,6 +1,6 @@
 using System;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     // API-free cross-section rules for create_duct, shared with unit tests. Shapes are ConnectorProfileType names.
     public static class DuctSectionInput

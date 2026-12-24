@@ -7,15 +7,15 @@ using ModelContextProtocol;
 using ModelContextProtocol.Extensions.Skills;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
-using HCMcp.Plugin;
-using HCMcp.Server.Prompts;
+using TriviBIM.Plugin;
+using TriviBIM.Server.Prompts;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
 #pragma warning disable MCPEXP005
     internal static class RevitSkills
     {
-        internal static McpServerSkillPackage[] CreatePackages(HashSet<string> enabled, HCMcpConfig config)
+        internal static McpServerSkillPackage[] CreatePackages(HashSet<string> enabled, TriviBIMConfig config)
         {
             return WorkflowCatalog.All
                 .Select(def => McpServerSkillPackage.Create(
@@ -32,7 +32,7 @@ namespace HCMcp.Server
                 .ToArray();
         }
 
-        internal static IMcpServerBuilder Register(IMcpServerBuilder mcp, HashSet<string> enabled, HCMcpConfig config,
+        internal static IMcpServerBuilder Register(IMcpServerBuilder mcp, HashSet<string> enabled, TriviBIMConfig config,
             McpSessionObserver sessionObserver = null)
         {
             mcp.WithSkillPackages(CreatePackages(enabled, config));

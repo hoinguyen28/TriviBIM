@@ -1,10 +1,10 @@
 using System;
 using System.Globalization;
 using System.Text.RegularExpressions;
-using HCMcp.Plugin;
-using HCMcp.Plugin.Localization;
+using TriviBIM.Plugin;
+using TriviBIM.Plugin.Localization;
 
-namespace HCMcp.Plugin.Views.Toast
+namespace TriviBIM.Plugin.Views.Toast
 {
     /// <summary>
     /// One compact, immutable outcome for the current card. Never retains a request,

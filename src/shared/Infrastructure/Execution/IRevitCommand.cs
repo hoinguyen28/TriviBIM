@@ -1,4 +1,4 @@
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     public interface IRevitCommand
     {

@@ -7,7 +7,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class CreateSpaceHandler : IRevitCommand
     {
@@ -109,7 +109,7 @@ namespace HCMcp.Plugin.Handlers
                 }
             }
 
-            using (var tx = new Transaction(doc, "HCMcp: Create Space"))
+            using (var tx = new Transaction(doc, "TriviBIM: Create Space"))
             {
                 tx.Start();
                 try

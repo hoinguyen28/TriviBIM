@@ -1,10 +1,10 @@
 using System;
 using System.Globalization;
-using HCMcp.Server.Bake;
+using TriviBIM.Server.Bake;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Server.Handlers
+namespace TriviBIM.Server.Handlers
 {
     public static class CreateBakeIssueDraftHandler
     {
@@ -18,7 +18,7 @@ namespace HCMcp.Server.Handlers
             var payload = ParsePayload(suggestion.PayloadJson);
             var title = "MCP gap signal: recurring send_code_to_revit pattern";
             var body = BuildBody(payload, currentRevitVersion);
-            // Plain text, not a link: HCMcp has no public tracker, and the upstream one must not receive its reports.
+            // Plain text, not a link: TriviBIM has no public tracker, and the upstream one must not receive its reports.
             return title + "\n\n" + body;
         }
 
@@ -47,7 +47,7 @@ namespace HCMcp.Server.Handlers
                 "may be worth shipping.",
                 "",
                 "---",
-                "Submitted via hcmcp Suggestion Inbox v0.3.x"
+                "Submitted via trivibim Suggestion Inbox v0.3.x"
             });
         }
 

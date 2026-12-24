@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
-using HCMcp.Plugin.ToolBaker;
+using TriviBIM.Plugin.ToolBaker;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     public class CommandDispatcher
     {
@@ -362,7 +362,7 @@ namespace HCMcp.Plugin
         /// Loads baked tools at plugin startup only when policy allows ToolBaker execution
         /// (not read-only, ToolBaker enabled, and config not corrupt).
         /// </summary>
-        public bool LoadBakedToolsIfAllowed(BakedToolRegistry registry, HCMcpConfig config, System.Action<string> log = null)
+        public bool LoadBakedToolsIfAllowed(BakedToolRegistry registry, TriviBIMConfig config, System.Action<string> log = null)
         {
             if (!BakedToolStartupPolicy.ShouldLoadAtPluginStartup(config))
             {
@@ -397,7 +397,7 @@ namespace HCMcp.Plugin
                     {
                         if (!BakedToolRuntimeSource.IsAllowedForSuggestionSource(meta.Source))
                         {
-                            System.Diagnostics.Debug.WriteLine($"[HCMcp] Skipped baked tool '{meta.Name}': runtime source marker is not allowed for source '{meta.Source}'.");
+                            System.Diagnostics.Debug.WriteLine($"[TriviBIM] Skipped baked tool '{meta.Name}': runtime source marker is not allowed for source '{meta.Source}'.");
                             continue;
                         }
 
@@ -410,7 +410,7 @@ namespace HCMcp.Plugin
                             out command,
                             out error))
                         {
-                            System.Diagnostics.Debug.WriteLine($"[HCMcp] Failed to load baked tool '{meta.Name}': {error}");
+                            System.Diagnostics.Debug.WriteLine($"[TriviBIM] Failed to load baked tool '{meta.Name}': {error}");
                             continue;
                         }
                     }
@@ -423,13 +423,13 @@ namespace HCMcp.Plugin
                     {
                         if (!string.Equals(command.Name, meta.Name, System.StringComparison.Ordinal))
                         {
-                            System.Diagnostics.Debug.WriteLine($"[HCMcp] Skipped baked tool '{meta.Name}': compiled command name '{command.Name}' did not match registry metadata.");
+                            System.Diagnostics.Debug.WriteLine($"[TriviBIM] Skipped baked tool '{meta.Name}': compiled command name '{command.Name}' did not match registry metadata.");
                             continue;
                         }
 
                         if (!RegisterBaked(command))
                         {
-                            System.Diagnostics.Debug.WriteLine($"[HCMcp] Skipped baked tool '{meta.Name}': command name collides with an existing command.");
+                            System.Diagnostics.Debug.WriteLine($"[TriviBIM] Skipped baked tool '{meta.Name}': command name collides with an existing command.");
                         }
                         else
                         {
@@ -443,11 +443,11 @@ namespace HCMcp.Plugin
                         }
                     }
                     else
-                        System.Diagnostics.Debug.WriteLine($"[HCMcp] Failed to load baked tool '{meta.Name}': {error}");
+                        System.Diagnostics.Debug.WriteLine($"[TriviBIM] Failed to load baked tool '{meta.Name}': {error}");
                 }
                 catch (System.Exception ex)
                 {
-                    System.Diagnostics.Debug.WriteLine($"[HCMcp] Error loading baked tool '{meta.Name}': {ex.Message}");
+                    System.Diagnostics.Debug.WriteLine($"[TriviBIM] Error loading baked tool '{meta.Name}': {ex.Message}");
                 }
             }
         }

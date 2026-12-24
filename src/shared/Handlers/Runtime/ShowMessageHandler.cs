@@ -2,7 +2,7 @@ using System;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class ShowMessageHandler : IRevitCommand
     {
@@ -15,7 +15,7 @@ namespace HCMcp.Plugin.Handlers
 
         public CommandResult Execute(UIApplication app, string paramsJson)
         {
-            var title = "HCMcp";
+            var title = "TriviBIM";
             var displayMessage = Localization.L.T("showMessage.defaultBody");
             var wireMessage = DefaultWireMessage;
             var echoMessage = false;

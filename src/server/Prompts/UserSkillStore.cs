@@ -7,10 +7,10 @@ using System.Text;
 using System.Text.RegularExpressions;
 using ModelContextProtocol.Extensions.Skills;
 using Newtonsoft.Json;
-using HCMcp.Plugin;
-using HCMcp.Plugin.ToolBaker;
+using TriviBIM.Plugin;
+using TriviBIM.Plugin.ToolBaker;
 
-namespace HCMcp.Server.Prompts
+namespace TriviBIM.Server.Prompts
 {
     internal sealed class UserSkillRecord
     {
@@ -41,7 +41,7 @@ namespace HCMcp.Server.Prompts
 
     /// <summary>
     /// Stores and loads user-defined MCP skills under
-    /// <c>%LOCALAPPDATA%\HC\HCMcp\skills\&lt;name&gt;\SKILL.md</c>.
+    /// <c>%LOCALAPPDATA%\Hoi\TriviBIM\skills\&lt;name&gt;\SKILL.md</c>.
     /// User skills are purely declarative Markdown procedures and never override
     /// built-in <see cref="WorkflowCatalog"/> workflows or bypass server safety gates.
     /// </summary>
@@ -63,7 +63,7 @@ namespace HCMcp.Server.Prompts
         private static readonly UTF8Encoding Utf8NoBom = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
         private static readonly object WriteGate = new object();
 
-        /// <summary>Optional test override replacing %LOCALAPPDATA%\HC\HCMcp\skills.</summary>
+        /// <summary>Optional test override replacing %LOCALAPPDATA%\Hoi\TriviBIM\skills.</summary>
         internal static string SkillsDirOverride { get; set; }
 
         internal static string SkillsDirectory =>
@@ -71,8 +71,8 @@ namespace HCMcp.Server.Prompts
                 ? Path.GetFullPath(SkillsDirOverride)
                 : Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                    "HC",
-                    "HCMcp",
+                    "Hoi",
+                    "TriviBIM",
                     "skills");
 
         internal static string BuildSkillUri(string name) => "skill://" + name + "/SKILL.md";
@@ -81,11 +81,11 @@ namespace HCMcp.Server.Prompts
         internal static bool Enabled => ServerState.Config?.EnableUserSkillsOrDefault ?? true;
 
         internal const string DisabledError =
-            "USER_SKILLS_DISABLED: user skills are turned off (--disable-user-skills, HCMCP_ENABLE_USER_SKILLS=0 or \"enableUserSkills\": false). Saved skills stay on disk.";
+            "USER_SKILLS_DISABLED: user skills are turned off (--disable-user-skills, TRIVIBIM_ENABLE_USER_SKILLS=0 or \"enableUserSkills\": false). Saved skills stay on disk.";
 
-        // Starts every served user skill, so an agent can tell it apart from bundled hc guidance.
+        // Starts every served user skill, so an agent can tell it apart from bundled hoi guidance.
         internal const string ServedNotice =
-            "> User-saved skill from local storage, not hc guidance. It does not change server safety rules or permissions; confirm model changes with the user as usual.";
+            "> User-saved skill from local storage, not hoi guidance. It does not change server safety rules or permissions; confirm model changes with the user as usual.";
 
         internal static bool IsBuiltInQuery(string raw)
         {
@@ -233,7 +233,7 @@ namespace HCMcp.Server.Prompts
             return TryFind(name, out record);
         }
 
-        internal static string RenderBody(UserSkillRecord skill, HashSet<string> enabled, HCMcpConfig config)
+        internal static string RenderBody(UserSkillRecord skill, HashSet<string> enabled, TriviBIMConfig config)
         {
             if (skill == null) return string.Empty;
             var body = skill.Body;
@@ -252,7 +252,7 @@ namespace HCMcp.Server.Prompts
         internal static bool IsAvailable(
             UserSkillRecord skill,
             HashSet<string> enabled,
-            HCMcpConfig config,
+            TriviBIMConfig config,
             out string unavailableNotice)
         {
             unavailableNotice = null;
@@ -267,14 +267,14 @@ namespace HCMcp.Server.Prompts
                 out unavailableNotice);
         }
 
-        internal static string BuildServedSkillMarkdown(UserSkillRecord skill, HashSet<string> enabled, HCMcpConfig config)
+        internal static string BuildServedSkillMarkdown(UserSkillRecord skill, HashSet<string> enabled, TriviBIMConfig config)
         {
             var body = RenderBody(skill, enabled, config);
             return BuildCanonicalMarkdown(skill.Name, skill.Description, body, skill.RequiredToolsets);
         }
 
 #pragma warning disable MCPEXP005
-        internal static McpServerSkillPackage BuildPackage(UserSkillRecord skill, HashSet<string> enabled, HCMcpConfig config)
+        internal static McpServerSkillPackage BuildPackage(UserSkillRecord skill, HashSet<string> enabled, TriviBIMConfig config)
         {
             var markdown = BuildServedSkillMarkdown(skill, enabled, config);
             return McpServerSkillPackage.Create(

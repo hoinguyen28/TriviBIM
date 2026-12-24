@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using ModelContextProtocol.Server;
 using Newtonsoft.Json;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     [McpServerToolType, Toolset("structural")]
     public class StructuralTools

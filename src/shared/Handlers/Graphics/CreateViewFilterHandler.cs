@@ -7,7 +7,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     /// <summary>
     /// create_view_filter — Creates a parameter-based view filter (ParameterFilterElement)
@@ -101,7 +101,7 @@ namespace HCMcp.Plugin.Handlers
 
             var rulesToken = request["rules"] as JArray;
 
-            using (var tx = new Transaction(doc, "HCMcp: create view filter"))
+            using (var tx = new Transaction(doc, "TriviBIM: create view filter"))
             {
                 tx.Start();
                 try

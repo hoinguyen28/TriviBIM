@@ -2,11 +2,11 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using HCMcp.Plugin;
+using TriviBIM.Plugin;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Server.Bake
+namespace TriviBIM.Server.Bake
 {
     public sealed class UsageEventLogger
     {
@@ -35,7 +35,7 @@ namespace HCMcp.Server.Bake
         };
 
         private readonly BakePaths _paths;
-        private readonly HCMcpConfig _config;
+        private readonly TriviBIMConfig _config;
         private readonly ClusterEngine _clusterEngine;
         private readonly TimeSpan _analysisThrottle;
         private readonly TimeSpan _errorWarningThrottle;
@@ -49,14 +49,14 @@ namespace HCMcp.Server.Bake
 
         public UsageEventLogger(
             BakePaths paths,
-            HCMcpConfig config,
+            TriviBIMConfig config,
             ClusterEngine clusterEngine = null,
             TimeSpan? analysisThrottle = null,
             int? replayLineLimit = null,
             TimeSpan? errorWarningThrottle = null)
         {
             _paths = paths ?? throw new ArgumentNullException(nameof(paths));
-            _config = config ?? new HCMcpConfig();
+            _config = config ?? new TriviBIMConfig();
             _clusterEngine = clusterEngine ?? new ClusterEngine();
             _analysisThrottle = analysisThrottle ?? DefaultAnalysisThrottle;
             _replayLineLimit = Math.Max(1, replayLineLimit ?? DefaultReplayLineLimit);
@@ -133,7 +133,7 @@ namespace HCMcp.Server.Bake
             if (!_config.EnableAdaptiveBakeOrDefault) return true;
             try
             {
-                var payload = HCMcp.Scripting.ScriptTelemetry.LogFields(envelope);
+                var payload = TriviBIM.Scripting.ScriptTelemetry.LogFields(envelope);
                 payload["observation_status"] = "ineligible";
                 var id = envelope?["_operation"]?.Value<string>("operationId");
                 var entry = NewEvent("script", "send_code_to_revit", "script_audit:" + id, payload,
@@ -170,7 +170,7 @@ namespace HCMcp.Server.Bake
         private UsageEvent CreateSendCodeEvent(string tool, string paramsJson, bool success)
         {
             // Enhanced calls are recorded only from the terminal native receipt, not a timeout/pending response.
-            try { if (HCMcp.Scripting.ScriptWireRequest.HasEnhancedOptions(JObject.Parse(paramsJson ?? "{}"))) return null; }
+            try { if (TriviBIM.Scripting.ScriptWireRequest.HasEnhancedOptions(JObject.Parse(paramsJson ?? "{}"))) return null; }
             catch { return null; }
             var code = ExtractCodeBody(paramsJson);
             var payload = new JObject
@@ -306,7 +306,7 @@ namespace HCMcp.Server.Bake
 
             try
             {
-                Console.Error.WriteLine("[HCMcp] Warning: " + message);
+                Console.Error.WriteLine("[TriviBIM] Warning: " + message);
             }
             catch
             {

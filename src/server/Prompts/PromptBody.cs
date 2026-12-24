@@ -4,19 +4,19 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using ModelContextProtocol.Server;
-using HCMcp.Plugin;
+using TriviBIM.Plugin;
 
-namespace HCMcp.Server.Prompts
+namespace TriviBIM.Server.Prompts
 {
     /// <summary>
-    /// Loads embedded prompt bodies (resource HCMcp.Prompts.&lt;name&gt;.md) and renders
+    /// Loads embedded prompt bodies (resource TriviBIM.Prompts.&lt;name&gt;.md) and renders
     /// them against the active toolset configuration. Spec D2: when the prompt's required
     /// toolsets are missing — or it needs send_code that is not exposed — the renderer
     /// returns a short enable notice INSTEAD of the body, so the agent never guesses.
     /// </summary>
     internal static class PromptBody
     {
-        public const string ResourcePrefix = "HCMcp.Prompts.";
+        public const string ResourcePrefix = "TriviBIM.Prompts.";
 
         /// <summary>Returns null when the resource is not embedded. Never throws.</summary>
         public static string Load(string name)
@@ -55,7 +55,7 @@ namespace HCMcp.Server.Prompts
             string[] requiredToolsets,
             bool requiresSendCode,
             HashSet<string> enabled,
-            HCMcpConfig config,
+            TriviBIMConfig config,
             IReadOnlyDictionary<string, string> args = null,
             string[] requiredTools = null)
         {
@@ -73,7 +73,7 @@ namespace HCMcp.Server.Prompts
             bool requiresSendCode,
             string[] requiredTools,
             HashSet<string> enabled,
-            HCMcpConfig config,
+            TriviBIMConfig config,
             out string notice)
         {
             enabled ??= ToolsetFilter.Resolve(config);

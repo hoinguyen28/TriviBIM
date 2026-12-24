@@ -1,6 +1,6 @@
-# Wiring hcmcp into MCP clients
+# Wiring trivibim into MCP clients
 
-Procedure for connecting `hcmcp` to a user's MCP client. `install.ps1`
+Procedure for connecting `trivibim` to a user's MCP client. `install.ps1`
 implements this same procedure when you pass `-Client <names>` (or `-Client all`
 for every detected supported client); omitting `-Client` or passing `-Client none`
 leaves client configs untouched (`-WhatIf` previews; `-Uninstall -Client <names>`
@@ -20,9 +20,9 @@ Inspect existing config and extension registrations before choosing one route. S
 
 | Field | Value |
 |---|---|
-| Entry name | `hcmcp` - exactly one entry per client |
+| Entry name | `trivibim` - exactly one entry per client |
 | Transport | stdio |
-| Command | `%LOCALAPPDATA%\HC\HCMcp\server\current\hcmcp.exe` (absolute) |
+| Command | `%LOCALAPPDATA%\Hoi\TriviBIM\server\current\trivibim.exe` (absolute) |
 | Args | none required (`--toolsets all`, `--read-only` optional) |
 
 The `current` path stays the same across upgrades. Restart/reconnect the client
@@ -34,8 +34,8 @@ release because its launcher checks the executable hash.
 
 1. **Detect** the client (`where.exe <cli>` or its config path exists).
 2. **Locate** the config or native CLI (per-client table below).
-3. **Inspect** existing entries before writing: an `hcmcp` entry, legacy
-   `hc-rvt*` entries, entries with custom launchers/wrappers.
+3. **Inspect** existing entries before writing: an `trivibim` entry, legacy
+   `hoi-rvt*` entries, entries with custom launchers/wrappers.
 4. **Back up** the config file (`Copy-Item $f "$f.bak"`) before editing.
 5. **Show** the exact command or diff; get the user's approval.
 6. **Apply** the edit - minimal text change, never a full JSON round-trip
@@ -48,7 +48,7 @@ release because its launcher checks the executable hash.
 9. **Verify the target connection**: its `tools/list` includes
    `revit_get_current_view_info`. Revit is not required for tool discovery.
 10. **Verify the Revit handshake**: open a model in Revit, start MCP from
-    **Add-Ins → HCMcp**, then call `revit_get_current_view_info` in the target.
+    **Add-Ins → TriviBIM**, then call `revit_get_current_view_info` in the target.
 
 After upgrading from v1.0.x/v1.1.0, inspect a fresh `initialize` serverInfo and
 `tools/list` on the new connection. Development builds after v1.1.0 expose
@@ -60,9 +60,9 @@ See [upgrade verification](install.md#verify-an-upgrade-from-v10x-or-v110).
 
 Edge-case rules, all clients:
 
-- `hcmcp` pointing at `...\server\<version>\hcmcp.exe` (pre-0.6.3 layout)
+- `trivibim` pointing at `...\server\<version>\trivibim.exe` (pre-0.6.3 layout)
   → repoint `command` to the `current` path, keep its args/env.
-- `hc-rvt*` entries → report them; remove only with consent.
+- `hoi-rvt*` entries → report them; remove only with consent.
 - Custom launcher/wrapper command → report; never silently replace.
 - Never delete unrelated entries. Re-running this procedure must not
   duplicate the entry.
@@ -99,13 +99,13 @@ pending and provide the exact next action.
 ### Claude Code (CLI - preferred path)
 
 ```powershell
-claude mcp add -s user hcmcp -- "$env:LOCALAPPDATA\HC\HCMcp\server\current\hcmcp.exe"
-claude mcp get hcmcp     # expect Scope: User config, Status: Connected
+claude mcp add -s user trivibim -- "$env:LOCALAPPDATA\Hoi\TriviBIM\server\current\trivibim.exe"
+claude mcp get trivibim     # expect Scope: User config, Status: Connected
 ```
 
 - `-s user` is required - default scope is *local* (one project) and a stale
   local entry shadows the user one. Remove it from the project directory:
-  `claude mcp remove hcmcp -s local`.
+  `claude mcp remove trivibim -s local`.
 - Config lives in `~/.claude.json`; `CLAUDE_CONFIG_DIR` redirects it.
 - Running `claude` processes can rewrite `.claude.json` from memory - check
   the file again after they exit if entries reappear.
@@ -117,7 +117,7 @@ route. `install.ps1` refuses `-Client claude-desktop` with exit 2 (use the `.mcp
 extension from the release, or edit `claude_desktop_config.json` manually below).
 Do not pass `-Client claude` (that configures Claude Code). `-Inspect` and
 `uninstall.ps1` / `uninstall-all.ps1` still recognize and can remove an existing
-`hcmcp` entry in `claude_desktop_config.json`.
+`trivibim` entry in `claude_desktop_config.json`.
 
 Inspect both the active config below and Desktop's installed extensions first.
 If the gateway already has an MCPB registration, keep that route or obtain consent
@@ -128,7 +128,7 @@ See [MCPB steps](install.md#claude-desktop-mcpb). Do not modify private extensio
 storage to automate the UI.
 
 `-Client none` does not upgrade an installed extension. An old MCPB can expose
-`hcmcp_setup_status` against a newer Setup and mention its own old expected
+`trivibim_setup_status` against a newer Setup and mention its own old expected
 version. Install the extension from the selected newer release; do not treat
 that old message as a reason to downgrade a verified newer gateway.
 
@@ -143,8 +143,8 @@ that old message as a reason to downgrade a verified newer gateway.
 ### Codex (CLI)
 
 ```powershell
-codex mcp add hcmcp -- "$env:LOCALAPPDATA\HC\HCMcp\server\current\hcmcp.exe"
-codex mcp get hcmcp --json   # verify transport.command
+codex mcp add trivibim -- "$env:LOCALAPPDATA\Hoi\TriviBIM\server\current\trivibim.exe"
+codex mcp get trivibim --json   # verify transport.command
 ```
 
 - `mcp add` **replaces the whole entry** - when repointing, carry existing
@@ -159,7 +159,7 @@ codex mcp get hcmcp --json   # verify transport.command
   an **array**, env key is `environment`:
 
 ```jsonc
-"mcp": { "hcmcp": { "type": "local", "command": ["C:\\...\\hcmcp.exe"], "enabled": true } }
+"mcp": { "trivibim": { "type": "local", "command": ["C:\\...\\trivibim.exe"], "enabled": true } }
 ```
 
 ### Kilo (file)
@@ -167,13 +167,13 @@ codex mcp get hcmcp --json   # verify transport.command
 - `~/.config/kilo/kilo.jsonc` - OpenCode shape (`mcp`, array `command`,
   `environment`). `kilo mcp add` accepts no local-command flag, so file edit
   is the documented path.
-- Tool-permission patterns use single underscores (`hcmcp_revit_*`);
+- Tool-permission patterns use single underscores (`trivibim_revit_*`);
   last matching rule wins - append new rules, don't prepend.
 
 ### Grok Build (CLI)
 
 ```powershell
-grok mcp add hcmcp "$env:LOCALAPPDATA\HC\HCMcp\server\current\hcmcp.exe" --transport stdio
+grok mcp add trivibim "$env:LOCALAPPDATA\Hoi\TriviBIM\server\current\trivibim.exe" --transport stdio
 grok mcp list; grok mcp doctor
 ```
 
@@ -184,13 +184,13 @@ grok mcp list; grok mcp doctor
 
 ### Pi, Hermes, OpenClaw, and other stdio MCP clients
 
-Use the standard `mcpServers` stdio entry pointing at `%LOCALAPPDATA%\HC\HCMcp\server\current\hcmcp.exe`:
+Use the standard `mcpServers` stdio entry pointing at `%LOCALAPPDATA%\Hoi\TriviBIM\server\current\trivibim.exe`:
 
 ```json
 {
   "mcpServers": {
-    "hcmcp": {
-      "command": "C:\\Users\\<user>\\AppData\\Local\\HC\\HCMcp\\server\\current\\hcmcp.exe",
+    "trivibim": {
+      "command": "C:\\Users\\<user>\\AppData\\Local\\Hoi\\TriviBIM\\server\\current\\trivibim.exe",
       "args": []
     }
   }
@@ -205,7 +205,7 @@ Pass `["--target", "pid:<n>"]` to pin a specific Revit instance, or `["--read-on
   Top key is **`servers`** and the entry needs `"type": "stdio"`:
 
 ```json
-"servers": { "hcmcp": { "type": "stdio", "command": "C:\\...\\hcmcp.exe", "args": [] } }
+"servers": { "trivibim": { "type": "stdio", "command": "C:\\...\\trivibim.exe", "args": [] } }
 ```
 
 ### Cline / Roo-style VS Code extensions (file)
@@ -219,7 +219,7 @@ Pass `["--target", "pid:<n>"]` to pin a specific Revit instance, or `["--read-on
   Top key is **`context_servers`**, command is an object:
 
 ```jsonc
-"context_servers": { "hcmcp": { "command": { "path": "C:\\...\\hcmcp.exe", "args": [] } } }
+"context_servers": { "trivibim": { "command": { "path": "C:\\...\\trivibim.exe", "args": [] } } }
 ```
 
 ### Gemini CLI (file)
@@ -266,7 +266,7 @@ MCP config lives in leveldb; do not edit files. Either:
 
 - **Deeplink** (verified schema): build
   `cherrystudio://mcp/install?servers=<base64>` where the base64 decodes to
-  `{"mcpServers":{"hcmcp":{"command":"C:\\...\\hcmcp.exe","args":[]}}}`
+  `{"mcpServers":{"trivibim":{"command":"C:\\...\\trivibim.exe","args":[]}}}`
   and hand the URL to the user to open.
 - **UI import**: Settings → MCP Servers → Add → import the same JSON.
 
@@ -274,13 +274,13 @@ MCP config lives in leveldb; do not edit files. Either:
 
 1. Client-native check where available (`claude mcp get`, `codex mcp get
    --json`, `grok mcp doctor`, `kilo mcp list`).
-2. In the **requested target client**, `tools/list` shows `hcmcp` tools.
-   Installed servers seed `toolsets=all` in `hcmcp.config.json`; a bare exe without
+2. In the **requested target client**, `tools/list` shows `trivibim` tools.
+   Installed servers seed `toolsets=all` in `trivibim.config.json`; a bare exe without
    that file defaults to `query,create,view,meta`. Respect existing toolsets and
    read-only choices instead of requiring a fixed count.
    `revit_get_current_view_info` should be present; Revit need not be running yet.
 3. With Revit 2022-2027 open, a model loaded and MCP started from
-   **Add-Ins → HCMcp**, call `revit_get_current_view_info` in the target and
+   **Add-Ins → TriviBIM**, call `revit_get_current_view_info` in the target and
    confirm the successful response identifies that model/view.
 
 Report installation, target connection and Revit handshake separately. When tools
@@ -296,6 +296,6 @@ pending. A missing restart/model is not grounds for a full uninstall.
 | `PAIRING_REQUIRED` in a development build, or unsupported verified-target protocol | Loaded add-in and gateway cannot perform verified writes together | Update gateway/add-ins from one release, restart Revit and the requested client, then select and verify the intended document. |
 | Config parse error after edit | Whole-file rewrite lost JSONC comments or left a dangling comma | Restore `.bak`; re-apply as minimal text edit |
 | `invalid transport` (Codex) | Orphan `[mcp_servers.<name>.env]` table | Remove the orphan table |
-| Client can't spawn server | Command path wrong or exe missing | Re-check the `current` path; run `hcmcp.exe --help` |
-| Two `hcmcp` entries | Procedure ran twice with different scope/shape | Remove the extra via the client's remove command or a minimal edit |
+| Client can't spawn server | Command path wrong or exe missing | Re-check the `current` path; run `trivibim.exe --help` |
+| Two `trivibim` entries | Procedure ran twice with different scope/shape | Remove the extra via the client's remove command or a minimal edit |
 | Long tool call (`revit_open_model`, `revit_link_revit_model`, `revit_export_ifc`, …) still dies near the client's own timeout even with `timeout_seconds` raised | The client enforces its own tool-call limit before the plugin's wait ends (e.g. Claude Code's `MCP_TOOL_TIMEOUT`, milliseconds). IFC defaults to a 600-second plugin wait; the supported maximum is 900 seconds. | Set the client deadline above the plugin budget plus transport grace, e.g. Codex `tool_timeout_sec=960` or Claude Code `MCP_TOOL_TIMEOUT=960000`; if it still fires first, do not retry blindly - the Revit-side operation keeps running, so check state before repeating the call |

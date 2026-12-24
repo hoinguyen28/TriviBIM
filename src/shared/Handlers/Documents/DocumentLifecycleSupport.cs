@@ -4,10 +4,10 @@ using System.Globalization;
 using System.IO;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
-using HCMcp.Plugin.Documents;
-using HCMcp.Plugin.Failures;
+using TriviBIM.Plugin.Documents;
+using TriviBIM.Plugin.Failures;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     internal static class DocumentLifecycleSupport
     {

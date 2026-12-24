@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace HCMcp.Plugin.Views.Toast
+namespace TriviBIM.Plugin.Views.Toast
 {
     /// <summary>Pure rectangle (DIPs or physical pixels); no WPF, host objects, or screen-coordinate persistence.</summary>
     public readonly struct ToastBounds

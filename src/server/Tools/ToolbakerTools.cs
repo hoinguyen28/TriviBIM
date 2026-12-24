@@ -1,12 +1,12 @@
 using System;
 using System.Text.Json;
 using System.Threading.Tasks;
-using HCMcp.Server.Bake;
+using TriviBIM.Server.Bake;
 using ModelContextProtocol.Server;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     [McpServerToolType, Toolset("toolbaker")]
     public class ToolbakerTools

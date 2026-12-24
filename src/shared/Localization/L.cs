@@ -2,7 +2,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace HCMcp.Plugin.Localization
+namespace TriviBIM.Plugin.Localization
 {
     /// <summary>
     /// Static facade over the current <see cref="StringTable"/>. The table reference is

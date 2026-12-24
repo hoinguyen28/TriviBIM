@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 
-namespace HCMcp.Plugin.Reports.Model
+namespace TriviBIM.Plugin.Reports.Model
 {
     public static class ReportBodyCanonicalizer
     {

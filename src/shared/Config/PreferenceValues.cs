@@ -1,4 +1,4 @@
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     /// <summary>Pure preference validation, shared by configuration and presentation state.</summary>
     public static class PreferenceValues

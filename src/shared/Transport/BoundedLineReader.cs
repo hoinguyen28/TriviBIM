@@ -1,7 +1,7 @@
 using System.IO;
 using System.Text;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     /// <summary>
     /// Reads one NDJSON line bounded by UTF-8 wire bytes (counting carriage returns so

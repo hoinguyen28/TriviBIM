@@ -7,9 +7,9 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 using Newtonsoft.Json.Linq;
-using HCMcp.Failures;
+using TriviBIM.Failures;
 
-namespace HCMcp.Plugin.Failures
+namespace TriviBIM.Plugin.Failures
 {
     // Issue-16 phase C: windows that wait for the user without a Revit DialogBoxShowing event (add-in MessageBox, file dialog).
     // The probe checks UI responsiveness with WM_NULL and reads static text and button labels.
@@ -38,9 +38,9 @@ namespace HCMcp.Plugin.Failures
         private static void StartWindowProbe(IntPtr mainWindow)
         {
             _mainWindow = mainWindow;
-            if (Environment.GetEnvironmentVariable("HCMCP_RVT_WINDOW_PROBE") == "0")
+            if (Environment.GetEnvironmentVariable("TRIVIBIM_RVT_WINDOW_PROBE") == "0")
             {
-                App.DebugLog("Window probe disabled by HCMCP_RVT_WINDOW_PROBE=0");
+                App.DebugLog("Window probe disabled by TRIVIBIM_RVT_WINDOW_PROBE=0");
                 return;
             }
             try
@@ -183,7 +183,7 @@ namespace HCMcp.Plugin.Failures
                 var incident = scope.NewIncident(null, "window", title, "observed", "window_observed");
                 incident.ModelScopeKey = key; incident.Severity = "Window"; incident.MessageCount = 1;
                 incident.OperationContext = "window";
-                incident.Messages.Add(new HCMcp.Failures.FailureMessage { DefinitionId = "window", Severity = "Window", Source = "window",
+                incident.Messages.Add(new TriviBIM.Failures.FailureMessage { DefinitionId = "window", Severity = "Window", Source = "window",
                     TransactionKey = title, Description = FailureCapture.SafeText(string.IsNullOrEmpty(text) ? title : text) });
                 incident.NativeContextDescription = "A window without a Revit dialog event waited for the user during this operation. Revit does not report which button was chosen.";
                 try { scope.Record(incident); } catch { scope.StorageFailure(); }
@@ -236,7 +236,7 @@ namespace HCMcp.Plugin.Failures
 
         internal void Start()
         {
-            _thread = new Thread(Run) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "HCMcp.WindowProbe" };
+            _thread = new Thread(Run) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "TriviBIM.WindowProbe" };
             _thread.Start();
         }
 

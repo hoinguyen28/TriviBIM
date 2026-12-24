@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Threading;
-using HCMcp.Plugin.Reports.Model;
-using HCMcp.Plugin.Reports.Presentation;
-using HCMcp.Plugin.Reports.Storage;
+using TriviBIM.Plugin.Reports.Model;
+using TriviBIM.Plugin.Reports.Presentation;
+using TriviBIM.Plugin.Reports.Storage;
 
-namespace HCMcp.Plugin.Reports.Revit
+namespace TriviBIM.Plugin.Reports.Revit
 {
     /// <summary>
     /// The Reports view model's view of Revit: the shared report store and its folder watcher, the active
@@ -97,12 +97,12 @@ namespace HCMcp.Plugin.Reports.Revit
 
         public string ShareFileName(AgentReport report) => ReportShareFile.FileName(report?.Summary, DateTime.Now);
         public string ImportedReportPath(string reportId) => ReportServices.Store.ImportedPath(reportId);
-        public string SharedBy => HCMcpConfig.LoadReadOnly().ReportsShareFrom ?? "";
+        public string SharedBy => TriviBIMConfig.LoadReadOnly().ReportsShareFrom ?? "";
 
         public void RememberSharedBy(string name)
         {
             if (string.Equals((name ?? "").Trim(), SharedBy, StringComparison.Ordinal)) return;
-            if (!HCMcpConfig.TrySaveReportsShareFrom(name, out var error)) App.DebugLog("Reports: saving the share name failed: " + error);
+            if (!TriviBIMConfig.TrySaveReportsShareFrom(name, out var error)) App.DebugLog("Reports: saving the share name failed: " + error);
         }
 
         public bool Post(Action action)

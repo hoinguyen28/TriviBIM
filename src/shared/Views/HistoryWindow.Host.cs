@@ -1,4 +1,4 @@
-namespace HCMcp.Plugin.Views
+namespace TriviBIM.Plugin.Views
 {
     public sealed partial class HistoryWindow
     {

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Failures
+namespace TriviBIM.Failures
 {
     // Exact owner-approved dialog/button pairs. IDs identify the private decision record;
     // only codes and button identifiers are shipped, never Autodesk catalogue text.

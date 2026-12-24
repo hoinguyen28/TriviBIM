@@ -1,6 +1,6 @@
 using Autodesk.Revit.UI;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     /// <summary>The only Revit API reads for health, called on the UI thread's Idling event.</summary>
     internal static class HostHealthObserver

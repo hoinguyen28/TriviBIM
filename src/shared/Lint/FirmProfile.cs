@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace HCMcp.Plugin.Lint
+namespace TriviBIM.Plugin.Lint
 {
     public class FirmProfile
     {

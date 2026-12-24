@@ -3,9 +3,9 @@ using System.IO;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.Linq;
-using HCMcp.Plugin;
+using TriviBIM.Plugin;
 
-namespace HCMcp.Server.Memory
+namespace TriviBIM.Server.Memory
 {
     public class JournalLogger
     {
@@ -22,7 +22,7 @@ namespace HCMcp.Server.Memory
             _enabled = enabled;
             _journalDir = journalDir ?? Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "HC", "HCMcp", "journal");
+                "Hoi", "TriviBIM", "journal");
         }
 
         public void Log(JournalEntry entry) => TryLog(entry);

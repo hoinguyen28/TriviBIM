@@ -7,7 +7,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class SetMaterialIdentityHandler : IRevitCommand
     {
@@ -108,7 +108,7 @@ namespace HCMcp.Plugin.Handlers
             var fields = new Dictionary<string, object>();
             int successCount = 0;
 
-            using (var tx = new Transaction(doc, "HCMcp: set material identity"))
+            using (var tx = new Transaction(doc, "TriviBIM: set material identity"))
             {
                 tx.Start();
                 try

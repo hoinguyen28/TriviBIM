@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text;
-using HCMcp.Failures;
-using HCMcp.Plugin.Localization;
-using HCMcp.Plugin.Views;
+using TriviBIM.Failures;
+using TriviBIM.Plugin.Localization;
+using TriviBIM.Plugin.Views;
 
-namespace HCMcp.Plugin.Presentation.Issues
+namespace TriviBIM.Plugin.Presentation.Issues
 {
     internal static class IssuesText
     {

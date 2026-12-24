@@ -6,12 +6,12 @@ using System.Text;
 using System.Threading;
 using Microsoft.Data.Sqlite;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     internal static class LegacyDataMigration
     {
         private static readonly string[] UserFolders = { "baked", "journal", "firm-profiles", "captures", "locales", "projects", "history-pending", "history-quarantine" };
-        private static readonly string[] FamilyRootFiles = { "hcmcp.config.json", "bake.db", "mcp-calls.jsonl", "mcp-calls.version", "send-code-journal.jsonl", "send-code-journal.disabled-at", "usage.jsonl", "revit-mcp.log", "debug.log" };
+        private static readonly string[] FamilyRootFiles = { "trivibim.config.json", "bake.db", "mcp-calls.jsonl", "mcp-calls.version", "send-code-journal.jsonl", "send-code-journal.disabled-at", "usage.jsonl", "revit-mcp.log", "debug.log" };
 
         public static bool TryMigrateOnce(Action<string> log, string localAppDataPath = null)
         {
@@ -19,7 +19,7 @@ namespace HCMcp.Plugin
             catch (Exception ex)
             {
                 HistoryDiagnostics.Report("data_migration", ex, log: log);
-                log("[HCMcp] MIGRATION_REQUIRED: legacy data was preserved. Migration failed or current data conflicts with it. Resolve the legacy/current data folders before retrying; the gateway will not start with fallback settings.");
+                log("[TriviBIM] MIGRATION_REQUIRED: legacy data was preserved. Migration failed or current data conflicts with it. Resolve the legacy/current data folders before retrying; the gateway will not start with fallback settings.");
                 return false;
             }
         }
@@ -27,19 +27,19 @@ namespace HCMcp.Plugin
         public static void MigrateOnce(string localAppDataPath = null)
         {
             var local = localAppDataPath ?? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-            var family = Path.Combine(local, "HC");
-            var current = Path.Combine(family, "hcmcp");
-            var old = Path.Combine(local, "HCMcp");
+            var family = Path.Combine(local, "Hoi");
+            var current = Path.Combine(family, "trivibim");
+            var old = Path.Combine(local, "TriviBIM");
             bool oldExists = Directory.Exists(old);
             // A sibling product or a lone shared bake.db does not prove this is legacy RVT data.
-            bool familyHasRvt = File.Exists(Path.Combine(family, "hcmcp.config.json"))
+            bool familyHasRvt = File.Exists(Path.Combine(family, "trivibim.config.json"))
                 || File.Exists(Path.Combine(family, "revit-mcp.log"))
                 || new[] { "baked", "journal", "firm-profiles" }.Any(d => Directory.Exists(Path.Combine(family, d)));
             if (!oldExists && !familyHasRvt) return;
             string key;
             using (var hash = SHA256.Create())
                 key = BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(Path.GetFullPath(current).ToUpperInvariant()))).Replace("-", "");
-            using (var gate = new Mutex(false, @"Local\HCMcp.Migration." + key))
+            using (var gate = new Mutex(false, @"Local\TriviBIM.Migration." + key))
             {
                 bool acquired = false;
                 try
@@ -47,8 +47,8 @@ namespace HCMcp.Plugin
                     try { acquired = gate.WaitOne(TimeSpan.FromSeconds(5)); }
                     catch (AbandonedMutexException) { acquired = true; }
                     if (!acquired) throw new IOException("Data migration is in use by another process.");
-                    if (oldExists) CopyRoot(old, current, ".migrated-from-hcmcp-v2", false);
-                    if (familyHasRvt) CopyRoot(family, current, ".migrated-from-hc-v2", true);
+                    if (oldExists) CopyRoot(old, current, ".migrated-from-trivibim-v2", false);
+                    if (familyHasRvt) CopyRoot(family, current, ".migrated-from-hoi-v2", true);
                 }
                 finally { if (acquired) gate.ReleaseMutex(); }
             }

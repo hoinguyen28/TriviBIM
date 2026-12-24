@@ -1,4 +1,4 @@
-"""Regenerate mcps/hcmcp/tools/*.json from a live server's tools/list.
+"""Regenerate mcps/trivibim/tools/*.json from a live server's tools/list.
 
 Spawns the Release server exe with the full surface (--toolsets all
 --enable-send-code --enable-adaptive-bake), enumerates tools/list (handles
@@ -17,8 +17,8 @@ import time
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_EXE = os.path.join(REPO, "src", "server", "bin", "Release", "net10.0",
-                           "HCMcp.Server.exe")
-DEFAULT_OUT = os.path.join(REPO, "..", "mcps", "hcmcp", "tools")
+                           "TriviBIM.Server.exe")
+DEFAULT_OUT = os.path.join(REPO, "..", "mcps", "trivibim", "tools")
 
 
 def send(proc, obj):

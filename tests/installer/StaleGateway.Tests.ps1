@@ -1,7 +1,7 @@
 #Requires -Version 7.0
 # A packaged gateway whose program file is replaced while it runs (issue #160).
 #
-# hcmcp.exe is a single-file program that reads some libraries from its own
+# trivibim.exe is a single-file program that reads some libraries from its own
 # file on first use. This starts the real packaged exe in a throwaway profile,
 # swaps its folder the way install.ps1 does, and checks that the old process
 # asks for a client restart instead of blaming Revit. The only "Revit" is a
@@ -10,7 +10,7 @@
 param([Parameter(Mandatory = $true)][string]$ServerExe)
 $ErrorActionPreference = 'Stop'
 $ServerExe = (Resolve-Path -LiteralPath $ServerExe).Path
-$root = Join-Path ([IO.Path]::GetTempPath()) ('hcmcp-stale-' + [guid]::NewGuid().ToString('N'))
+$root = Join-Path ([IO.Path]::GetTempPath()) ('trivibim-stale-' + [guid]::NewGuid().ToString('N'))
 $code = 'GATEWAY_RESTART_REQUIRED'
 $failures = 0
 
@@ -23,10 +23,10 @@ function Test([string]$Name, [scriptblock]$Body) {
 function Start-Gateway([string]$Name) {
     $dir = Join-Path $root "$Name\server\current"
     $userProfile = Join-Path $root "$Name\user"
-    $data = Join-Path $userProfile 'AppData\Local\HC\HCMcp'
+    $data = Join-Path $userProfile 'AppData\Local\Hoi\TriviBIM'
     New-Item -ItemType Directory -Path $dir, $data -Force | Out-Null
     Copy-Item -Path (Join-Path (Split-Path -Parent $ServerExe) '*') -Destination $dir -Recurse
-    $pipe = "HCMcp-test-$([guid]::NewGuid().ToString('N'))"
+    $pipe = "TriviBIM-test-$([guid]::NewGuid().ToString('N'))"
     $listener = [IO.Pipes.NamedPipeServerStream]::new($pipe, 'InOut', 1, 'Byte', 'Asynchronous, CurrentUserOnly')
     $accepted = $listener.WaitForConnectionAsync()
     $id = "revit-2027-$PID"
@@ -39,12 +39,12 @@ function Start-Gateway([string]$Name) {
     $psi = [Diagnostics.ProcessStartInfo]::new((Join-Path $dir (Split-Path -Leaf $ServerExe)))
     $psi.ArgumentList.Add('--toolsets'); $psi.ArgumentList.Add('query,meta')
     $psi.WorkingDirectory = $root
-    foreach ($key in @($psi.Environment.Keys | Where-Object { $_ -like 'HCMCP_*' })) { $null = $psi.Environment.Remove($key) }
+    foreach ($key in @($psi.Environment.Keys | Where-Object { $_ -like 'TRIVIBIM_*' })) { $null = $psi.Environment.Remove($key) }
     # Windows resolves the per-user folders from USERPROFILE, not from LOCALAPPDATA.
     $psi.Environment['USERPROFILE'] = $userProfile
     $psi.Environment['APPDATA'] = Join-Path $userProfile 'AppData\Roaming'
     $psi.Environment['LOCALAPPDATA'] = Join-Path $userProfile 'AppData\Local'
-    $psi.Environment['HCMCP_DISABLE_UPDATE_CHECK'] = '1'
+    $psi.Environment['TRIVIBIM_DISABLE_UPDATE_CHECK'] = '1'
     $psi.RedirectStandardInput = $psi.RedirectStandardOutput = $psi.RedirectStandardError = $true
     $gateway = [pscustomobject]@{ Process = [Diagnostics.Process]::Start($psi); Dir = $dir; Data = $data; Pipe = $listener; Accepted = $accepted; NextId = 1 }
     $null = $gateway.Process.StandardError.ReadToEndAsync()
@@ -74,7 +74,7 @@ function Invoke-Tool($Gateway, [string]$Name, $Arguments = @{}) {
 }
 # What install.ps1 does when the folder is in use: the old files move out, the new ones take their place.
 function Update-Gateway($Gateway, [string]$NewExe) {
-    $old = $Gateway.Dir + '.hcmcp-rollback-test'
+    $old = $Gateway.Dir + '.trivibim-rollback-test'
     New-Item -ItemType Directory -Path $old | Out-Null
     Get-ChildItem -LiteralPath $Gateway.Dir | Move-Item -Destination $old
     Copy-Item -LiteralPath $NewExe -Destination (Join-Path $Gateway.Dir (Split-Path -Leaf $ServerExe))

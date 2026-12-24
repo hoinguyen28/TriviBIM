@@ -3,7 +3,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Markup;
 using System.Windows.Media;
 
-namespace HCMcp.Plugin.Views.Settings
+namespace TriviBIM.Plugin.Views.Settings
 {
     /// <summary>Window-scoped styles. Never changes the Revit host or the History window.</summary>
     internal static class SettingsStyles

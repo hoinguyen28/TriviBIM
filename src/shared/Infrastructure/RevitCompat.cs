@@ -1,7 +1,7 @@
 using System;
 using Autodesk.Revit.DB;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     /// <summary>
     /// Centralizes all Revit API version differences.

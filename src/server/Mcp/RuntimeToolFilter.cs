@@ -8,17 +8,17 @@ using ModelContextProtocol.Protocol;
 using Microsoft.Extensions.DependencyInjection;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using HCMcp.Plugin;
-using HCMcp.Server.Memory;
+using TriviBIM.Plugin;
+using TriviBIM.Server.Memory;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     internal static class RuntimeToolFilter
     {
-        internal static IMcpServerBuilder Register(IMcpServerBuilder mcp, HCMcpConfig config, SessionContext session)
+        internal static IMcpServerBuilder Register(IMcpServerBuilder mcp, TriviBIMConfig config, SessionContext session)
             => Register(mcp, config, session, null);
 
-        internal static IMcpServerBuilder Register(IMcpServerBuilder mcp, HCMcpConfig config, SessionContext session,
+        internal static IMcpServerBuilder Register(IMcpServerBuilder mcp, TriviBIMConfig config, SessionContext session,
             ResponseSpillWriter writer, AgentReportReminder reportReminder = null)
             => mcp.WithRequestFilters(filters => filters.AddCallToolFilter(next => async (request, ct) =>
             {
@@ -74,7 +74,7 @@ namespace HCMcp.Server
             }));
 
         internal static CallToolResult Apply(CallToolRequestParams request, CallToolResult result,
-            HCMcpConfig config, SessionContext session = null, ResponseSpillWriter writer = null, long durationMs = 0,
+            TriviBIMConfig config, SessionContext session = null, ResponseSpillWriter writer = null, long durationMs = 0,
             JObject changes = null, JObject history = null, PreviousOperationTracker previousOperations = null,
             string loggedArguments = null, AgentReportReminder reportReminder = null, JArray reportCaptures = null)
         {

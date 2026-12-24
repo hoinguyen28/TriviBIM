@@ -5,9 +5,9 @@ using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Threading;
 using Microsoft.Win32;
-using HCMcp.Plugin.Localization;
+using TriviBIM.Plugin.Localization;
 
-namespace HCMcp.Plugin.Views.Toast
+namespace TriviBIM.Plugin.Views.Toast
 {
     /// <summary>
     /// Reconciles the WPF toast surface with the pure <see cref="ActivityAggregator"/>

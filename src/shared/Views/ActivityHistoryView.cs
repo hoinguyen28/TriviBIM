@@ -14,12 +14,12 @@ using System.Windows.Input;
 using System.Windows.Markup;
 using System.Windows.Media;
 using Newtonsoft.Json.Linq;
-using HCMcp.Plugin.Localization;
-using HCMcp.Plugin.Presentation;
-using HCMcp.Plugin.Views.Toast;
-using HCMcp.Plugin.Presentation.History;
+using TriviBIM.Plugin.Localization;
+using TriviBIM.Plugin.Presentation;
+using TriviBIM.Plugin.Views.Toast;
+using TriviBIM.Plugin.Presentation.History;
 
-namespace HCMcp.Plugin.Views
+namespace TriviBIM.Plugin.Views
 {
     public sealed class ActivityHistoryView : UserControl, IDisposable
     {

@@ -6,12 +6,12 @@ using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     /// <summary>Read installed manifests only; never load another vendor's assembly.</summary>
     public static class McpAddinDiscovery
     {
-        private const string OwnId = "31443900-0bf7-4047-a55f-bfbb3c34913c";
+        private const string OwnId = "6fdeab41-6e73-4567-aad3-b59db9247c35";
         private sealed class RegistrationGroup
         {
             public string Name;
@@ -62,7 +62,7 @@ namespace HCMcp.Plugin
                     var assembly = ((string)addin.Element("Assembly") ?? "").Trim();
                     var idText = (string)addin.Element("AddInId") ?? (string)addin.Element("ClientId");
                     Guid.TryParse(idText, out var id);
-                    if (id == Guid.Parse(OwnId) || className.StartsWith("HCMcp.Plugin.", StringComparison.Ordinal)) continue;
+                    if (id == Guid.Parse(OwnId) || className.StartsWith("TriviBIM.Plugin.", StringComparison.Ordinal)) continue;
                     // Autodesk's own MCP is deliberately exempt, including read/write preview variants.
                     if (string.Equals(((string)addin.Element("VendorId"))?.Trim(), "ADSK", StringComparison.OrdinalIgnoreCase)
                         && className.StartsWith("Autodesk.RevitMcpServer.", StringComparison.Ordinal)) continue;

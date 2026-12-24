@@ -1,7 +1,7 @@
 using Autodesk.Revit.DB;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     /// <summary>
     /// Reads project display unit system and key spec FormatOptions from a Revit Document.

@@ -5,7 +5,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class CreateTextNoteHandler : IRevitCommand
     {
@@ -110,7 +110,7 @@ namespace HCMcp.Plugin.Handlers
                 return CommandResult.Fail("No TextNoteType found in the project.");
 
             TextNote note = null;
-            using (var tx = new Transaction(doc, "HCMcp: create text note"))
+            using (var tx = new Transaction(doc, "TriviBIM: create text note"))
             {
                 tx.Start();
                 try

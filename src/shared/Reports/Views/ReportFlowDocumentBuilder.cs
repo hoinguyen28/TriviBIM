@@ -7,11 +7,11 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
-using HCMcp.Plugin.Localization;
-using HCMcp.Plugin.Reports.Model;
-using HCMcp.Plugin.Reports.Presentation;
+using TriviBIM.Plugin.Localization;
+using TriviBIM.Plugin.Reports.Model;
+using TriviBIM.Plugin.Reports.Presentation;
 
-namespace HCMcp.Plugin.Reports.Views
+namespace TriviBIM.Plugin.Reports.Views
 {
     /// <summary>
     /// Builds the report body <see cref="FlowDocument"/> from the stored-mode parse tree.

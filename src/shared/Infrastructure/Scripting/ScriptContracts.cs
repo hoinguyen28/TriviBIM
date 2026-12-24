@@ -4,7 +4,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using Newtonsoft.Json;
 
-namespace HCMcp.Scripting
+namespace TriviBIM.Scripting
 {
     public static class ScriptLimits
     {

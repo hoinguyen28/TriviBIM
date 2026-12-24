@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     /// <summary>
     /// Final results of operations whose caller only received a pending receipt. The next tool response carries
@@ -93,7 +93,7 @@ namespace HCMcp.Server
             var bounded = new JObject { ["success"] = final["success"]?.DeepClone(), ["error"] = final["error"]?.DeepClone() };
             var data = BoundedData(final["data"], entry.IsRead);
             if (data != null) bounded["data"] = data;
-            HCMcp.Plugin.SafetyResponseMetadata.Attach(bounded, final);
+            TriviBIM.Plugin.SafetyResponseMetadata.Attach(bounded, final);
             status["finalResult"] = bounded;
             status["note"] = "From this server session's memory; read commands have no durable record.";
             return status;
@@ -133,8 +133,8 @@ namespace HCMcp.Server
             JObject final;
             try { final = JObject.Parse(entry.Execution.Result); } catch { final = new JObject(); }
             var summary = new JObject { ["operationId"] = entry.OperationId, ["tool"] = entry.Tool, ["success"] = final["success"]?.DeepClone() };
-            if (final["_task"] is JObject task) summary["_task"] = HCMcp.Scripting.ScriptTelemetry.BoundTask(task, compact: true);
-            if (final["_script"] is JObject script) summary["_script"] = HCMcp.Scripting.ScriptTelemetry.BoundScript(script, compact: true);
+            if (final["_task"] is JObject task) summary["_task"] = TriviBIM.Scripting.ScriptTelemetry.BoundTask(task, compact: true);
+            if (final["_script"] is JObject script) summary["_script"] = TriviBIM.Scripting.ScriptTelemetry.BoundScript(script, compact: true);
             if (final["error"]?.Type == JTokenType.String) summary["error"] = Bounded(final.Value<string>("error"), 256);
             if (final["_operation"] is JObject operation)
             {

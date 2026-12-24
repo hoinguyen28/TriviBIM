@@ -5,7 +5,7 @@ using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class SetTitleblockParametersHandler : IRevitCommand
     {
@@ -95,7 +95,7 @@ namespace HCMcp.Plugin.Handlers
 
             var results = new Dictionary<string, object>();
 
-            using (var tx = new Transaction(doc, "HCMcp: set titleblock parameters"))
+            using (var tx = new Transaction(doc, "TriviBIM: set titleblock parameters"))
             {
                 tx.Start();
                 try

@@ -4,7 +4,7 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Newtonsoft.Json.Serialization;
 
-namespace HCMcp.Failures
+namespace TriviBIM.Failures
 {
     // API-free contracts: only captured facts belong here, never a live Revit object or raw request.
     public static class FailureJson

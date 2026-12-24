@@ -8,7 +8,7 @@ using Autodesk.Revit.DB.Electrical;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     /// <summary>
     /// get_system_inventory — Returns the full element inventory of a single MEP system:

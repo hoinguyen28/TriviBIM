@@ -5,7 +5,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class SetViewPhaseHandler : IRevitCommand
     {
@@ -79,7 +79,7 @@ namespace HCMcp.Plugin.Handlers
                     return Error(filterError, resolvedViewId, view.Name, null, null);
             }
 
-            using (var tx = new Transaction(doc, "HCMcp: set view phase"))
+            using (var tx = new Transaction(doc, "TriviBIM: set view phase"))
             {
                 tx.Start();
                 try

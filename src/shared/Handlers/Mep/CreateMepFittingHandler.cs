@@ -7,7 +7,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     /// <summary>
     /// Inserts an MEP fitting (elbow / tee / union / cross / transition) at the
@@ -116,7 +116,7 @@ namespace HCMcp.Plugin.Handlers
                 connectors[i] = connector;
             }
 
-            using (var tx = new Transaction(doc, "HCMcp: create MEP fitting"))
+            using (var tx = new Transaction(doc, "TriviBIM: create MEP fitting"))
             {
                 tx.Start();
                 try

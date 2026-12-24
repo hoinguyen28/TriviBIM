@@ -4,10 +4,10 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
-using HCMcp.Targeting;
+using TriviBIM.Targeting;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     /// <summary>Result of the client-sandbox check (family contract FC-TGT-07).</summary>
     internal sealed class ClientSandboxResult
@@ -118,9 +118,9 @@ namespace HCMcp.Server
         internal const string Code = "CLIENT_SANDBOXED";
 
         internal const string NextStep =
-            "hcmcp is running inside your MCP client's sandbox (a Windows AppContainer), so it cannot see or reach Revit on this computer. " +
+            "trivibim is running inside your MCP client's sandbox (a Windows AppContainer), so it cannot see or reach Revit on this computer. " +
             "The command was not sent. The sandbox is how your client protects your computer by limiting what agent tools can access; " +
-            "Revit and hcmcp are working normally. To use hcmcp, a person must choose to let this one MCP server run outside the sandbox " +
+            "Revit and trivibim are working normally. To use trivibim, a person must choose to let this one MCP server run outside the sandbox " +
             "in the client's settings: prefer a per-server sandbox exception; otherwise use a client permission mode that runs local MCP servers unsandboxed. " +
             "Do not loosen file or folder permissions to work around it. Agents: report this to the user and do not try to bypass the sandbox.";
 

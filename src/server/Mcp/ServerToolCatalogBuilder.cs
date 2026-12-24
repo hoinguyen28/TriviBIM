@@ -4,10 +4,10 @@ using System.ComponentModel;
 using System.Linq;
 using System.Reflection;
 using ModelContextProtocol.Server;
-using HCMcp.Plugin;
-using HCMcp.ToolCatalog;
+using TriviBIM.Plugin;
+using TriviBIM.ToolCatalog;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     /// <summary>
     /// Builds the Settings Tools catalog from the exact tool classes passed to the
@@ -48,7 +48,7 @@ namespace HCMcp.Server
             "delete_skill"
         };
 
-        internal static HCMcp.ToolCatalog.ToolCatalog Build(HashSet<string> enabled, HCMcpConfig config)
+        internal static TriviBIM.ToolCatalog.ToolCatalog Build(HashSet<string> enabled, TriviBIMConfig config)
         {
             ArgumentNullException.ThrowIfNull(enabled);
 
@@ -65,8 +65,8 @@ namespace HCMcp.Server
 
             var cataloguedCount = CountToolMethods(allTypes);
 
-            return new HCMcp.ToolCatalog.ToolCatalog(
-                HCMcp.ToolCatalog.ToolCatalog.SupportedSchemaVersion,
+            return new TriviBIM.ToolCatalog.ToolCatalog(
+                TriviBIM.ToolCatalog.ToolCatalog.SupportedSchemaVersion,
                 GetServerVersion(),
                 cataloguedCount,
                 entries);
@@ -126,7 +126,7 @@ namespace HCMcp.Server
             get
             {
                 ArgumentNullException.ThrowIfNull(ToolsetFilter.KnownToolsets);
-                var config = new HCMcpConfig
+                var config = new TriviBIMConfig
                 {
                     Toolsets = [.. ToolsetFilter.KnownToolsets],
                     ReadOnly = false,

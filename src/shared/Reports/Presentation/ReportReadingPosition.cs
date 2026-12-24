@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace HCMcp.Plugin.Reports.Presentation
+namespace TriviBIM.Plugin.Reports.Presentation
 {
     // Transient per-window state; never retains a WPF control or writes user configuration.
     internal sealed class ReportReadingPosition

@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 # Upgrade a sandboxed installation from a real release package to a new one:
 # real payloads, the real installer control flow and the real server smoke
-# check (hcmcp.exe --help). Profile env vars (USERPROFILE, APPDATA,
+# check (trivibim.exe --help). Profile env vars (USERPROFILE, APPDATA,
 # LOCALAPPDATA) are redirected to a sandbox under $Sandbox\profile for the whole
 # run, so a function that ignores its fixture path cannot reach real user data.
 [CmdletBinding(SupportsShouldProcess=$true)]
@@ -53,13 +53,13 @@ $oldManifest=Get-Content (Join-Path $OldPackage 'manifest.json') -Raw | ConvertF
 Assert-SetupManifest -Root $OldPackage -Manifest $oldManifest
 # Seed the pre-migration layout, including a retained version and the current
 # server used by recent releases. All files are inside the sandbox profile.
-$oldRoot=if ($OldLayout -eq 'Legacy') { Join-Path $sandboxLocalAppData 'HCMcp' } else { Join-Path $sandboxLocalAppData 'HC/HCMcp' }
+$oldRoot=if ($OldLayout -eq 'Legacy') { Join-Path $sandboxLocalAppData 'TriviBIM' } else { Join-Path $sandboxLocalAppData 'Hoi/TriviBIM' }
 $oldServerFolder=if ($OldLayout -eq 'Legacy') { 'rvt/server' } else { 'server' }
 $oldServer=Join-Path $oldRoot "$oldServerFolder/$($oldManifest.version)"
 New-Item -ItemType Directory -Path (Split-Path -Parent $oldServer) | Out-Null
 Copy-Item -LiteralPath (Join-Path $OldPackage 'server') -Destination $oldServer -Recurse
 Copy-Item -LiteralPath (Join-Path $OldPackage 'server') -Destination (Join-Path $oldRoot "$oldServerFolder/current") -Recurse
-Set-Content -LiteralPath (Join-Path $oldRoot 'hcmcp.config.json') '{"toolsets":["query"],"custom":true}'
+Set-Content -LiteralPath (Join-Path $oldRoot 'trivibim.config.json') '{"toolsets":["query"],"custom":true}'
 New-Item -ItemType Directory -Path (Join-Path $oldRoot 'baked/personal') | Out-Null
 Set-Content -LiteralPath (Join-Path $oldRoot 'baked/personal/code.cs') 'return "preserved personal source";'
 Set-Content -LiteralPath (Join-Path $oldRoot 'baked/registry.json') '{"personal":{"source":"personal/code.cs"}}'
@@ -74,50 +74,50 @@ $dataHashes=@(Get-ChildItem -LiteralPath $oldRoot -File -Recurse | Where-Object 
 })
 $clientConfig=Join-Path $sandboxUserProfile '.cursor/mcp.json'
 New-Item -ItemType Directory -Path (Split-Path -Parent $clientConfig) | Out-Null
-@{mcpServers=@{'hcmcp'=@{command=(Join-Path $oldServer 'hcmcp.exe');args=@('--read-only','--toolsets','query');env=@{HCMCP_TARGET='2024'}};other=@{command='other.exe'}}} |
+@{mcpServers=@{'trivibim'=@{command=(Join-Path $oldServer 'trivibim.exe');args=@('--read-only','--toolsets','query');env=@{TRIVIBIM_TARGET='2024'}};other=@{command='other.exe'}}} |
     ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $clientConfig
 $clientHash=(Get-FileHash -LiteralPath $clientConfig).Hash
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 foreach ($year in 2022..2027) {
     $root=Get-AddinsRoot $year
-    [IO.Compression.ZipFile]::ExtractToDirectory([IO.Path]::GetFullPath((Join-Path $OldPackage "plugins/HCMcp.Plugin.R$($year-2000).zip")), [IO.Path]::GetFullPath("$root/HCMcp"))
-    Move-Item -LiteralPath "$root/HCMcp/HCMcp.R$($year-2000).addin" -Destination $root
+    [IO.Compression.ZipFile]::ExtractToDirectory([IO.Path]::GetFullPath((Join-Path $OldPackage "plugins/TriviBIM.Plugin.R$($year-2000).zip")), [IO.Path]::GetFullPath("$root/TriviBIM"))
+    Move-Item -LiteralPath "$root/TriviBIM/TriviBIM.R$($year-2000).addin" -Destination $root
 }
-$oldServerHash=(Get-FileHash (Join-Path $oldServer 'hcmcp.exe')).Hash
+$oldServerHash=(Get-FileHash (Join-Path $oldServer 'trivibim.exe')).Hash
 
 $SourceDir=$NewPackage; $pluginSourceDir=Join-Path $NewPackage 'plugins'; $serverSourceDir=Join-Path $NewPackage 'server'
 $manifest=Get-Content (Join-Path $NewPackage 'manifest.json') -Raw | ConvertFrom-Json
 $setupVersion=[string]$manifest.version
-$newRoot=Join-Path $sandboxLocalAppData 'HC\HCMcp'
+$newRoot=Join-Path $sandboxLocalAppData 'Hoi\TriviBIM'
 $ServerInstallRoot=Join-Path $newRoot 'server\current'
 $Years=@(2022..2027); $Client='cursor'; $Uninstall=$false; $WireClient=$null; $Inspect=$false; $ResultPath=$null
-$script:bwResult=New-BwInstallResult 'hcmcp' 'install'
+$script:bwResult=New-BwInstallResult 'trivibim' 'install'
 & $main
 
 $pluginResults=@()
 foreach ($year in $Years) {
     $root=Get-AddinsRoot $year
     $reference=Join-Path $Sandbox "reference/$year"
-    [IO.Compression.ZipFile]::ExtractToDirectory([IO.Path]::GetFullPath((Join-Path $NewPackage "plugins/HCMcp.Plugin.R$($year-2000).zip")), [IO.Path]::GetFullPath($reference))
+    [IO.Compression.ZipFile]::ExtractToDirectory([IO.Path]::GetFullPath((Join-Path $NewPackage "plugins/TriviBIM.Plugin.R$($year-2000).zip")), [IO.Path]::GetFullPath($reference))
     $files=@(Get-ChildItem $reference -File -Recurse)
     foreach ($file in $files) {
         $relative=$file.FullName.Substring($reference.Length+1)
-        $target=if ($relative.EndsWith('.addin')) { Join-Path $root $relative } else { Join-Path "$root/HCMcp" $relative }
+        $target=if ($relative.EndsWith('.addin')) { Join-Path $root $relative } else { Join-Path "$root/TriviBIM" $relative }
         if ((Get-FileHash -LiteralPath $target).Hash -ne (Get-FileHash -LiteralPath $file.FullName).Hash) { throw "Installed payload differs: $target" }
     }
     $pluginResults += @{year=$year;filesVerified=$files.Count;passed=$true}
 }
-$relocatedServer=Join-Path $newRoot "server/$($oldManifest.version)/hcmcp.exe"
+$relocatedServer=Join-Path $newRoot "server/$($oldManifest.version)/trivibim.exe"
 if ((Get-FileHash -LiteralPath $relocatedServer).Hash -ne $oldServerHash) { throw 'Legacy server version changed' }
 if ($OldLayout -eq 'Legacy' -and (Test-Path -LiteralPath $oldRoot)) { throw 'Old product root survived relocation' }
 foreach ($file in $dataHashes) {
     if ((Get-FileHash -LiteralPath (Join-Path $newRoot $file.path)).Hash -ne $file.sha256) { throw "Personal data changed: $($file.path)" }
 }
-if ((Get-FileHash (Join-Path $ServerInstallRoot 'hcmcp.exe')).Hash -ne (Get-FileHash (Join-Path $NewPackage 'server/hcmcp.exe')).Hash) { throw 'New server mismatch' }
+if ((Get-FileHash (Join-Path $ServerInstallRoot 'trivibim.exe')).Hash -ne (Get-FileHash (Join-Path $NewPackage 'server/trivibim.exe')).Hash) { throw 'New server mismatch' }
 $client=Get-Content -LiteralPath $clientConfig -Raw | ConvertFrom-Json
-$entry=$client.mcpServers.'hcmcp'
-if ([IO.Path]::GetFullPath($entry.command) -ne [IO.Path]::GetFullPath((Join-Path $ServerInstallRoot 'hcmcp.exe'))) { throw 'Client was not repointed to current server' }
-if (($entry.args -join ',') -ne '--read-only,--toolsets,query' -or $entry.env.HCMCP_TARGET -ne '2024') { throw 'Client args/env changed' }
+$entry=$client.mcpServers.'trivibim'
+if ([IO.Path]::GetFullPath($entry.command) -ne [IO.Path]::GetFullPath((Join-Path $ServerInstallRoot 'trivibim.exe'))) { throw 'Client was not repointed to current server' }
+if (($entry.args -join ',') -ne '--read-only,--toolsets,query' -or $entry.env.TRIVIBIM_TARGET -ne '2024') { throw 'Client args/env changed' }
 if ($client.mcpServers.other.command -ne 'other.exe') { throw 'Unrelated client entry changed' }
 if ((Get-FileHash -LiteralPath "$clientConfig.bak").Hash -ne $clientHash) { throw 'Client config backup differs' }
 $report=[ordered]@{testedAtUtc=(Get-Date).ToUniversalTime().ToString('o');fromVersion=$oldManifest.version;toVersion=$manifest.version;

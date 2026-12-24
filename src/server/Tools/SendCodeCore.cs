@@ -6,11 +6,11 @@ using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using HCMcp.Plugin;
-using HCMcp.Scripting;
-using HCMcp.Server.Bake;
+using TriviBIM.Plugin;
+using TriviBIM.Scripting;
+using TriviBIM.Server.Bake;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     internal static class SendCodeCore
     {

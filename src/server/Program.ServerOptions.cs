@@ -1,6 +1,6 @@
 using System.Reflection;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     partial class Program
     {
@@ -21,7 +21,7 @@ namespace HCMcp.Server
         {
             opts.ServerInfo = new ModelContextProtocol.Protocol.Implementation
             {
-                Name = "hcmcp",
+                Name = "trivibim",
                 Title = "Revit MCP",
                 Version = ServerInformationalVersion,
                 Description = "Model Context Protocol gateway for Autodesk Revit 2022-2027"

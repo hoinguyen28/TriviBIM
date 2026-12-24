@@ -7,7 +7,7 @@ using System.Text;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     /// <summary>One background writer owns the wire; UI and timer callbacks only enqueue immutable frames.</summary>
     internal sealed class TransportResponseWriter : IDisposable
@@ -64,7 +64,7 @@ namespace HCMcp.Plugin
                     lock (_queueGate) { _frames.Dispose(); }
                 }
             })
-            { IsBackground = true, Name = "HCMcp.TransportWriter" };
+            { IsBackground = true, Name = "TriviBIM.TransportWriter" };
             _thread.Start();
         }
         internal void WriteLine(string frame)
@@ -105,10 +105,10 @@ namespace HCMcp.Plugin
             }
             var id = request.Value<string>("id");
             var command = request.Value<string>("command");
-            if ((request["script_protocol"] != null || request["script"] != null) && !HCMcp.Scripting.ScriptProtocol.IsReady)
+            if ((request["script_protocol"] != null || request["script"] != null) && !TriviBIM.Scripting.ScriptProtocol.IsReady)
             {
                 WriteLine(new JObject { ["id"] = id, ["success"] = false,
-                    ["error"] = HCMcp.Scripting.ScriptErrorCodes.CapabilityRequired + ": Script protocol is not enabled in this add-in." }.ToString(Formatting.None));
+                    ["error"] = TriviBIM.Scripting.ScriptErrorCodes.CapabilityRequired + ": Script protocol is not enabled in this add-in." }.ToString(Formatting.None));
                 return;
             }
             // Already authenticated by the transport. Health never enters the Revit UI queue.
@@ -156,7 +156,7 @@ namespace HCMcp.Plugin
                         ["hostBusy"] = true,
                         ["blockedByWindow"] = true,
                         ["window"] = window,
-                        ["nextStep"] = HCMcp.Failures.FailureCapture.WindowBlockedNextStep
+                        ["nextStep"] = TriviBIM.Failures.FailureCapture.WindowBlockedNextStep
                     };
                 WriteLine(busy.ToString(Formatting.None));
                 return;

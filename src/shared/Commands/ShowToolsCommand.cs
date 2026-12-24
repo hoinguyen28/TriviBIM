@@ -1,9 +1,9 @@
 using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
-using HCMcp.Plugin.Views.Settings;
+using TriviBIM.Plugin.Views.Settings;
 
-namespace HCMcp.Plugin.Commands
+namespace TriviBIM.Plugin.Commands
 {
     [Transaction(TransactionMode.Manual)]
     public sealed class ShowToolsCommand : IExternalCommand

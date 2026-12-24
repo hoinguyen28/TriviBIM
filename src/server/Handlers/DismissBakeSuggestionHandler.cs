@@ -1,9 +1,9 @@
 using System;
-using HCMcp.Server.Bake;
+using TriviBIM.Server.Bake;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Server.Handlers
+namespace TriviBIM.Server.Handlers
 {
     public static class DismissBakeSuggestionHandler
     {

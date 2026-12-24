@@ -7,7 +7,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class SetParameterValueByGuidHandler : IRevitCommand
     {
@@ -204,7 +204,7 @@ namespace HCMcp.Plugin.Handlers
             // 2. Perform transaction / mutations
             if (allOrNothing)
             {
-                using (var tx = new Transaction(doc, "HCMcp: set parameter by GUID"))
+                using (var tx = new Transaction(doc, "TriviBIM: set parameter by GUID"))
                 {
                     tx.Start();
 
@@ -250,7 +250,7 @@ namespace HCMcp.Plugin.Handlers
             }
             else
             {
-                using (var tx = new Transaction(doc, "HCMcp: set parameter by GUID"))
+                using (var tx = new Transaction(doc, "TriviBIM: set parameter by GUID"))
                 {
                     tx.Start();
 

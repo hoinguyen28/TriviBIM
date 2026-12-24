@@ -5,7 +5,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class RenameFamilyTypeHandler : IRevitCommand
     {
@@ -79,7 +79,7 @@ namespace HCMcp.Plugin.Handlers
                 });
             }
 
-            using (var tx = new Transaction(doc, "HCMcp: rename type"))
+            using (var tx = new Transaction(doc, "TriviBIM: rename type"))
             {
                 TransactionStatus status;
                 try

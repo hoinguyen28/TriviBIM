@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using HCMcp.Server.Bake;
+using TriviBIM.Server.Bake;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Server.Handlers
+namespace TriviBIM.Server.Handlers
 {
     public static class ListBakeSuggestionsHandler
     {
@@ -87,8 +87,8 @@ namespace HCMcp.Server.Handlers
 
         internal const string AdaptiveBakeOffMessage =
             "Adaptive bake is off (the default), so no tool usage is recorded and there are no suggestions. " +
-            "To turn it on, start the server with --enable-adaptive-bake, set HCMCP_ENABLE_ADAPTIVE_BAKE=1, " +
-            "or set \"enableAdaptiveBake\": true in hcmcp.config.json, then restart the MCP server.";
+            "To turn it on, start the server with --enable-adaptive-bake, set TRIVIBIM_ENABLE_ADAPTIVE_BAKE=1, " +
+            "or set \"enableAdaptiveBake\": true in trivibim.config.json, then restart the MCP server.";
 
         // Q9 9.4: the list result while adaptive bake is off. It has the normal fields, is always empty, says how
         // to turn adaptive bake on, and never reads the bake store, so suggestions from an earlier opt-in stay hidden.

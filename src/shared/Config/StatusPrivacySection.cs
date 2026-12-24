@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     /// <summary>
     /// Formats privacy / bake flag lines for the ribbon Status dialog (Wave A5).
@@ -8,10 +8,10 @@ namespace HCMcp.Plugin
     /// </summary>
     public static class StatusPrivacySection
     {
-        public static string Build(HCMcpConfig config, bool toastEnabled)
+        public static string Build(TriviBIMConfig config, bool toastEnabled)
         {
             if (config == null)
-                config = new HCMcpConfig();
+                config = new TriviBIMConfig();
 
             var sb = new StringBuilder();
             sb.AppendLine("Privacy & bake (plugin-visible config)");
@@ -33,7 +33,7 @@ namespace HCMcp.Plugin
             }
 
             sb.AppendLine();
-            sb.Append("Note: change adaptive/cache/persist via env, CLI, or %LOCALAPPDATA%\\HC\\HCMcp\\hcmcp.config.json; restart MCP client after server flags change. Default privacy keeps body cache and journal OFF.");
+            sb.Append("Note: change adaptive/cache/persist via env, CLI, or %LOCALAPPDATA%\\Hoi\\TriviBIM\\trivibim.config.json; restart MCP client after server flags change. Default privacy keeps body cache and journal OFF.");
             return sb.ToString();
         }
 

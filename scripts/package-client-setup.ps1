@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-  Build the end-user HCMcp setup ZIP.
+  Build the end-user TriviBIM setup ZIP.
 
 .DESCRIPTION
   Produces a single client-facing archive that contains:
@@ -79,7 +79,7 @@ Write-Host ("RepoRoot : {0}" -f $RepoRoot)
 Write-Host ("Version  : {0}" -f $displayVersion)
 Write-Host ("Config   : {0}" -f $Config)
 
-$serverProject = Join-Path $RepoRoot 'src\server\HCMcp.Server.csproj'
+$serverProject = Join-Path $RepoRoot 'src\server\TriviBIM.Server.csproj'
 Write-Host ""
 Write-Host "[server] publishing self-contained win-x64 executable"
 & dotnet publish $serverProject `
@@ -93,8 +93,8 @@ if ($LASTEXITCODE -ne 0) {
     throw "dotnet publish failed with exit code $LASTEXITCODE"
 }
 
-$publishedServerExe = Join-Path $serverStage 'HCMcp.Server.exe'
-$friendlyServerExe = Join-Path $serverStage 'hcmcp.exe'
+$publishedServerExe = Join-Path $serverStage 'TriviBIM.Server.exe'
+$friendlyServerExe = Join-Path $serverStage 'trivibim.exe'
 if (-not (Test-Path $publishedServerExe)) {
     throw "Published server executable not found: $publishedServerExe"
 }
@@ -102,12 +102,12 @@ Move-Item -Path $publishedServerExe -Destination $friendlyServerExe -Force
 Write-Host ("[server] staged -> {0}" -f $friendlyServerExe)
 
 $pluginProjects = @(
-    'src\plugin-r22\HCMcp.Plugin.R22.csproj',
-    'src\plugin-r23\HCMcp.Plugin.R23.csproj',
-    'src\plugin-r24\HCMcp.Plugin.R24.csproj',
-    'src\plugin-r25\HCMcp.Plugin.R25.csproj',
-    'src\plugin-r26\HCMcp.Plugin.R26.csproj',
-    'src\plugin-r27\HCMcp.Plugin.R27.csproj'
+    'src\plugin-r22\TriviBIM.Plugin.R22.csproj',
+    'src\plugin-r23\TriviBIM.Plugin.R23.csproj',
+    'src\plugin-r24\TriviBIM.Plugin.R24.csproj',
+    'src\plugin-r25\TriviBIM.Plugin.R25.csproj',
+    'src\plugin-r26\TriviBIM.Plugin.R26.csproj',
+    'src\plugin-r27\TriviBIM.Plugin.R27.csproj'
 )
 
 Write-Host ""
@@ -115,7 +115,7 @@ Write-Host "[plugins] building Revit shells without local auto-deploy"
 foreach ($relativeProject in $pluginProjects) {
     $project = Join-Path $RepoRoot $relativeProject
     Write-Host ("[plugins] build {0}" -f $relativeProject)
-    & dotnet build $project -c $Config /p:HCMcpSkipDeploy=true
+    & dotnet build $project -c $Config /p:TriviBIMSkipDeploy=true
     if ($LASTEXITCODE -ne 0) {
         throw "dotnet build failed for $relativeProject with exit code $LASTEXITCODE"
     }
@@ -130,7 +130,7 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 $pluginZipRoot = Join-Path $RepoRoot 'build\plugin-zip'
-$pluginZips = @(Get-ChildItem -Path $pluginZipRoot -Filter 'HCMcp.Plugin.R*.zip' -File | Sort-Object Name)
+$pluginZips = @(Get-ChildItem -Path $pluginZipRoot -Filter 'TriviBIM.Plugin.R*.zip' -File | Sort-Object Name)
 if ($pluginZips.Count -eq 0) {
     throw "No plugin ZIPs found in $pluginZipRoot"
 }
@@ -166,7 +166,7 @@ try {
 }
 
 $pluginManifest = @()
-foreach ($zip in @(Get-ChildItem -Path $pluginsStage -Filter 'HCMcp.Plugin.R*.zip' -File | Sort-Object Name)) {
+foreach ($zip in @(Get-ChildItem -Path $pluginsStage -Filter 'TriviBIM.Plugin.R*.zip' -File | Sort-Object Name)) {
     if ($zip.BaseName -match 'R(\d{2})$') {
         $year = 2000 + [int]$Matches[1]
         $pluginManifest += [ordered]@{
@@ -191,7 +191,7 @@ $packedYears = @($pluginManifest | ForEach-Object { $_.year } | Sort-Object -Uni
 $supportedYears = @(2022, 2023, 2024, 2025, 2026, 2027)
 
 $manifest = [ordered]@{
-    name = 'HCMcp.Setup'
+    name = 'TriviBIM.Setup'
     version = $Version
     generatedAtUtc = (Get-Date).ToUniversalTime().ToString('o')
     commit = $commit
@@ -201,7 +201,7 @@ $manifest = [ordered]@{
     supportedYears = @($supportedYears)
     supportedRevitYears = @($supportedYears)
     server = [ordered]@{
-        command = 'server/hcmcp.exe'
+        command = 'server/trivibim.exe'
         selfContained = $true
         requiresDotnet = $false
     }
@@ -212,7 +212,7 @@ $manifest = [ordered]@{
 $manifestPath = Join-Path $stageRoot 'manifest.json'
 $manifest | ConvertTo-Json -Depth 20 | Set-Content -Path $manifestPath -Encoding UTF8
 
-$setupZip = Join-Path $OutputDir ("HCMcp.Setup-{0}-win-x64.zip" -f $displayVersion)
+$setupZip = Join-Path $OutputDir ("TriviBIM.Setup-{0}-win-x64.zip" -f $displayVersion)
 if (Test-Path $setupZip) {
     Remove-Item -Path $setupZip -Force
 }

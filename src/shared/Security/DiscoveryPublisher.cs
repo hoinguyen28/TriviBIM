@@ -7,7 +7,7 @@ using System.Threading;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     /// <summary>One listener lifetime. Disposal and publication share the same gate.</summary>
     public sealed class DiscoveryPublisher : IDisposable
@@ -81,7 +81,7 @@ namespace HCMcp.Plugin
         private static JArray ScriptCapabilities()
         {
             var capabilities = new JArray("tool_catalog", "controlled_failures_v1", "document_target_v1", "agent_reports_v1", "agent_report_provenance_v1", "dialog_answers_v2", "describe_api_v1");
-            if (HCMcp.Scripting.ScriptProtocol.IsReady) capabilities.Add(HCMcp.Scripting.ScriptProtocol.Capability);
+            if (TriviBIM.Scripting.ScriptProtocol.IsReady) capabilities.Add(TriviBIM.Scripting.ScriptProtocol.Capability);
             return capabilities;
         }
 

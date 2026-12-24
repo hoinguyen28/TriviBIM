@@ -7,7 +7,7 @@ using System.Text;
 using Microsoft.Data.Sqlite;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Failures
+namespace TriviBIM.Failures
 {
     // The plugin writes incidents and decisions. A missing ledger file is created empty
     // so a reader is not treated as a storage lock. An existing file is never replaced.
@@ -20,7 +20,7 @@ namespace HCMcp.Failures
         /// <summary>Receives the type and message of a swallowed write failure. The plugin points it at its local debug log.</summary>
         public static Action<string> Diagnostic;
         public string DatabasePath { get; }
-        public static string DefaultPath { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HC", "HCMcp", "failures", "ledger.db"); } }
+        public static string DefaultPath { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Hoi", "TriviBIM", "failures", "ledger.db"); } }
         private string PendingPath { get { return Path.Combine(Path.GetDirectoryName(DatabasePath), "pending"); } }
         public FailureLedgerStore(string dbPath = null, bool readOnly = false)
         { DatabasePath = Path.GetFullPath(dbPath ?? DefaultPath); _readOnly = readOnly; }
@@ -393,12 +393,12 @@ GROUP BY m.scope," + IncidentRevitYear + " ORDER BY 2 COLLATE NOCASE,3 DESC,m.sc
                 }
                 _uncertainScopes.Clear();
                 _resetGeneration = generation;
-                if (!HCMcp.Plugin.LogRetentionPolicy.KeepAll) PruneBackups(BackupFolder, backup, KeptResetBackups);
+                if (!TriviBIM.Plugin.LogRetentionPolicy.KeepAll) PruneBackups(BackupFolder, backup, KeptResetBackups);
                 return backup;
             }
         }
 
-        /// <summary>Reset backups kept in <see cref="BackupFolder"/>; <c>HCMCP_KEEP_ALL_LOGS</c> keeps every one.</summary>
+        /// <summary>Reset backups kept in <see cref="BackupFolder"/>; <c>TRIVIBIM_KEEP_ALL_LOGS</c> keeps every one.</summary>
         public const int KeptResetBackups = 5;
 
         private static readonly System.Text.RegularExpressions.Regex ResetBackupName = new System.Text.RegularExpressions.Regex(
@@ -475,10 +475,10 @@ WHERE s.scope=$s AND o.id!=$i AND o.execution!='completed' AND o.execution!='int
                 foreach (var name in new[] { "success", "error", "_failure", "_operation", "_changes", "_history" })
                     if (safe.FinalResult[name] != null) result[name] = safe.FinalResult[name].DeepClone();
                 if (safe.FinalResult["_report_capture"] is JObject reportCapture)
-                    HCMcp.Plugin.SafetyResponseMetadata.Attach(result, new JObject { ["_report_capture"] = reportCapture });
+                    TriviBIM.Plugin.SafetyResponseMetadata.Attach(result, new JObject { ["_report_capture"] = reportCapture });
                 RedactResult(result);
-                if (safe.FinalResult["_task"] is JObject task) result["_task"] = HCMcp.Scripting.ScriptTelemetry.BoundTask(task);
-                if (safe.FinalResult["_script"] is JObject script) result["_script"] = HCMcp.Scripting.ScriptTelemetry.BoundScript(script);
+                if (safe.FinalResult["_task"] is JObject task) result["_task"] = TriviBIM.Scripting.ScriptTelemetry.BoundTask(task);
+                if (safe.FinalResult["_script"] is JObject script) result["_script"] = TriviBIM.Scripting.ScriptTelemetry.BoundScript(script);
                 var json = result.ToString(Newtonsoft.Json.Formatting.None);
                 safe.FinalResult = Encoding.UTF8.GetByteCount(json) <= 4096 ? result : CompactFinalResult(result, safe);
             }
@@ -500,8 +500,8 @@ WHERE s.scope=$s AND o.id!=$i AND o.execution!='completed' AND o.execution!='int
             var compact = new JObject { ["complete"] = false, ["operationId"] = op.OperationId, ["outcome"] = op.Outcome };
             if (result["success"] is JValue success) compact["success"] = success.DeepClone();
             if (result["error"] != null) compact["error"] = FailureCapture.SafeText(result["error"].ToString(), 256);
-            if (result["_task"] is JObject task) compact["_task"] = HCMcp.Scripting.ScriptTelemetry.BoundTask(task, compact: true);
-            if (result["_script"] is JObject script) compact["_script"] = HCMcp.Scripting.ScriptTelemetry.BoundScript(script);
+            if (result["_task"] is JObject task) compact["_task"] = TriviBIM.Scripting.ScriptTelemetry.BoundTask(task, compact: true);
+            if (result["_script"] is JObject script) compact["_script"] = TriviBIM.Scripting.ScriptTelemetry.BoundScript(script);
             foreach (var receiptName in new[] { "_failure", "_operation", "_changes", "_history" })
             {
                 if (!(result[receiptName] is JObject receipt)) continue;
@@ -514,7 +514,7 @@ WHERE s.scope=$s AND o.id!=$i AND o.execution!='completed' AND o.execution!='int
                 retained["compacted"] = true; compact[receiptName] = retained;
             }
             if (result["_report_capture"] is JObject reportCapture)
-                HCMcp.Plugin.SafetyResponseMetadata.Attach(compact, new JObject { ["_report_capture"] = reportCapture });
+                TriviBIM.Plugin.SafetyResponseMetadata.Attach(compact, new JObject { ["_report_capture"] = reportCapture });
             // Compact receipts. Preserve failure/operation first if unusually long IDs remain.
             if (Encoding.UTF8.GetByteCount(compact.ToString(Newtonsoft.Json.Formatting.None)) > 4096) { compact.Remove("_history"); compact.Remove("_changes"); compact.Remove("_report_capture"); }
             foreach (var name in new[] { "_failure", "_operation" })

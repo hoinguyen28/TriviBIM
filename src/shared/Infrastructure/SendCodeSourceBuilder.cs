@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     public static class SendCodeSourceBuilder
     {
@@ -71,8 +71,8 @@ namespace HCMcp.Plugin
                         imports.Add("using " + name + ";\n");
             if (hasData && defaults && !root.Usings.Any(u => u.Name.ToString() == "Newtonsoft.Json.Linq" && u.Alias == null))
                 imports.Add("using Newtonsoft.Json.Linq;\n");
-            if (taskContract && !root.Usings.Any(u => u.Name.ToString() == "HCMcp.Plugin" && u.Alias == null))
-                imports.Add("using HCMcp.Plugin;\n");
+            if (taskContract && !root.Usings.Any(u => u.Name.ToString() == "TriviBIM.Plugin" && u.Alias == null))
+                imports.Add("using TriviBIM.Plugin;\n");
             imports.AddRange(root.AttributeLists.Select(Mapped));
             var ending = root.EndOfFileToken.LeadingTrivia.ToFullString();
             if (fullSource)

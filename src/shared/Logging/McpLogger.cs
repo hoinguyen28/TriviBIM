@@ -4,7 +4,7 @@ using System.Threading;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     public static class McpLogger
     {
@@ -41,7 +41,7 @@ namespace HCMcp.Plugin
         {
             var dir = Path.Combine(
                 LocalAppDataOverride ?? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "HC", "HCMcp");
+                "Hoi", "TriviBIM");
             Directory.CreateDirectory(dir);
             _logPath = Path.Combine(dir, "mcp-calls.jsonl");
 
@@ -150,12 +150,12 @@ namespace HCMcp.Plugin
                     result = BuildLogSafeResult(toolName, resultJson)
                 };
                 var logged = JObject.FromObject(entry);
-                logged.Merge(HCMcp.Scripting.ScriptTelemetry.LogFields(receipt));
+                logged.Merge(TriviBIM.Scripting.ScriptTelemetry.LogFields(receipt));
                 if (receipt?["_script"] != null)
                 {
-                    logged["_script"] = HCMcp.Scripting.ScriptTelemetry.BoundScript(receipt["_script"] as JObject);
-                    logged["_task"] = HCMcp.Scripting.ScriptTelemetry.BoundTask(receipt["_task"] as JObject, compact: true);
-                    logged["_operation"] = HCMcp.Scripting.ScriptTelemetry.LogOperation(receipt["_operation"] as JObject);
+                    logged["_script"] = TriviBIM.Scripting.ScriptTelemetry.BoundScript(receipt["_script"] as JObject);
+                    logged["_task"] = TriviBIM.Scripting.ScriptTelemetry.BoundTask(receipt["_task"] as JObject, compact: true);
+                    logged["_operation"] = TriviBIM.Scripting.ScriptTelemetry.LogOperation(receipt["_operation"] as JObject);
                 }
                 var line = logged.ToString(Formatting.None);
                 WithFileLock(_logPath, () =>
@@ -183,7 +183,7 @@ namespace HCMcp.Plugin
             return new McpLogSafePayload
             {
                 Code = null,
-                Params = HCMcp.Scripting.ScriptTelemetry.SafeArguments(paramsJson, codeBody)
+                Params = TriviBIM.Scripting.ScriptTelemetry.SafeArguments(paramsJson, codeBody)
             };
         }
 

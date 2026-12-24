@@ -1,7 +1,7 @@
 using System;
 using System.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     // API-free validation shared by the typed placement handlers and unit tests.
     public static class PlacementInput

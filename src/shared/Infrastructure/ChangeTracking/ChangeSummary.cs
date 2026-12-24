@@ -1,7 +1,7 @@
 using System.Linq;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     /// <summary>Allowlist at the server boundary; model paths and future private identity fields never pass through.</summary>
     public static class ChangeSummary

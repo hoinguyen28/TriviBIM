@@ -2,7 +2,7 @@ using System;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     /// <summary>
     /// Lists one Revit API type as loaded in this Revit (members, factories, enum values, base types, subtypes), so an

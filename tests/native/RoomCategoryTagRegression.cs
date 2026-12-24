@@ -29,7 +29,7 @@ public class McpDynamicScript
             .WhereElementIsNotElementType().Cast<Room>().First(r => r.Area > 0 && r.Location is LocationPoint);
         var tagType = new FilteredElementCollector(doc).OfClass(typeof(FamilySymbol))
             .OfCategory(BuiltInCategory.OST_RoomTags).Cast<FamilySymbol>().First();
-        var handler = new HCMcp.Plugin.Handlers.TagAllByCategoryHandler();
+        var handler = new TriviBIM.Plugin.Handlers.TagAllByCategoryHandler();
         using (var group = new TransactionGroup(doc, "Native room-category tag regression"))
         {
             group.Start();
@@ -87,7 +87,7 @@ public class McpDynamicScript
             warnings = doc.GetWarnings().Count };
         Check("native_state_unchanged", before.count == after.count && before.modified == after.modified
             && before.warnings == after.warnings && doc.ActiveView.Id == originalView, new { before, after });
-        var assembly = typeof(HCMcp.Plugin.SafeFailuresPreprocessor).Assembly;
+        var assembly = typeof(TriviBIM.Plugin.SafeFailuresPreprocessor).Assembly;
         return new { year = app.Application.VersionNumber, checks = Checks,
             informational = assembly.GetCustomAttributes(typeof(AssemblyInformationalVersionAttribute), false)
                 .Cast<AssemblyInformationalVersionAttribute>().Single().InformationalVersion };

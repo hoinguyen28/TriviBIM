@@ -2,14 +2,14 @@ using System;
 using System.Linq;
 using System.Reflection;
 using System.Windows.Threading;
-using HCMcp.Plugin.Localization;
-using HCMcp.Plugin.ToolBaker;
-using HCMcp.Plugin.Presentation.Settings;
-using HCMcp.Plugin.Views.Settings;
-using CatalogStore = HCMcp.ToolCatalog.ToolCatalogStore;
-using CatalogCodec = HCMcp.ToolCatalog.ToolCatalogCodec;
+using TriviBIM.Plugin.Localization;
+using TriviBIM.Plugin.ToolBaker;
+using TriviBIM.Plugin.Presentation.Settings;
+using TriviBIM.Plugin.Views.Settings;
+using CatalogStore = TriviBIM.ToolCatalog.ToolCatalogStore;
+using CatalogCodec = TriviBIM.ToolCatalog.ToolCatalogCodec;
 
-namespace HCMcp.Plugin.Infrastructure.UI
+namespace TriviBIM.Plugin.Infrastructure.UI
 {
     public sealed class ToolsCatalogSource : IToolsCatalogSource
     {
@@ -31,11 +31,11 @@ namespace HCMcp.Plugin.Infrastructure.UI
         public ToolsCatalogSnapshot Read()
         {
             var snapshot = new ToolsCatalogSnapshot { Status = CatalogStore.Status, Error = CatalogStore.Error };
-            if (snapshot.Status == HCMcp.ToolCatalog.ToolCatalogStatus.Current) BuildRows(CatalogStore.Current, snapshot);
+            if (snapshot.Status == TriviBIM.ToolCatalog.ToolCatalogStatus.Current) BuildRows(CatalogStore.Current, snapshot);
             return snapshot;
         }
 
-        private void BuildRows(HCMcp.ToolCatalog.ToolCatalog catalog, ToolsCatalogSnapshot snapshot)
+        private void BuildRows(TriviBIM.ToolCatalog.ToolCatalog catalog, ToolsCatalogSnapshot snapshot)
         {
             if (catalog == null) return;
             var rows = catalog.Tools.Select(entry =>
@@ -76,7 +76,7 @@ namespace HCMcp.Plugin.Infrastructure.UI
             snapshot.Rows = rows;
         }
 
-        public static string TimeoutDisplay(HCMcp.ToolCatalog.TimeoutPolicy timeout)
+        public static string TimeoutDisplay(TriviBIM.ToolCatalog.TimeoutPolicy timeout)
         {
             if (timeout == null) return "-";
             if (timeout.PolicyKind == "fixed" && timeout.DefaultSeconds.HasValue)
@@ -87,7 +87,7 @@ namespace HCMcp.Plugin.Infrastructure.UI
             return "-";
         }
 
-        public static string TimeoutHelp(HCMcp.ToolCatalog.TimeoutPolicy timeout)
+        public static string TimeoutHelp(TriviBIM.ToolCatalog.TimeoutPolicy timeout)
         {
             if (timeout == null) return SettingsText.Text("settings.tools.timeout.unavailable", "Timeout policy is unavailable.");
             if (timeout.PolicyKind == "server_local") return SettingsText.Text("settings.tools.timeout.serverLocal", "Runs in the server; does not go through Revit.");

@@ -1,7 +1,7 @@
 using System;
-using HCMcp.Plugin.Views.Settings;
+using TriviBIM.Plugin.Views.Settings;
 
-namespace HCMcp.Plugin.Presentation.Settings
+namespace TriviBIM.Plugin.Presentation.Settings
 {
     /// <summary>A per-window adapter. Disposing it detaches observations, never stops shared host resources.</summary>
     public interface ISettingsRuntime : IDisposable

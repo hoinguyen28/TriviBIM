@@ -6,7 +6,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class ClearElementOverridesHandler : IRevitCommand
     {
@@ -131,7 +131,7 @@ namespace HCMcp.Plugin.Handlers
             int succeeded = 0;
             int elementCount = targets.Count;
 
-            using (var tx = new Transaction(doc, "HCMcp: clear element overrides"))
+            using (var tx = new Transaction(doc, "TriviBIM: clear element overrides"))
             {
                 tx.Start();
                 try

@@ -1,4 +1,4 @@
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     // API-free checks for workflow_sheet_set, shared with unit tests.
     public static class SheetSetInput

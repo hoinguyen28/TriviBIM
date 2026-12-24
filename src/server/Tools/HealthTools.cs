@@ -6,9 +6,9 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using HCMcp.Plugin.Update;
+using TriviBIM.Plugin.Update;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     [McpServerToolType, Toolset("meta")]
     public static class HealthTools

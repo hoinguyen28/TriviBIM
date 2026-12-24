@@ -6,15 +6,15 @@ using System.Security.Cryptography;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
-using HCMcp.Plugin.Failures;
+using TriviBIM.Plugin.Failures;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class CaptureViewImageHandler : IRevitCommand
     {
         public string Name => "capture_view_image";
-        public string Description => "Export a view to a raster image (png/jpeg). output_path is optional; if provided it must be absolute and inside %TEMP%, %LOCALAPPDATA%\\HC\\HCMcp\\captures\\ or a folder the user allowed (captureRoots). Returns saved path + pixel size. On a cropped view, section, elevation and callout marks wholly outside the crop are hidden for the export only (rolled back), so they do not widen the image.";
-        public string ParametersSchema => @"{""type"":""object"",""properties"":{""view_id"":{""type"":""integer""},""output_path"":{""type"":""string"",""description"":""Optional absolute path inside %TEMP%, %LOCALAPPDATA%\\HC\\HCMcp\\captures\\ or a folder the user allowed (captureRoots). Defaults to a generated name under captures.""},""pixel_size"":{""type"":""integer"",""default"":1600},""image_format"":{""type"":""string"",""enum"":[""png"",""jpeg""],""default"":""png""},""hide_markers_outside_crop"":{""type"":""boolean"",""default"":true,""description"":""On a cropped view, hide section, elevation and callout marks wholly outside the crop for the export only, in a transaction group that is rolled back. Not done on a workshared view the user does not already own.""}},""required"":[]}";
+        public string Description => "Export a view to a raster image (png/jpeg). output_path is optional; if provided it must be absolute and inside %TEMP%, %LOCALAPPDATA%\\Hoi\\TriviBIM\\captures\\ or a folder the user allowed (captureRoots). Returns saved path + pixel size. On a cropped view, section, elevation and callout marks wholly outside the crop are hidden for the export only (rolled back), so they do not widen the image.";
+        public string ParametersSchema => @"{""type"":""object"",""properties"":{""view_id"":{""type"":""integer""},""output_path"":{""type"":""string"",""description"":""Optional absolute path inside %TEMP%, %LOCALAPPDATA%\\Hoi\\TriviBIM\\captures\\ or a folder the user allowed (captureRoots). Defaults to a generated name under captures.""},""pixel_size"":{""type"":""integer"",""default"":1600},""image_format"":{""type"":""string"",""enum"":[""png"",""jpeg""],""default"":""png""},""hide_markers_outside_crop"":{""type"":""boolean"",""default"":true,""description"":""On a cropped view, hide section, elevation and callout marks wholly outside the crop for the export only, in a transaction group that is rolled back. Not done on a workshared view the user does not already own.""}},""required"":[]}";
 
         public CommandResult Execute(UIApplication app, string paramsJson)
         {

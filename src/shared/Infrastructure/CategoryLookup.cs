@@ -1,7 +1,7 @@
 using System;
 using Autodesk.Revit.DB;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     /// <summary>
     /// Resolves a category from its display name (case-insensitive).

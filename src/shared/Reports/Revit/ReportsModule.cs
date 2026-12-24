@@ -5,11 +5,11 @@ using System.Windows.Interop;
 using System.Windows.Threading;
 using Autodesk.Revit.UI;
 using Autodesk.Revit.UI.Events;
-using HCMcp.Plugin.Reports.Presentation;
-using HCMcp.Plugin.Reports.Storage;
-using HCMcp.Plugin.Reports.Views;
+using TriviBIM.Plugin.Reports.Presentation;
+using TriviBIM.Plugin.Reports.Storage;
+using TriviBIM.Plugin.Reports.Views;
 
-namespace HCMcp.Plugin.Reports.Revit
+namespace TriviBIM.Plugin.Reports.Revit
 {
     /// <summary>
     /// Owns the Reports window and what it needs inside Revit: the runtime over the shared store, the active
@@ -26,7 +26,7 @@ namespace HCMcp.Plugin.Reports.Revit
         private static string _themePreference = PreferenceValues.DefaultToastTheme;
 
         /// <summary>Add-in startup: a valid API context for the ExternalEvent. Old reports are removed in the background.</summary>
-        internal static void Initialize(UIControlledApplication application, HCMcpConfig config)
+        internal static void Initialize(UIControlledApplication application, TriviBIMConfig config)
         {
             try
             {
@@ -36,7 +36,7 @@ namespace HCMcp.Plugin.Reports.Revit
                 _navigation = new NavigationEventHandler();
                 _tracker = new ActiveDocumentTracker(application, _runtime.SetActiveDocument);
                 if (application != null) application.ViewActivated += OnViewActivated;
-                var retention = TimeSpan.FromDays(config?.ReportRetentionDaysOrDefault ?? HCMcpConfig.DefaultReportRetentionDays);
+                var retention = TimeSpan.FromDays(config?.ReportRetentionDaysOrDefault ?? TriviBIMConfig.DefaultReportRetentionDays);
                 Task.Run(() => ReportRetention.Cleanup(ReportStore.DefaultDirectory, retention, DateTime.UtcNow, App.DebugLog));
             }
             catch (Exception ex)
@@ -73,7 +73,7 @@ namespace HCMcp.Plugin.Reports.Revit
             var isDark = ResolveIsDark();
             if (_window == null)
             {
-                var state = HCMcpConfig.LoadReadOnly().ReportsWindowOrDefault;
+                var state = TriviBIMConfig.LoadReadOnly().ReportsWindowOrDefault;
                 _viewModel = new ReportsViewModel(_runtime, _navigation,
                     state.Mode == ReportsWindowMode.Compact ? DisplayMode.Compact : DisplayMode.Wide);
                 _window = new ReportsWindow(_viewModel, state, SaveState, isDarkTheme: isDark);
@@ -124,7 +124,7 @@ namespace HCMcp.Plugin.Reports.Revit
 
         private static void SaveState(ReportsWindowState state)
         {
-            if (!HCMcpConfig.TrySaveReportsWindow(state, out var error))
+            if (!TriviBIMConfig.TrySaveReportsWindow(state, out var error))
                 App.DebugLog("Reports: cannot save the window state: " + error);
         }
 

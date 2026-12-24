@@ -1,7 +1,7 @@
 using System;
 using System.ComponentModel;
 
-namespace HCMcp.Plugin.Presentation
+namespace TriviBIM.Plugin.Presentation
 {
     public enum UiTone { Neutral, Error, Review }
 

@@ -1,9 +1,9 @@
 using System;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
-using HCMcp.Plugin.Reports.Revit;
+using TriviBIM.Plugin.Reports.Revit;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     /// <summary>
     /// Opens the Reports window on one saved agent report, the same way a click on its toast does.

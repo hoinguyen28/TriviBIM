@@ -1,11 +1,11 @@
 using System;
-using HCMcp.Plugin.Update;
+using TriviBIM.Plugin.Update;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     /// <summary>
     /// MCP-side view of the add-in's cached update check
-    /// (%LOCALAPPDATA%\HC\HCMcp\update-check.json). Never touches the network and
+    /// (%LOCALAPPDATA%\Hoi\TriviBIM\update-check.json). Never touches the network and
     /// stays silent when the user skipped that version in Revit.
     /// </summary>
     internal static class UpdateStatus

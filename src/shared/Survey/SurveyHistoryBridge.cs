@@ -5,7 +5,7 @@ using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Survey
+namespace TriviBIM.Plugin.Survey
 {
     /// <summary>Bounded before/after observations on the same UI-thread execution as the write.</summary>
     public static class SurveyHistoryBridge

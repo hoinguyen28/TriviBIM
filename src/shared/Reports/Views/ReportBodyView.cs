@@ -5,10 +5,10 @@ using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
-using HCMcp.Plugin.Reports.Presentation;
-using HCMcp.Plugin.Views;
+using TriviBIM.Plugin.Reports.Presentation;
+using TriviBIM.Plugin.Views;
 
-namespace HCMcp.Plugin.Reports.Views
+namespace TriviBIM.Plugin.Reports.Views
 {
     /// <summary>
     /// Report body: a read-only RichTextBox that grows with its document inside the outer scroll

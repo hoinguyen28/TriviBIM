@@ -3,12 +3,12 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using HCMcp.Plugin.ToolBaker;
+using TriviBIM.Plugin.ToolBaker;
 using Microsoft.Data.Sqlite;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Server.Bake
+namespace TriviBIM.Server.Bake
 {
     public sealed partial class BakeDb : IDisposable
     {

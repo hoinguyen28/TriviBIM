@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     /// <summary>Operational diagnostics without exception messages, paths, code or model data.</summary>
     public static class HistoryDiagnostics
@@ -15,10 +15,10 @@ namespace HCMcp.Plugin
                 if (Last.TryGetValue(operation, out var last) && now - last < TimeSpan.FromSeconds(30)) return;
                 Last[operation] = now;
             }
-            var message = "[HCMcp] " + operation + ": " + error.GetType().Name
+            var message = "[TriviBIM] " + operation + ": " + error.GetType().Name
                 + (ChangeHistoryTransfer.IsId(callId) ? "; callId=" + callId : "") + ". See local history/storage status.";
             try { (log ?? Console.Error.WriteLine)(message); }
-            catch { System.Diagnostics.Trace.TraceWarning("HCMcp diagnostic sink is unavailable."); }
+            catch { System.Diagnostics.Trace.TraceWarning("TriviBIM diagnostic sink is unavailable."); }
         }
     }
 }

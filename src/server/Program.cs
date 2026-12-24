@@ -1,11 +1,11 @@
 // Usage:
-//   stdio:  HCMcp.Server.exe  — spawned by an MCP client (Claude Code, Cursor, Codex, LM Studio, …)
+//   stdio:  TriviBIM.Server.exe  — spawned by an MCP client (Claude Code, Cursor, Codex, LM Studio, …)
 using System;
 using System.Linq;
 using System.Threading.Tasks;
-using HCMcp.Plugin;
+using TriviBIM.Plugin;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     partial class Program
     {
@@ -24,14 +24,14 @@ namespace HCMcp.Server
                 return;
             }
 
-            // A9 3-layer config precedence (JSON < env < CLI). A3 toolsets gating uses HCMcpConfig.
+            // A9 3-layer config precedence (JSON < env < CLI). A3 toolsets gating uses TriviBIMConfig.
             if (!LegacyDataMigration.TryMigrateOnce(Console.Error.WriteLine))
             { Environment.ExitCode = 1; return; }
             DiagnosticLog.MaintainLegacyLogs();
             AuthToken.CleanupLegacyDiscoveryFiles();
-            var config = HCMcpConfig.Load(args);
+            var config = TriviBIMConfig.Load(args);
             if (config.IsConfigCorrupt)
-                Console.Error.WriteLine("[HCMcp] " + config.ConfigLoadError + " Starting in fail-closed read-only mode.");
+                Console.Error.WriteLine("[TriviBIM] " + config.ConfigLoadError + " Starting in fail-closed read-only mode.");
             config.ValidateResponseLimits();
             ServerState.Config = config;
             ServerState.ToolCatalog = ServerToolCatalogBuilder.Build(
@@ -41,7 +41,7 @@ namespace HCMcp.Server
                 if (!TryResolveTargetSelector(config.Target.Trim(), out var selector, out var targetError))
                 {
                     Console.Error.WriteLine(
-                        "[HCMcp] Invalid --target value '" + config.Target + "'. " + targetError);
+                        "[TriviBIM] Invalid --target value '" + config.Target + "'. " + targetError);
                     Environment.Exit(1);
                     return;
                 }
@@ -59,7 +59,7 @@ namespace HCMcp.Server
                 string.Equals(a, "--http", StringComparison.OrdinalIgnoreCase)
                 || (a != null && a.StartsWith("--http=", StringComparison.OrdinalIgnoreCase))))
             {
-                error = "[HCMcp] The --http transport has been removed. hcmcp runs over stdio only; configure your MCP client for stdio (or wrap it with an external stdio-to-HTTP proxy such as mcpo if you need an HTTP endpoint).";
+                error = "[TriviBIM] The --http transport has been removed. trivibim runs over stdio only; configure your MCP client for stdio (or wrap it with an external stdio-to-HTTP proxy such as mcpo if you need an HTTP endpoint).";
                 return true;
             }
 

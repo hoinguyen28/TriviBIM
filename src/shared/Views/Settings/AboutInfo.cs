@@ -1,7 +1,7 @@
 using System;
 using System.Reflection;
 
-namespace HCMcp.Plugin.Views.Settings
+namespace TriviBIM.Plugin.Views.Settings
 {
     public sealed class AboutInfo
     {
@@ -17,7 +17,7 @@ namespace HCMcp.Plugin.Views.Settings
 
     public static class AboutInfoProvider
     {
-        // Apache-2.0 attribution: HCMcp is a modified copy of this release.
+        // Apache-2.0 attribution: TriviBIM is a modified copy of this release.
         private const string UpstreamRepositoryUrl = "https://github.com/bimwright/rvt-mcp";
         private const string UpstreamTag = "v2.6.1";
 
@@ -30,13 +30,13 @@ namespace HCMcp.Plugin.Views.Settings
 
             return new AboutInfo
             {
-                ProductName = "HCMcp",
+                ProductName = "TriviBIM",
                 PluginInformationalVersion = version,
                 RevitYear = revitYear ?? "-",
                 LicenseId = "Apache-2.0",
                 LicenseSourceUrl = UpstreamRepositoryUrl + "/blob/" + UpstreamTag + "/LICENSE",
                 RepositoryUrl = UpstreamRepositoryUrl,
-                Author = "HC, based on rvt-mcp by Khoa Le",
+                Author = "Hoi, based on rvt-mcp by Khoa Le",
                 Copyright = "Copyright 2026 Khoa Le",
             };
         }
@@ -44,7 +44,7 @@ namespace HCMcp.Plugin.Views.Settings
 
     public static class LicenseProvider
     {
-        public const string ResourceName = "HCMcp.LICENSE";
+        public const string ResourceName = "TriviBIM.LICENSE";
 
         public static string Load(Assembly assembly)
         {

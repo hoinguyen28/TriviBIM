@@ -5,7 +5,7 @@ using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class AssignRevisionToSheetHandler : IRevitCommand
     {
@@ -107,7 +107,7 @@ namespace HCMcp.Plugin.Handlers
             var targetRevisionId = revision.Id;
             var sheetResultDtos = new List<object>();
 
-            using (var tx = new Transaction(doc, "HCMcp: assign revision to sheet"))
+            using (var tx = new Transaction(doc, "TriviBIM: assign revision to sheet"))
             {
                 tx.Start();
                 try

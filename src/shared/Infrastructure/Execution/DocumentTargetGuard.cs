@@ -6,7 +6,7 @@ using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     // Only accessed on the Revit UI thread. Tokens identify this open document lifetime,
     // including unsaved projects and family documents; names and file paths are not identities.

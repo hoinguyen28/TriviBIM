@@ -3,7 +3,7 @@ using System.Threading;
 using System.Windows;
 using System.Windows.Threading;
 
-namespace HCMcp.Plugin.Views.Toast
+namespace TriviBIM.Plugin.Views.Toast
 {
     public sealed class McpToastHost
     {
@@ -68,7 +68,7 @@ namespace HCMcp.Plugin.Views.Toast
                     if (generation != Volatile.Read(ref _positionSaveGeneration))
                         return;
                     string error;
-                    var saved = HCMcpConfig.TrySaveToastPosition(options, out error);
+                    var saved = TriviBIMConfig.TrySaveToastPosition(options, out error);
                     if (!saved)
                         App.DebugLog("Toast position save failed: " + error);
                     RaisePositionSaved(saved);
@@ -128,7 +128,7 @@ namespace HCMcp.Plugin.Views.Toast
         private bool ResolveDarkTheme() => PreferenceValues.ResolveToastDark(_toastTheme);
 
         /// <summary>
-        /// Card title naming this instance (e.g. "hcmcp 2027"). Read when each
+        /// Card title naming this instance (e.g. "trivibim 2027"). Read when each
         /// card is created, so a late or changed value applies to the next card.
         /// </summary>
         public void SetInstanceIdentity(string identity)
@@ -145,7 +145,7 @@ namespace HCMcp.Plugin.Views.Toast
             _agentName = string.IsNullOrWhiteSpace(agent) ? null : agent;
         }
 
-        /// <summary>"hcmcp 2027 · Claude"; null leaves the card's own product-name fallback.</summary>
+        /// <summary>"trivibim 2027 · Claude"; null leaves the card's own product-name fallback.</summary>
         private string IdentityTitle()
         {
             var identity = _instanceIdentity;
@@ -272,7 +272,7 @@ namespace HCMcp.Plugin.Views.Toast
                 })
                 {
                     IsBackground = true,
-                    Name = "HCMcp.Toast"
+                    Name = "TriviBIM.Toast"
                 };
                 _thread.SetApartmentState(ApartmentState.STA);
                 _thread.Start();

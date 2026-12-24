@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using HCMcp.Plugin.Views.Settings;
-using HCMcp.ToolCatalog;
+using TriviBIM.Plugin.Views.Settings;
+using TriviBIM.ToolCatalog;
 
-namespace HCMcp.Plugin.Presentation.Settings
+namespace TriviBIM.Plugin.Presentation.Settings
 {
     public interface IToolsCatalogSource : IDisposable
     {

@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using HCMcp.Plugin.Localization;
-using HCMcp.Plugin.Views.Toast;
+using TriviBIM.Plugin.Localization;
+using TriviBIM.Plugin.Views.Toast;
 
-namespace HCMcp.Plugin.Presentation.Toast
+namespace TriviBIM.Plugin.Presentation.Toast
 {
     /// <summary>Presentation of one immutable aggregator snapshot. Owns no timing, images or windows.</summary>
     internal sealed class ToastCardViewModel : ObservableObject, IDisposable

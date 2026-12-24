@@ -1,6 +1,6 @@
 using Newtonsoft.Json;
 
-namespace HCMcp.Plugin.Reports.Model
+namespace TriviBIM.Plugin.Reports.Model
 {
     public static class ReportDocumentKinds
     {

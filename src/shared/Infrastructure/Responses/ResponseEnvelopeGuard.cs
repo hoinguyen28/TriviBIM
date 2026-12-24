@@ -3,15 +3,15 @@ using System.Text;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     /// <summary>Guards a completed response without replaying the operation.</summary>
     public static class ResponseEnvelopeGuard
     {
-        public static JObject Apply(string command, string paramsJson, JObject envelope, HCMcpConfig config,
+        public static JObject Apply(string command, string paramsJson, JObject envelope, TriviBIMConfig config,
             ResponseSpillWriter writer = null, string measuredPayload = null)
         {
-            config = config ?? new HCMcpConfig();
+            config = config ?? new TriviBIMConfig();
             config.ValidateResponseLimits();
             var budget = config.EnableResponseGuardOrDefault
                 ? config.ResponseBudgetBytesOrDefault : config.MaxResponseBytesOrDefault;

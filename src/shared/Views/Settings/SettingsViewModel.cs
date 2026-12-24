@@ -1,11 +1,11 @@
 using System;
 using System.Windows.Input;
-using HCMcp.Plugin.Presentation;
-using HCMcp.Plugin.Presentation.Settings;
-using HCMcp.Plugin.Localization;
-using HCMcp.Failures;
+using TriviBIM.Plugin.Presentation;
+using TriviBIM.Plugin.Presentation.Settings;
+using TriviBIM.Plugin.Localization;
+using TriviBIM.Failures;
 
-namespace HCMcp.Plugin.Views.Settings
+namespace TriviBIM.Plugin.Views.Settings
 {
     /// <summary>
     /// Staged Settings state. Loading is deliberately read-only; only Apply and the

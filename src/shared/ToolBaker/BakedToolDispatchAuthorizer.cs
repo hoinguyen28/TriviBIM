@@ -1,4 +1,4 @@
-namespace HCMcp.Plugin.ToolBaker
+namespace TriviBIM.Plugin.ToolBaker
 {
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace HCMcp.Failures
+namespace TriviBIM.Failures
 {
     public sealed class FailureDialogAdapter
     {

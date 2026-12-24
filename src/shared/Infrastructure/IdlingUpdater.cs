@@ -1,8 +1,8 @@
 using System;
 using Autodesk.Revit.UI;
-using HCMcp.Plugin.Localization;
+using TriviBIM.Plugin.Localization;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     public class IdlingUpdater
     {
@@ -33,7 +33,7 @@ namespace HCMcp.Plugin
             // Toasts held while the frame was minimized/modal flush here.
             _toastNotifier?.FlushPendingIfUsable();
 
-            // Toast title ("hcmcp 2027") so parallel gateways and Revit processes
+            // Toast title ("trivibim 2027") so parallel gateways and Revit processes
             // serving different agents are distinguishable.
             var year = AuthToken.RevitVersion;
             _toastNotifier?.SetInstanceInfo(string.IsNullOrEmpty(year)

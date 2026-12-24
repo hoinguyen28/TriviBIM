@@ -6,7 +6,7 @@ using ModelContextProtocol.Server;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     [McpServerToolType, Toolset("sheets")]
     public class SheetsTools

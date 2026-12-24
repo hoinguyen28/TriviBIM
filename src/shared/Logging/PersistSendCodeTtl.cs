@@ -2,7 +2,7 @@ using System;
 using System.Globalization;
 using System.Text.RegularExpressions;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     public static class PersistSendCodeTtl
     {

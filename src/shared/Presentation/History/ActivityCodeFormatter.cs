@@ -6,7 +6,7 @@ using System.Text;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Presentation.History
+namespace TriviBIM.Plugin.Presentation.History
 {
     public enum CodeTokenKind
     {
@@ -387,7 +387,7 @@ namespace HCMcp.Plugin.Presentation.History
 
         /// <summary>
         /// Validates that <paramref name="candidatePath"/> is a canonical local path strictly inside
-        /// the hcmcp spill directory, rejecting UNC/forward-slash network paths and reparse points.
+        /// the trivibim spill directory, rejecting UNC/forward-slash network paths and reparse points.
         /// Never probes network shares.
         /// </summary>
         public static string TryResolveSafeSpillPath(string candidatePath, string spillRootOverride = null)
@@ -405,7 +405,7 @@ namespace HCMcp.Plugin.Presentation.History
                 var root = string.IsNullOrWhiteSpace(spillRootOverride)
                     ? Path.Combine(
                         McpLogger.LocalAppDataOverride ?? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                        "HC", "HCMcp", "spill")
+                        "Hoi", "TriviBIM", "spill")
                     : spillRootOverride;
                 var fullRoot = Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
                 var fullCandidate = Path.GetFullPath(trimmed);

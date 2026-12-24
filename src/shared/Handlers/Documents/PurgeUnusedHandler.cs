@@ -5,7 +5,7 @@ using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class PurgeUnusedHandler : IRevitCommand
     {
@@ -72,7 +72,7 @@ namespace HCMcp.Plugin.Handlers
 
             var deleted = 0;
             var failed = 0;
-            using (var tx = new Transaction(doc, "HCMcp: Purge unused family symbols"))
+            using (var tx = new Transaction(doc, "TriviBIM: Purge unused family symbols"))
             {
                 tx.Start();
                 try

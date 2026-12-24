@@ -7,7 +7,7 @@ using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 
-namespace HCMcp.Plugin.Views
+namespace TriviBIM.Plugin.Views
 {
     /// <summary>Shared History window chrome: flat tabs, wrapped tips, and eased scrolling.</summary>
     internal static class HistoryChrome

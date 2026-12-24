@@ -1,9 +1,9 @@
 using System.Windows;
 using System.Windows.Media;
-using HCMcp.Plugin.Reports.Presentation;
-using HCMcp.Plugin.Views;
+using TriviBIM.Plugin.Reports.Presentation;
+using TriviBIM.Plugin.Views;
 
-namespace HCMcp.Plugin.Reports.Views
+namespace TriviBIM.Plugin.Reports.Views
 {
     /// <summary>
     /// Immutable frozen brush &amp; color token set for Agent Reports (Sculpted Light Glass and Dark Smoked Glass),

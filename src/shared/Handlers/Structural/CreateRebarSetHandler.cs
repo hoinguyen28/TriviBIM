@@ -6,7 +6,7 @@ using Autodesk.Revit.DB.Structure;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class CreateRebarSetHandler : IRevitCommand
     {
@@ -79,7 +79,7 @@ namespace HCMcp.Plugin.Handlers
                     return CommandResult.Fail("layout_rule=MaximumSpacing requires spacing_mm > 0.");
             }
 
-            using (var tx = new Transaction(doc, "HCMcp: Create rebar set"))
+            using (var tx = new Transaction(doc, "TriviBIM: Create rebar set"))
             {
                 tx.Start();
                 try

@@ -4,7 +4,7 @@ using ModelContextProtocol.Server;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     [McpServerToolType, Toolset("create")]
     public class CreateTools

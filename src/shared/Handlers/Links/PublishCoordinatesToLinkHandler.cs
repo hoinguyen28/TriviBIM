@@ -5,7 +5,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class PublishCoordinatesToLinkHandler : IRevitCommand
     {
@@ -104,7 +104,7 @@ namespace HCMcp.Plugin.Handlers
 
             var warnings = new List<string> { "Publishing coordinates can modify the linked RVT's shared coordinate data." };
 
-            using (var tx = new Transaction(doc, "HCMcp: Publish Coordinates To Link"))
+            using (var tx = new Transaction(doc, "TriviBIM: Publish Coordinates To Link"))
             {
                 tx.Start();
                 try

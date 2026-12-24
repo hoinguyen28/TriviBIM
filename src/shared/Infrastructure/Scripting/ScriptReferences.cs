@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using Microsoft.CodeAnalysis;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     internal sealed class SkippedScriptReference
     {

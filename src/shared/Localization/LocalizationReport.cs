@@ -4,7 +4,7 @@ using System.IO;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Localization
+namespace TriviBIM.Plugin.Localization
 {
     /// <summary>
     /// Writes the two per-locale sidecar files (spec §7.3):

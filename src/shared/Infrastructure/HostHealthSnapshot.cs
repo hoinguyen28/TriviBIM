@@ -2,7 +2,7 @@ using System;
 using System.Reflection;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     /// <summary>Listener-safe identity and explicitly dated UI observations; never calls the Revit API.</summary>
     internal static class HostHealthSnapshot
@@ -46,7 +46,7 @@ namespace HCMcp.Plugin
                 {
                     ["ok"] = _identity != null, ["healthy"] = _identity != null,
                     ["setup_plugin"] = _identity?.DeepClone(),
-                    ["script_protocol"] = HCMcp.Scripting.ScriptProtocol.Describe(),
+                    ["script_protocol"] = TriviBIM.Scripting.ScriptProtocol.Describe(),
                     ["revit_year"] = _identity?["host_year"]?.DeepClone(),
                     ["process_id"] = _identity?["process_id"]?.DeepClone(),
                     ["waiting_for_user"] = waitingForUser,

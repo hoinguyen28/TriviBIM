@@ -2,9 +2,9 @@ using System;
 using System.IO;
 using System.Linq;
 using Microsoft.Data.Sqlite;
-using HCMcp.Scripting;
+using TriviBIM.Scripting;
 
-namespace HCMcp.Server.Bake
+namespace TriviBIM.Server.Bake
 {
     public sealed partial class BakeDb
     {

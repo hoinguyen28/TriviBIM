@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     // API-free failure text for the parameter writers, shared with unit tests.
     public static class ParameterUpdateSummary

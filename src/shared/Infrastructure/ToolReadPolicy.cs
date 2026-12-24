@@ -1,15 +1,15 @@
 using System;
 using System.Collections.Generic;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     /// <summary>File/document read policy shared with the plugin. Kept equal to MCP annotations by tests.</summary>
     public static class ToolReadPolicy
     {
         public const string AddinPairingRequired = "PAIRING_REQUIRED: the selected Revit add-in does not support the gateway's required safety protocols. "
-            + "Update the gateway and Revit add-in together from the same hcmcp Setup release, restart Revit, and reconnect/restart the MCP client. No model mutation was started.";
-        public const string GatewayPairingRequired = "PAIRING_REQUIRED: the command was not started. The connected hcmcp gateway does not support the safety protocols required by this Revit add-in. "
-            + "Update the gateway and Revit add-in together from the same hcmcp Setup release, restart Revit, and reconnect/restart the MCP client.";
+            + "Update the gateway and Revit add-in together from the same trivibim Setup release, restart Revit, and reconnect/restart the MCP client. No model mutation was started.";
+        public const string GatewayPairingRequired = "PAIRING_REQUIRED: the command was not started. The connected trivibim gateway does not support the safety protocols required by this Revit add-in. "
+            + "Update the gateway and Revit add-in together from the same trivibim Setup release, restart Revit, and reconnect/restart the MCP client.";
 
         public static readonly ISet<string> ReadOnlyCommands = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
@@ -153,7 +153,7 @@ namespace HCMcp.Plugin
             var normalized = command?.Trim();
             if (configCorrupt && (!IsReadOnly(command)
                 || string.Equals(normalized, "list_baked_tools", StringComparison.OrdinalIgnoreCase)))
-                return "CONFIG_CORRUPT: hcmcp.config.json is unreadable or invalid JSON. Writes, send_code, and ToolBaker are disabled until the configuration file is repaired or removed.";
+                return "CONFIG_CORRUPT: trivibim.config.json is unreadable or invalid JSON. Writes, send_code, and ToolBaker are disabled until the configuration file is repaired or removed.";
             if (string.Equals(normalized, "send_code_to_revit", StringComparison.OrdinalIgnoreCase)
                 && !enableSendCode)
                 return "SEND_CODE_DISABLED: send_code is disabled for this session.";

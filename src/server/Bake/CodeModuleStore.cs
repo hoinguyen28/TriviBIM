@@ -7,10 +7,10 @@ using System.Threading.Tasks;
 using Microsoft.Data.Sqlite;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using HCMcp.Plugin;
-using HCMcp.Scripting;
+using TriviBIM.Plugin;
+using TriviBIM.Scripting;
 
-namespace HCMcp.Server.Bake
+namespace TriviBIM.Server.Bake
 {
     internal sealed class CodeModuleStore
     {

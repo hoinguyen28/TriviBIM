@@ -2,12 +2,12 @@
 <#
 .SYNOPSIS
   Runs install.ps1 / uninstall-all.ps1 for the Windows Setup wizard
-  (HCMcp.Setup.iss) and hands their JSON result back as an INI file, which is
+  (TriviBIM.Setup.iss) and hands their JSON result back as an INI file, which is
   what Inno Setup can read.
 
 .DESCRIPTION
   The wizard holds no install logic. This script only passes the user's choices
-  on and turns hc.install/v1 results into short text for the pages.
+  on and turns hoi.install/v1 results into short text for the pages.
   It exits with the engine's own exit code (BW-INSTALL-001).
 #>
 [CmdletBinding()]
@@ -43,14 +43,14 @@ function Add-List([string]$Section, [object[]]$Items) {
     }
 }
 
-# connected: starts this server. old: starts another hcmcp copy, can be
+# connected: starts this server. old: starts another trivibim copy, can be
 # repointed. custom: an entry install.ps1 leaves alone. unusable: -Client would
 # refuse it, for the given reason. link: install.ps1 only hands over a link.
 function Get-ClientState($State) {
     if ($State.has_entry -and $State.points_to_current) { return 'connected' }
     if ($State.has_entry) {
         $leaf = if ($State.command) { ([string]$State.command -split '[\\/]')[-1] } else { '' }
-        if ($leaf -notin 'hcmcp.exe', 'HCMcp.Server.exe') { return 'custom' }
+        if ($leaf -notin 'trivibim.exe', 'TriviBIM.Server.exe') { return 'custom' }
     }
     if ($State.reason -and $State.reason -ne 'not requested') { return 'unusable' }
     if ($State.has_entry) { return 'old' }
@@ -66,14 +66,14 @@ function Get-ClientLink($State) { if ($State.action -eq 'handoff' -and $State.re
 function Get-StepText($Step) {
     switch ([string]$Step.code) {
         'RESTART_HOST'     { if ($Action -eq 'Uninstall') { return $null } else { return 'Open Revit, then open a model.' } }
-        'RESTART_CLIENT'   { return 'Restart the AI apps that use hcmcp.' }
+        'RESTART_CLIENT'   { return 'Restart the AI apps that use trivibim.' }
         'CONFIGURE_CLIENT' { if ($handoffs.Count) { return $null } else { return 'Connect an AI app: run this Setup again and tick it, or add it by hand.' } }
         'REPOINT_CLIENT'   {
             # The detail starts with the client ids: "codex, claude-desktop still start ...".
             $ids = ([string]$Step.detail -split ' still start ')[0] -split ', '
             $apps = @($ids | Where-Object { $_ -ne 'claude-desktop' } | ForEach-Object { Get-ClientName $_ })
-            if ($apps.Count) { 'Still on an older hcmcp: {0}. Run this Setup again and tick them; the list says why if one cannot be ticked.' -f ($apps -join ', ') }
-            if ($ids -contains 'claude-desktop') { 'Claude Desktop still starts an older hcmcp. Install its extension again (link below).' }
+            if ($apps.Count) { 'Still on an older trivibim: {0}. Run this Setup again and tick them; the list says why if one cannot be ticked.' -f ($apps -join ', ') }
+            if ($ids -contains 'claude-desktop') { 'Claude Desktop still starts an older trivibim. Install its extension again (link below).' }
             return
         }
         'RUN_HEALTH_CHECK' { return 'Ask your AI app to run revit_health to check the connection.' }
@@ -84,7 +84,7 @@ function Get-StepText($Step) {
 # Same for warnings. Those about old server copies are left out: the wizard does not manage these.
 function Get-WarningText($Warning) {
     switch ([string]$Warning.code) {
-        'LEGACY_ROOT_IN_USE'       { return 'Close your AI apps before you click Install. One of them still runs hcmcp from {0}, and that folder has to move.' -f $result.legacy_roots[0].path }
+        'LEGACY_ROOT_IN_USE'       { return 'Close your AI apps before you click Install. One of them still runs trivibim from {0}, and that folder has to move.' -f $result.legacy_roots[0].path }
         'LEGACY_ROOT_CONFLICT'     { return 'Move one of two data folders elsewhere before you click Install: {0} or {1}. Setup cannot tell which one holds your data.' -f $result.legacy_roots[0].path, $result.data.root }
         'CLIENT_REFERENCE_UNKNOWN' { return $null }
         default                    { return [string]$Warning.message }

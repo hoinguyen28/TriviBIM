@@ -1,6 +1,6 @@
-using HCMcp.Scripting;
+using TriviBIM.Scripting;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     /// <summary>Explicit script task result; transport/native completion remains separate.</summary>
     public sealed class McpTaskResult

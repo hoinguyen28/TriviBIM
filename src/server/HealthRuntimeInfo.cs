@@ -3,11 +3,11 @@ using System;
 using System.Text.RegularExpressions;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Server;
+namespace TriviBIM.Server;
 
 internal static class HealthRuntimeInfo
 {
-    internal const string ClientRuntimeMetadataKey = "hc/hcmcp/runtime";
+    internal const string ClientRuntimeMetadataKey = "hoi/trivibim/runtime";
 
     internal static JObject ClientRuntime(JObject gateway) => new()
     {
@@ -15,7 +15,7 @@ internal static class HealthRuntimeInfo
         ["module_version_id"] = gateway["module_version_id"]?.DeepClone(),
         ["process_id"] = gateway["process_id"]?.DeepClone(),
         ["process_started_utc"] = gateway["process_started_utc"]?.DeepClone(),
-        ["script_protocol"] = HCMcp.Scripting.ScriptProtocol.Describe(),
+        ["script_protocol"] = TriviBIM.Scripting.ScriptProtocol.Describe(),
     };
 
     internal static void Enrich(JObject health, JObject gateway, bool connected)
@@ -29,10 +29,10 @@ internal static class HealthRuntimeInfo
         var pluginRevision = RevisionOf(pluginInfo);
         health["host_connected"] = connected;
         health["setup_gateway"] = gateway.DeepClone();
-        health["gateway_script_protocol"] = HCMcp.Scripting.ScriptProtocol.Describe();
+        health["gateway_script_protocol"] = TriviBIM.Scripting.ScriptProtocol.Describe();
         health["mcp"] = new JObject
         {
-            ["name"] = "hcmcp",
+            ["name"] = "trivibim",
             ["server_version"] = serverVersion,
             ["server_informational_version"] = serverInfo,
             ["plugin_version"] = pluginVersion,
@@ -46,7 +46,7 @@ internal static class HealthRuntimeInfo
         health["client_verification"] = new JObject
         {
             ["status"] = "not_observable_by_server",
-            ["expected_server_info"] = new JObject { ["name"] = "hcmcp", ["version"] = serverInfo },
+            ["expected_server_info"] = new JObject { ["name"] = "trivibim", ["version"] = serverInfo },
             ["tools_list_metadata_key"] = ClientRuntimeMetadataKey,
             ["expected_runtime"] = ClientRuntime(gateway),
         };

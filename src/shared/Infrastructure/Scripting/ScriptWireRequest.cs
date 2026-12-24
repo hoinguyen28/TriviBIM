@@ -5,7 +5,7 @@ using System.Linq;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Scripting
+namespace TriviBIM.Scripting
 {
     public static class ScriptProtocol
     {

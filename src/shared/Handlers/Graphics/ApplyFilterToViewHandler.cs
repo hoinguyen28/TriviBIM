@@ -5,7 +5,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class ApplyFilterToViewHandler : IRevitCommand
     {
@@ -70,7 +70,7 @@ namespace HCMcp.Plugin.Handlers
                     $"View '{view.Name}' ({view.ViewType}) does not allow graphics overrides; filters cannot be applied.",
                     filterIdRaw, filter.Name, resolvedViewId, view.Name, false);
 
-            using (var tx = new Transaction(doc, "HCMcp: apply filter to view"))
+            using (var tx = new Transaction(doc, "TriviBIM: apply filter to view"))
             {
                 tx.Start();
                 try

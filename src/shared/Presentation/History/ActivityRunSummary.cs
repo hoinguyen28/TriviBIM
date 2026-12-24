@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
-using HCMcp.Plugin.Localization;
-using HCMcp.Plugin.Views.Toast;
+using TriviBIM.Plugin.Localization;
+using TriviBIM.Plugin.Views.Toast;
 
-namespace HCMcp.Plugin.Presentation.History
+namespace TriviBIM.Plugin.Presentation.History
 {
     public sealed class ActivityRunField
     {

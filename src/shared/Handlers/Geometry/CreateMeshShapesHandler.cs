@@ -7,7 +7,7 @@ using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     /// <summary>
     /// Builds DirectShapes from a JSON mesh file (materials + shapes with vertices in mm and 0-based
@@ -16,7 +16,7 @@ namespace HCMcp.Plugin.Handlers
     /// </summary>
     public class CreateMeshShapesHandler : IRevitCommand
     {
-        public const string AppId = "HCMcp.MeshShapes";
+        public const string AppId = "TriviBIM.MeshShapes";
         private const double MmToFt = 1.0 / 304.8;
         private const int MaxListed = 200;
 

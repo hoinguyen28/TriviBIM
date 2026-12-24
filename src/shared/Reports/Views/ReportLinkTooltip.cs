@@ -4,13 +4,13 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
-using HCMcp.Plugin.Localization;
-using HCMcp.Plugin.Reports.Model;
-using HCMcp.Plugin.Reports.Presentation;
+using TriviBIM.Plugin.Localization;
+using TriviBIM.Plugin.Reports.Model;
+using TriviBIM.Plugin.Reports.Presentation;
 
-namespace HCMcp.Plugin.Reports.Views
+namespace TriviBIM.Plugin.Reports.Views
 {
-    // The plugin shells also compile HCMcp.Plugin.Reports.Binding; name the WPF type explicitly.
+    // The plugin shells also compile TriviBIM.Plugin.Reports.Binding; name the WPF type explicitly.
     using Binding = System.Windows.Data.Binding;
 
     /// <summary>

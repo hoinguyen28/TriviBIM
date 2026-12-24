@@ -1,10 +1,10 @@
 using System;
 using System.Threading.Tasks;
-using HCMcp.Server.Bake;
-using HCMcp.Server.Handlers;
+using TriviBIM.Server.Bake;
+using TriviBIM.Server.Handlers;
 using ModelContextProtocol.Server;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     [McpServerToolType, Toolset("toolbaker")]
     public class AdaptiveBakeTools

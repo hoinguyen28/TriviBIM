@@ -1,4 +1,4 @@
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     // API-free check of add_schedule_field's field.type, shared with unit tests.
     public static class ScheduleFieldKindInput

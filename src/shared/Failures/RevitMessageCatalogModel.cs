@@ -7,7 +7,7 @@ using System.Threading;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Failures
+namespace TriviBIM.Failures
 {
     // The message catalogue of the Revit installed on this machine, read by the add-in at run time.
     // Its text belongs to that Revit: the file is generated locally and is never packaged or shipped.
@@ -69,7 +69,7 @@ namespace HCMcp.Failures
 
         public static string CachePath(int revitYear)
         {
-            var root = RootOverride ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HC", "HCMcp");
+            var root = RootOverride ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Hoi", "TriviBIM");
             return Path.Combine(root, "catalog", "revit-" + revitYear + ".json");
         }
 
@@ -77,7 +77,7 @@ namespace HCMcp.Failures
         {
             if (string.IsNullOrWhiteSpace(build) && string.IsNullOrWhiteSpace(language))
                 return CachePath(revitYear);
-            var root = RootOverride ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HC", "HCMcp");
+            var root = RootOverride ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Hoi", "TriviBIM");
             var fileName = "revit-" + revitYear + "-" + SanitizeSegment(build) + "-" + SanitizeSegment(language) + ".json";
             return Path.Combine(root, "catalog", fileName);
         }

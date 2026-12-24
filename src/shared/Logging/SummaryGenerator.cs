@@ -1,7 +1,7 @@
 using Newtonsoft.Json.Linq;
-using HCMcp.Plugin.Localization;
+using TriviBIM.Plugin.Localization;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     /// <summary>
     /// One path for every Summary cell: log-time (McpEventHandler), past-session

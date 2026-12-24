@@ -6,7 +6,7 @@ using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     /// <summary>
     /// Sets the on-sheet appearance of one schedule: body row height (Revit 2024+), the three text
@@ -174,7 +174,7 @@ namespace HCMcp.Plugin.Handlers
             long? headerTextTypeId = null;
             long? titleTextTypeId = null;
 
-            using (var tx = new Transaction(doc, "HCMcp: set schedule appearance"))
+            using (var tx = new Transaction(doc, "TriviBIM: set schedule appearance"))
             {
                 tx.Start();
                 try

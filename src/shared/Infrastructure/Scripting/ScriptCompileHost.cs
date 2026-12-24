@@ -2,7 +2,7 @@ using System;
 using System.Diagnostics;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     internal static class ScriptCompileHost
     {

@@ -2,7 +2,7 @@ using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 
-namespace HCMcp.Plugin.Commands
+namespace TriviBIM.Plugin.Commands
 {
     [Transaction(TransactionMode.Manual)]
     public class ToggleMcpCommand : IExternalCommand
@@ -33,7 +33,7 @@ namespace HCMcp.Plugin.Commands
 
             var enabled = App.Instance.IsTransportRunning;
             string saveError;
-            if (!HCMcpConfig.TrySaveAutoStartTransport(enabled, out saveError))
+            if (!TriviBIMConfig.TrySaveAutoStartTransport(enabled, out saveError))
             {
                 App.DebugLog("MCP startup preference could not be saved: " + saveError);
                 message = Localization.L.T("toast.status.saveFailed");

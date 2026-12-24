@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace HCMcp.Plugin.Lint
+namespace TriviBIM.Plugin.Lint
 {
     public static class ViewNamingAnalyzer
     {

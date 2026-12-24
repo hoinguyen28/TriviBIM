@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     // API-free: face choice for project_point_onto_face when face_index is omitted, shared with unit tests.
     public static class NearestFace

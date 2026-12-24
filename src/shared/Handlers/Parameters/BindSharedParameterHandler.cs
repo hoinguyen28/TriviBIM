@@ -7,7 +7,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class BindSharedParameterHandler : IRevitCommand
     {
@@ -157,7 +157,7 @@ namespace HCMcp.Plugin.Handlers
             bool rebuiltBinding = false;
             var warnings = new List<string>();
 
-            using (var tx = new Transaction(doc, "HCMcp: bind shared parameter"))
+            using (var tx = new Transaction(doc, "TriviBIM: bind shared parameter"))
             {
                 tx.Start();
 

@@ -5,7 +5,7 @@ using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class SetViewCropHandler : IRevitCommand
     {
@@ -56,7 +56,7 @@ namespace HCMcp.Plugin.Handlers
                     return CommandResult.Fail("Cannot modify crop bounds on a view with a non-rectangular edited crop boundary. Reset the crop shape first. Nothing was changed.");
             }
 
-            using (var tx = new Transaction(doc, "HCMcp: Set view crop"))
+            using (var tx = new Transaction(doc, "TriviBIM: Set view crop"))
             {
                 tx.Start();
                 try

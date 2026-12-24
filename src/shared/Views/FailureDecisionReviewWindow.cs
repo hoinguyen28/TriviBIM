@@ -3,9 +3,9 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using HCMcp.Plugin.Localization;
+using TriviBIM.Plugin.Localization;
 
-namespace HCMcp.Plugin.Views
+namespace TriviBIM.Plugin.Views
 {
     /// <summary>
     /// Owned, scrollable review shown before a decision that permits a later attempt.

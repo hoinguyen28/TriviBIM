@@ -5,11 +5,11 @@ using System.Threading;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using HCMcp.Plugin;
-using HCMcp.Scripting;
-using HCMcp.Server.Bake;
+using TriviBIM.Plugin;
+using TriviBIM.Scripting;
+using TriviBIM.Server.Bake;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     internal sealed class ModuleValidationException : Exception
     {
@@ -72,7 +72,7 @@ namespace HCMcp.Server
 
         internal static void CheckWritePolicy(string command)
         {
-            var config = ServerState.Config ?? new HCMcpConfig();
+            var config = ServerState.Config ?? new TriviBIMConfig();
             var rejection = config.ReadOnlyOrDefault ? "READ_ONLY: module storage mutations are disabled for this session."
                 : !config.EnableSendCodeOrDefault ? "SEND_CODE_DISABLED: module storage mutations are disabled for this session." : null;
             if (rejection != null) throw new InvalidOperationException(rejection);

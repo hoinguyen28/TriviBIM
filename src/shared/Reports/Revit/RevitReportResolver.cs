@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
-using HCMcp.Plugin.Reports.Binding;
-using HCMcp.Plugin.Reports.Model;
+using TriviBIM.Plugin.Reports.Binding;
+using TriviBIM.Plugin.Reports.Model;
 
-namespace HCMcp.Plugin.Reports.Revit
+namespace TriviBIM.Plugin.Reports.Revit
 {
     /// <summary>
     /// Resolves one report's links. Created per report call: it caches the document found for each token, so a

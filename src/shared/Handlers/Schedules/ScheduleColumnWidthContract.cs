@@ -1,6 +1,6 @@
 using System;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     internal static class ScheduleColumnWidthContract
     {

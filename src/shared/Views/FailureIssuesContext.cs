@@ -1,4 +1,4 @@
-namespace HCMcp.Plugin.Views
+namespace TriviBIM.Plugin.Views
 {
     /// <summary>Snapshot captured on Revit's API thread; modeless Issues never reads Document.</summary>
     internal sealed class FailureIssuesContext

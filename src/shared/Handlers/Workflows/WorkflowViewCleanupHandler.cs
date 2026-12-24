@@ -7,7 +7,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class WorkflowViewCleanupHandler : IRevitCommand
     {
@@ -143,7 +143,7 @@ namespace HCMcp.Plugin.Handlers
                     WorkflowSupport.Rollback("Transaction", false, dryRun ? "Dry-run; no transaction opened." : "No delete candidates selected.")));
             }
 
-            using (var tx = new Transaction(doc, "HCMcp: workflow view cleanup"))
+            using (var tx = new Transaction(doc, "TriviBIM: workflow view cleanup"))
             {
                 tx.Start();
                 try

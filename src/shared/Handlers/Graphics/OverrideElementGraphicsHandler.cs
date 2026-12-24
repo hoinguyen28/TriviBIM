@@ -7,7 +7,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class OverrideElementGraphicsHandler : IRevitCommand
     {
@@ -156,7 +156,7 @@ namespace HCMcp.Plugin.Handlers
             int succeeded = 0;
             var failed = new List<object>();
 
-            using (var tx = new Transaction(doc, "HCMcp: override element graphics"))
+            using (var tx = new Transaction(doc, "TriviBIM: override element graphics"))
             {
                 tx.Start();
                 try

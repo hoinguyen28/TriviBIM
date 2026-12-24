@@ -1,6 +1,6 @@
 using Autodesk.Revit.UI;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class GetCurrentViewHandler : IRevitCommand
     {

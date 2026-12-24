@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Survey
+namespace TriviBIM.Plugin.Survey
 {
     /// <summary>UI-thread RAM only. A selection is provenance, never an agent-supplied before value.</summary>
     public sealed class SurveySnapshotCache

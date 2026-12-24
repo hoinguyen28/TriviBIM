@@ -6,7 +6,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class ApplyViewTemplateHandler : IRevitCommand
     {
@@ -107,7 +107,7 @@ namespace HCMcp.Plugin.Handlers
             var resultsList = new List<object>();
 
             // 2. Perform the assignment inside a transaction
-            using (var tx = new Transaction(doc, "HCMcp: apply view template"))
+            using (var tx = new Transaction(doc, "TriviBIM: apply view template"))
             {
                 tx.Start();
                 try

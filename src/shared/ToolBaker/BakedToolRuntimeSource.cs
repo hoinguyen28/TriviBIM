@@ -4,7 +4,7 @@ using System.Linq;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.ToolBaker
+namespace TriviBIM.Plugin.ToolBaker
 {
     public sealed class BakedToolRuntimeSpec
     {
@@ -16,7 +16,7 @@ namespace HCMcp.Plugin.ToolBaker
 
     public static class BakedToolRuntimeSource
     {
-        private const string MarkerPrefix = "// HCMCP_BAKED_RUNTIME_SPEC ";
+        private const string MarkerPrefix = "// TRIVIBIM_BAKED_RUNTIME_SPEC ";
 
         private static readonly HashSet<string> BlockedRuntimeTargets = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {

@@ -6,7 +6,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class DeleteSavedSelectionHandler : IRevitCommand
     {
@@ -74,7 +74,7 @@ namespace HCMcp.Plugin.Handlers
 
             if (!dryRun)
             {
-                using (var tx = new Transaction(doc, "HCMcp: delete saved selection"))
+                using (var tx = new Transaction(doc, "TriviBIM: delete saved selection"))
                 {
                     tx.Start();
                     try

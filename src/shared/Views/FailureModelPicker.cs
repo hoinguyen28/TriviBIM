@@ -8,7 +8,7 @@ using System.Windows.Input;
 using System.Windows.Markup;
 using System.Windows.Threading;
 
-namespace HCMcp.Plugin.Views
+namespace TriviBIM.Plugin.Views
 {
     /// <summary>Keeps the search draft separate from the committed Issues model selection.</summary>
     internal sealed class FailureModelPicker : ComboBox

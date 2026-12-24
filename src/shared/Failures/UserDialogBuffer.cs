@@ -5,7 +5,7 @@ using System.Text;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Failures
+namespace TriviBIM.Failures
 {
     // Dialogs and failures the user handled in Revit outside any MCP call. Kept in memory per model and
     // reported once to the next MCP call on that model. Never a ledger record, an incident or a gate.

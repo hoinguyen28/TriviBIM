@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using HCMcp.Plugin.Reports.Model;
+using TriviBIM.Plugin.Reports.Model;
 
-namespace HCMcp.Plugin.Reports.Changes
+namespace TriviBIM.Plugin.Reports.Changes
 {
     public sealed class CommandChanges
     {

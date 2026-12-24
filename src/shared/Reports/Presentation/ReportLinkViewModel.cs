@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using HCMcp.Plugin.Presentation;
-using HCMcp.Plugin.Reports.Model;
+using TriviBIM.Plugin.Presentation;
+using TriviBIM.Plugin.Reports.Model;
 
-namespace HCMcp.Plugin.Reports.Presentation
+namespace TriviBIM.Plugin.Reports.Presentation
 {
     public enum ReportLinkTargetKind { Element, View, Sheet }
 

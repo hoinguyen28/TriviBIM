@@ -1,6 +1,6 @@
 # MCP Configuration for OpenCode CLI and Kilo Code CLI
 
-> **Audience:** anyone wiring `hcmcp.exe` (or any other stdio MCP server) into OpenCode CLI or Kilo Code CLI.
+> **Audience:** anyone wiring `trivibim.exe` (or any other stdio MCP server) into OpenCode CLI or Kilo Code CLI.
 > **Last verified:** 2026-09-25 against `opencode.ai/docs` and `kilo.ai/docs`.
 > **Canonical procedure:** [mcp-client-wiring.md](mcp-client-wiring.md) - this file is the deeper per-vendor reference.
 
@@ -50,9 +50,9 @@ Precedence (low → high):
 7. Managed system config
 8. macOS MDM managed preferences (highest)
 
-**Windows reality check:** the official docs list `%ProgramData%\opencode`, but in practice many users (and hcmcp's `install.ps1`) wire to `%USERPROFILE%\.config\opencode\opencode.json` (XDG-style). OpenCode reads both - the install script uses the user-level XDG path because it does not require admin rights, while `%ProgramData%` does.
+**Windows reality check:** the official docs list `%ProgramData%\opencode`, but in practice many users (and trivibim's `install.ps1`) wire to `%USERPROFILE%\.config\opencode\opencode.json` (XDG-style). OpenCode reads both - the install script uses the user-level XDG path because it does not require admin rights, while `%ProgramData%` does.
 
-For HCMcp, **prefer user-level XDG path on Windows**: `%USERPROFILE%\.config\opencode\opencode.json`.
+For TriviBIM, **prefer user-level XDG path on Windows**: `%USERPROFILE%\.config\opencode\opencode.json`.
 
 ### 2.2 Full JSONC format example
 
@@ -60,14 +60,14 @@ For HCMcp, **prefer user-level XDG path on Windows**: `%USERPROFILE%\.config\ope
 {
   "$schema": "https://opencode.ai/config.json",
   "mcp": {
-    "hcmcp": {
+    "trivibim": {
       "type": "local",
       "command": [
-        "C:\\Users\\<user>\\AppData\\Local\\HC\\HCMcp\\server\\current\\hcmcp.exe"
+        "C:\\Users\\<user>\\AppData\\Local\\Hoi\\TriviBIM\\server\\current\\trivibim.exe"
       ],
       "environment": {
-        "HCMCP_READ_ONLY": "0",
-        "HCMCP_TOOLSETS": "query,create,view,sheets,families"
+        "TRIVIBIM_READ_ONLY": "0",
+        "TRIVIBIM_TOOLSETS": "query,create,view,sheets,families"
       },
       "enabled": true,
       "timeout": 30000
@@ -76,7 +76,7 @@ For HCMcp, **prefer user-level XDG path on Windows**: `%USERPROFILE%\.config\ope
 }
 ```
 
-Remote (Streamable HTTP) variant - included for completeness, not applicable to HCMcp:
+Remote (Streamable HTTP) variant - included for completeness, not applicable to TriviBIM:
 
 ```jsonc
 {
@@ -112,10 +112,10 @@ OpenCode lets you allow / deny individual tools via glob in the top-level `tools
 
 ```jsonc
 {
-  "mcp": { "hcmcp": { /* ... */ } },
+  "mcp": { "trivibim": { /* ... */ } },
   "tools": {
-    "hcmcp*": true,                // allow everything (default if absent)
-    "hcmcp_revit_send_code_to_revit": false   // but deny one specific tool
+    "trivibim*": true,                // allow everything (default if absent)
+    "trivibim_revit_send_code_to_revit": false   // but deny one specific tool
   }
 }
 ```
@@ -161,21 +161,21 @@ Precedence: **project > global** (project wins on conflicting keys, no merge bey
 ```jsonc
 {
   "mcp": {
-    "hcmcp": {
+    "trivibim": {
       "type": "local",
       "command": [
-        "C:\\Users\\<user>\\AppData\\Local\\HC\\HCMcp\\server\\current\\hcmcp.exe"
+        "C:\\Users\\<user>\\AppData\\Local\\Hoi\\TriviBIM\\server\\current\\trivibim.exe"
       ],
       "environment": {
-        "HCMCP_READ_ONLY": "0"
+        "TRIVIBIM_READ_ONLY": "0"
       },
       "enabled": true,
       "timeout": 30000
     }
   },
   "permissions": {
-    "hcmcp_revit_send_code_to_revit": "ask",     // prompt before running
-    "hcmcp_*": "allow"                     // allow everything else from this server
+    "trivibim_revit_send_code_to_revit": "ask",     // prompt before running
+    "trivibim_*": "allow"                     // allow everything else from this server
   }
 }
 ```
@@ -222,13 +222,13 @@ Kilo unifies permissions for **built-in tools and MCP tools** under one top-leve
 
 Naming pattern: `<server-name>_<tool-name>` with single underscore. Glob `*` supported.
 
-Example for HCMcp's locked-down read-only mode:
+Example for TriviBIM's locked-down read-only mode:
 ```jsonc
 {
   "permissions": {
-    "hcmcp_revit_send_code_to_revit": "deny",
-    "hcmcp_revit_batch_execute": "ask",
-    "hcmcp_*": "allow"
+    "trivibim_revit_send_code_to_revit": "deny",
+    "trivibim_revit_batch_execute": "ask",
+    "trivibim_*": "allow"
   }
 }
 ```
@@ -253,10 +253,10 @@ Kilo's official docs include this caution prominently:
 
 > "MCP servers add to your context, so be careful with which ones you enable. Certain MCP servers with many tools can quickly add up and exceed the context limit."
 
-For HCMcp (installed machines default to the full 263 via the seeded `toolsets=all`; a bare server defaults to 66), this is **the** issue. Two mitigations:
+For TriviBIM (installed machines default to the full 263 via the seeded `toolsets=all`; a bare server defaults to 66), this is **the** issue. Two mitigations:
 
-1. Use `enabled_tools` filter via permissions (`"hcmcp_*": "deny"` then enable specific ones with `"hcmcp_revit_create_grid": "allow"`).
-2. Run HCMcp with a narrower toolset via env var: `"environment": { "HCMCP_TOOLSETS": "query,view" }`.
+1. Use `enabled_tools` filter via permissions (`"trivibim_*": "deny"` then enable specific ones with `"trivibim_revit_create_grid": "allow"`).
+2. Run TriviBIM with a narrower toolset via env var: `"environment": { "TRIVIBIM_TOOLSETS": "query,view" }`.
 
 ---
 
@@ -276,14 +276,14 @@ A fourth subtle one for **Kilo specifically**: tool permissions use `<server>_<t
 
 ---
 
-## 5. Wiring these clients for HCMcp
+## 5. Wiring these clients for TriviBIM
 
 The installer **no longer edits client configs** - wire both clients by editing their config files directly (see [mcp-client-wiring.md](mcp-client-wiring.md)). Both take the same JSONC shape:
 
 ```jsonc
-"hcmcp": {
+"trivibim": {
   "type": "local",
-  "command": ["C:\\Users\\<user>\\AppData\\Local\\HC\\HCMcp\\server\\current\\hcmcp.exe"],
+  "command": ["C:\\Users\\<user>\\AppData\\Local\\Hoi\\TriviBIM\\server\\current\\trivibim.exe"],
   "enabled": true
 }
 ```
@@ -296,7 +296,7 @@ Differences:
 | Extra fields | none | `timeout = 30000` recommended (Kilo's default 5000 ms is too short for Revit cold-start) |
 | CLI alternative | `opencode` reads this file; no documented local-server `mcp add` flag | `kilo mcp add` accepts no local-command flag - file edit is the path |
 
-Optional per-server env knobs (`HCMCP_TOOLSETS`, `HCMCP_READ_ONLY`) go in an `"environment"` block on the entry.
+Optional per-server env knobs (`TRIVIBIM_TOOLSETS`, `TRIVIBIM_READ_ONLY`) go in an `"environment"` block on the entry.
 
 ---
 

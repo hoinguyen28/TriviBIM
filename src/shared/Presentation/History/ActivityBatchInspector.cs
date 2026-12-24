@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Text;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using HCMcp.Plugin.Localization;
+using TriviBIM.Plugin.Localization;
 
-namespace HCMcp.Plugin.Presentation.History
+namespace TriviBIM.Plugin.Presentation.History
 {
     public sealed class ActivityBatchSummary
     {

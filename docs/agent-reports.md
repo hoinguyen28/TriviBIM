@@ -19,7 +19,7 @@ found elements the user should check. Call it after you have verified the whole 
 or when the job failed or was cancelled after changing the model. Do not call it for a
 quick answer in chat, for a job that stopped before changing anything, or after each
 tool. A report is the agent's own account: the window labels it "Self-reported by the
-agent" and shows next to it the changes hcmcp actually recorded.
+agent" and shows next to it the changes trivibim actually recorded.
 
 The server reminds the agent, because a client that loads tool descriptions on demand
 may never read this tool's:
@@ -134,7 +134,7 @@ the user never sees a broken link. The response tells you which links to fix.
 
 <img src="images/agent-reports-wide.png" alt="Reports window in Wide mode: report list on the left, selected report with links, a table and its outcome on the right" width="560" /> <img src="images/agent-reports-compact.png" alt="Reports window in Compact mode with the recorded changes opened: added, modified and deleted elements" width="276" />
 
-*Synthetic test data, rendered by `tests/HCMcp.Reports.Tests -- --snapshot`.*
+*Synthetic test data, rendered by `tests/TriviBIM.Reports.Tests -- --snapshot`.*
 
 The Reports window has two modes, switched in its title bar:
 - **Wide:** the report list on the left, the selected report on the right;
@@ -160,7 +160,7 @@ If the anchored report disappears, the feed uses the nearest surviving report.
 
 Both modes:
 - filter reports to the open model (default) or show all models;
-- show the report body, then "Actual changes recorded by hcmcp";
+- show the report body, then "Actual changes recorded by trivibim";
 - let the user share, quick-preview, or delete a report (body text stays selectable for copying).
 
 Table-heavy reports have collapsible sections at `##` headings; the first two sections
@@ -305,7 +305,7 @@ agent completed the whole task.
 
 ## Window chrome and reading
 
-The idle title shows the report icon and navy/green **HCMcp - Agent report**
+The idle title shows the report icon and navy/green **TriviBIM - Agent report**
 wordmark (localized feature name). Hover the icon/title area to reveal the owning
 Revit PID and live Pipe/TCP endpoint **on the title row itself**. Moving away restores
 the short caption; no title tooltip or popup is used. Both modes keep the same
@@ -329,14 +329,14 @@ reduced motion scrolls immediately and does not animate layout heights.
 
 **Share** (in the report's actions) saves the report as a `.bwreport` file to send to
 someone else. The dialog asks for **From** (up to 80 characters; the window remembers
-it as `reportsShareFrom` in `hcmcp.config.json`), an optional note (up to 500
+it as `reportsShareFrom` in `trivibim.config.json`), an optional note (up to 500
 characters) and, when the report has recorded changes, whether to include them. The
 file keeps the summary, body, links, element identities (`id`, `unique_id`,
 category, name) and model titles. It leaves out session tokens, model keys, call IDs
 and History; summary, body, From and note pass through secret masking again.
 
 **Import** (beside the list filter), or dropping files on the window, adds `.bwreport`
-files: at most 20 at a time and 2 MiB each. A file from another hc product, a
+files: at most 20 at a time and 2 MiB each. A file from another hoi product, a
 newer format, or one that fails the report limits is refused with a status message and
 changes nothing. Imported reports are kept under `reports\imported\` (at most 200; the
 oldest goes first). Importing the same report again replaces it. An imported report
@@ -353,14 +353,14 @@ for confirmation and saves a new report with `revit_report_task_result`. It neve
 changes the model.
 ## Storage and privacy
 
-- **Location:** `%LOCALAPPDATA%\HC\HCMcp\reports\`, one JSON file per
+- **Location:** `%LOCALAPPDATA%\Hoi\TriviBIM\reports\`, one JSON file per
   report. Every Revit process reads the folder, so a report written by one process
   shows in the others.
 - **Window:** shows the newest 500 reports.
 - **Retention:** reports are deleted after 30 days, when the add-in starts. Change this
-  with `reportRetentionDays` (1-3650) in `hcmcp.config.json`. Age is the only reason
+  with `reportRetentionDays` (1-3650) in `trivibim.config.json`. Age is the only reason
   for automatic deletion; the user can also delete a report from the window.
-  `HCMCP_KEEP_ALL_LOGS=1` in the Revit process environment turns automatic deletion off.
+  `TRIVIBIM_KEEP_ALL_LOGS=1` in the Revit process environment turns automatic deletion off.
 - **Privacy:** `summary` and `body` pass through secret masking before they are
   stored. Reports stay on the user's machine. They can contain project and element
   names, so do not copy them into issues or tests.

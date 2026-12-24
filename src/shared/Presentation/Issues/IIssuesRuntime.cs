@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using HCMcp.Failures;
-using HCMcp.Plugin.Views;
+using TriviBIM.Failures;
+using TriviBIM.Plugin.Views;
 
-namespace HCMcp.Plugin.Presentation.Issues
+namespace TriviBIM.Plugin.Presentation.Issues
 {
     internal interface IIssuesRuntime : IDisposable
     {

@@ -1,7 +1,7 @@
 using System;
 using System.Text;
 
-namespace HCMcp.Plugin.Views.Toast
+namespace TriviBIM.Plugin.Views.Toast
 {
     /// <summary>
     /// Short agent name for the toast title from the MCP client's clientInfo.name ("claude-code" -> "Claude").

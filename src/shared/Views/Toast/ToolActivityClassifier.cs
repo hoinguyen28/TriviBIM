@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace HCMcp.Plugin.Views.Toast
+namespace TriviBIM.Plugin.Views.Toast
 {
     public enum ToolActivityKind
     {

@@ -4,9 +4,9 @@ using System.Globalization;
 using System.Linq;
 using ModelContextProtocol.Server;
 using Newtonsoft.Json;
-using HCMcp.Server.Prompts;
+using TriviBIM.Server.Prompts;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     [McpServerToolType, Toolset("meta")]
     public class WorkflowGuideTools
@@ -91,7 +91,7 @@ namespace HCMcp.Server
 
         [McpServerTool(Name = "revit_save_skill", ReadOnly = false, Destructive = true, Idempotent = false, OpenWorld = false),
          Description(
-             "Save a user-defined Markdown workflow skill to local MCP storage (%LOCALAPPDATA%\\HC\\HCMcp\\skills\\<name>\\SKILL.md) without Revit. " +
+             "Save a user-defined Markdown workflow skill to local MCP storage (%LOCALAPPDATA%\\Hoi\\TriviBIM\\skills\\<name>\\SKILL.md) without Revit. " +
              "Served immediately via MCP Skills and revit_get_workflow. Built-in skills cannot be overwritten. " +
              "Set overwrite=true to replace an existing user skill. Changes local storage; Revit Undo cannot restore it. " +
              "Example: {\"name\":\"company-bep\",\"description\":\"Company BIM naming and QA checklist.\",\"content\":\"# Company BEP\\n1. Check view naming.\"}.")]
@@ -117,7 +117,7 @@ namespace HCMcp.Server
                 return JsonConvert.SerializeObject(new
                 {
                     ok = false,
-                    error = "CONFIG_CORRUPT: hcmcp.config.json is unreadable or invalid JSON. Writes, send_code, ToolBaker, and skill edits are disabled until the configuration file is repaired or removed."
+                    error = "CONFIG_CORRUPT: trivibim.config.json is unreadable or invalid JSON. Writes, send_code, ToolBaker, and skill edits are disabled until the configuration file is repaired or removed."
                 }, Formatting.Indented);
             }
 
@@ -160,7 +160,7 @@ namespace HCMcp.Server
 
         [McpServerTool(Name = "revit_delete_skill", ReadOnly = false, Destructive = true, Idempotent = false, OpenWorld = false),
          Description(
-             "Delete a user-defined workflow skill from local MCP storage (%LOCALAPPDATA%\\HC\\HCMcp\\skills\\<name>) without Revit. " +
+             "Delete a user-defined workflow skill from local MCP storage (%LOCALAPPDATA%\\Hoi\\TriviBIM\\skills\\<name>) without Revit. " +
              "Built-in skills cannot be deleted. Immediately removes the skill from MCP Skills and revit_get_workflow. " +
              "Changes local storage; Revit Undo cannot restore it. Example: {\"name\":\"company-bep\"}.")]
         public static string DeleteSkill(
@@ -177,7 +177,7 @@ namespace HCMcp.Server
                 return JsonConvert.SerializeObject(new
                 {
                     ok = false,
-                    error = "CONFIG_CORRUPT: hcmcp.config.json is unreadable or invalid JSON. Writes, send_code, ToolBaker, and skill edits are disabled until the configuration file is repaired or removed."
+                    error = "CONFIG_CORRUPT: trivibim.config.json is unreadable or invalid JSON. Writes, send_code, ToolBaker, and skill edits are disabled until the configuration file is repaired or removed."
                 }, Formatting.Indented);
             }
 

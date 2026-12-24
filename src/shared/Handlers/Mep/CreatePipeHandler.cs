@@ -7,7 +7,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     /// <summary>
     /// Creates a plumbing pipe between two points. Coordinates in mm.
@@ -177,7 +177,7 @@ namespace HCMcp.Plugin.Handlers
                     return CommandResult.Fail("No Level found in the project.");
             }
 
-            using (var tx = new Transaction(doc, "HCMcp: create pipe"))
+            using (var tx = new Transaction(doc, "TriviBIM: create pipe"))
             {
                 tx.Start();
                 try

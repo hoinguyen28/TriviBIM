@@ -9,9 +9,9 @@ using System.Runtime.Loader;
 #endif
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using HCMcp.Scripting;
+using TriviBIM.Scripting;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     /// <summary>
     /// Runs RoslynBridge without loading Roslyn into the default load context (issue #68). Another add-in
@@ -109,7 +109,7 @@ namespace HCMcp.Plugin
         {
             var others = loadedCompilers.Where(c => !string.IsNullOrEmpty(c.Item2) &&
                 !string.Equals(Path.GetDirectoryName(c.Item2), ownDirectory, StringComparison.OrdinalIgnoreCase)).ToArray();
-            return "hcmcp could not load its C# compiler. " +
+            return "trivibim could not load its C# compiler. " +
                 (others.Length == 0 ? "" : "Another Revit add-in already loaded " +
                     string.Join("; ", others.Select(c => CompilerAssembly + " " + c.Item1 + " from " + AddinFolder(Path.GetDirectoryName(c.Item2)))) + ". ") +
                 "This is an add-in conflict inside Revit, not a script error: do not rewrite the script; report it to the user. Detail: " + detail;
@@ -175,7 +175,7 @@ namespace HCMcp.Plugin
         private readonly string _directory;
         private readonly string _bridgeAssembly;
 
-        internal RoslynLoadContext(string directory, string bridgeAssembly) : base("HCMcp.Roslyn")
+        internal RoslynLoadContext(string directory, string bridgeAssembly) : base("TriviBIM.Roslyn")
         {
             _directory = directory;
             _bridgeAssembly = bridgeAssembly;

@@ -3,7 +3,7 @@ using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class SetStructuralLoadHandler : IRevitCommand
     {
@@ -37,7 +37,7 @@ namespace HCMcp.Plugin.Handlers
             var load = doc.GetElement(RevitCompat.ToElementId(loadId.Value));
             if (load == null) return CommandResult.Fail($"load_id {loadId} not found.");
 
-            using (var tx = new Transaction(doc, "HCMcp: Update structural load"))
+            using (var tx = new Transaction(doc, "TriviBIM: Update structural load"))
             {
                 tx.Start();
                 try

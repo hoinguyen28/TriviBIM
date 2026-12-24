@@ -5,7 +5,7 @@ using System.Linq;
 using System.Reflection;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Localization
+namespace TriviBIM.Plugin.Localization
 {
     public sealed class ToolSummaryResolution
     {
@@ -28,7 +28,7 @@ namespace HCMcp.Plugin.Localization
     public sealed class ToolSummaryCatalog
     {
         public const int SupportedSchemaVersion = 1;
-        public const string ResourcePrefix = "HCMcp.ToolSummaries.summary.";
+        public const string ResourcePrefix = "TriviBIM.ToolSummaries.summary.";
 
         private readonly IReadOnlyDictionary<string, string> _entries;
 

@@ -1,6 +1,6 @@
 using System.Threading;
 
-namespace HCMcp.Plugin.Reports.Navigation
+namespace TriviBIM.Plugin.Reports.Navigation
 {
     /// <summary>Holds only the newest request: a click made while another is still waiting replaces it.</summary>
     public sealed class LatestRequestSlot<T> where T : class

@@ -5,12 +5,12 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
-using HCMcp.Plugin.Localization;
-using HCMcp.Plugin.Reports.Model;
-using HCMcp.Plugin.Reports.Presentation;
-using HCMcp.Plugin.Views;
+using TriviBIM.Plugin.Localization;
+using TriviBIM.Plugin.Reports.Model;
+using TriviBIM.Plugin.Reports.Presentation;
+using TriviBIM.Plugin.Views;
 
-namespace HCMcp.Plugin.Reports.Views
+namespace TriviBIM.Plugin.Reports.Views
 {
     /// <summary>Share, Import and imported-report pieces of the Reports window (BW-REPORT-001 RC-UI, RC-AGT-01).</summary>
     internal static class ReportShareViews

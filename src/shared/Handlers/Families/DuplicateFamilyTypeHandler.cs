@@ -6,7 +6,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class DuplicateFamilyTypeHandler : IRevitCommand
     {
@@ -109,7 +109,7 @@ namespace HCMcp.Plugin.Handlers
             var parametersSet = new JObject();
             string txError = null;
 
-            using (var tx = new Transaction(doc, "HCMcp: duplicate type"))
+            using (var tx = new Transaction(doc, "TriviBIM: duplicate type"))
             {
                 try
                 {

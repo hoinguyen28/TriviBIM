@@ -47,7 +47,7 @@ Then call `revit_send_code_to_revit` with a small body and fresh data:
 }
 ```
 
-`task_v1` body scripts import `HCMcp.Plugin` automatically. Return `McpTaskResult.Pass(value)` or
+`task_v1` body scripts import `TriviBIM.Plugin` automatically. Return `McpTaskResult.Pass(value)` or
 `McpTaskResult.Fail(code, message, details)`; an anonymous object with `passed=true` is not the contract.
 Missing task results produce `TASK_RESULT_REQUIRED`. A task failure after a committed edit does not undo it:
 inspect `_task` and `_operation` separately. Native partial/rollback/cancellation remains a failure even if
@@ -101,8 +101,8 @@ and `Close(true)` retain the existing native-operation checks.
 The compiler instruments these Revit calls by symbol, not by matching text. Reflection,
 dynamic dispatch, conditional access, method-group delegates and precompiled helpers are
 not automatically instrumented; conditional syntax and null short-circuiting stay intact. For those cases, explicitly wrap the open result with
-`HCMcp.Plugin.McpDocument.TrackOpened(...)` and close via
-`HCMcp.Plugin.McpDocument.Close(document, false)` in the same call.
+`TriviBIM.Plugin.McpDocument.TrackOpened(...)` and close via
+`TriviBIM.Plugin.McpDocument.Close(document, false)` in the same call.
 Revit's own restrictions, such as not closing the active UI document or a document with an
 open transaction, still apply. Check the returned Boolean; the plugin does not force a close.
 
@@ -147,13 +147,13 @@ For a stair creation request, start with the [stairs conversation workflow](stai
 
 `StairsEditScope` is in `Autodesk.Revit.DB`; `Stairs` and `StairsRun` are in `Autodesk.Revit.DB.Architecture`. Begin the scope with no open transaction, then create runs/landings inside an inner transaction. Check the transaction result before committing the scope.
 
-The plugin provides `HCMcp.Plugin.SafeFailuresPreprocessor`. During an MCP operation it records failures in `Messages`, preserves severity in `HadWarnings`/`HadErrors`, and sets `WasRolledBack` when the controlled policy requests rollback. Warnings default to rollback; matching warning decisions/rules or the explicit `accept-and-log` [warning policy](controlled-failures.md#warning-policy) can permit continuation after complete capture and durable recording. Error, DocumentCorruption, incomplete capture and current persistence failure still require rollback. Outside an MCP operation, the helper retains its existing opt-in behavior. Warning details must still be returned; acceptance does not prove design quality.
+The plugin provides `TriviBIM.Plugin.SafeFailuresPreprocessor`. During an MCP operation it records failures in `Messages`, preserves severity in `HadWarnings`/`HadErrors`, and sets `WasRolledBack` when the controlled policy requests rollback. Warnings default to rollback; matching warning decisions/rules or the explicit `accept-and-log` [warning policy](controlled-failures.md#warning-policy) can permit continuation after complete capture and durable recording. Error, DocumentCorruption, incomplete capture and current persistence failure still require rollback. Outside an MCP operation, the helper retains its existing opt-in behavior. Warning details must still be returned; acceptance does not prove design quality.
 
 Use the same helper for the inner transaction and scope so failures remain inspectable:
 
 ```csharp
 // bottomLevelId/topLevelId are validated level IDs from the current document.
-var failures = new HCMcp.Plugin.SafeFailuresPreprocessor();
+var failures = new TriviBIM.Plugin.SafeFailuresPreprocessor();
 using (var scope = new StairsEditScope(doc, "Create stairs"))
 {
     try
@@ -192,7 +192,7 @@ using (var scope = new StairsEditScope(doc, "Create stairs"))
 }
 ```
 
-This is a control-flow template, not a complete stair generator. `scope.Commit(new HCMcp.Plugin.SafeFailuresPreprocessor())` also works, but retaining the instance allows error inspection. Returning an element ID alone does not prove the scope committed; it may have rolled back. `committed` describes persistence only, not dimensional compliance. Do not report a warning-bearing result as clean success. An exception propagates to send-code's error response after the cleanup attempt; a failed cleanup must not be represented as a successful rollback.
+This is a control-flow template, not a complete stair generator. `scope.Commit(new TriviBIM.Plugin.SafeFailuresPreprocessor())` also works, but retaining the instance allows error inspection. Returning an element ID alone does not prove the scope committed; it may have rolled back. `committed` describes persistence only, not dimensional compliance. Do not report a warning-bearing result as clean success. An exception propagates to send-code's error response after the cleanup attempt; a failed cleanup must not be represented as a successful rollback.
 
 ## Verification limits
 

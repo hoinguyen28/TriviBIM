@@ -1,6 +1,6 @@
 #Requires -Version 5.1
 # Installer contract tests, BW-INSTALL-001 revision 1.4. This file is identical
-# in hcmcp, dwg-mcp, nwd-mcp and ipt-mcp; product values and the setup
+# in trivibim, dwg-mcp, nwd-mcp and ipt-mcp; product values and the setup
 # fixture live in InstallerContract.Product.ps1.
 #
 # Each case runs install.ps1 / uninstall-all.ps1 as a real child process from
@@ -68,8 +68,8 @@ function New-Case([string]$ServerStub = $stubOk) {
     $env:PATH = (Join-Path $env:WINDIR 'System32') + ';' + $env:WINDIR
     foreach ($dir in $env:USERPROFILE, $env:APPDATA, $env:LOCALAPPDATA, $env:TEMP, $env:ProgramData) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
     New-ProductSetup $script:setup $ServerStub
-    $script:serverExe = Join-Path $env:LOCALAPPDATA ("HC\{0}\server\current\{1}" -f $Product.Id, $Product.ServerExe)
-    $script:dataRoot = Join-Path $env:LOCALAPPDATA ("HC\{0}" -f $Product.Id)
+    $script:serverExe = Join-Path $env:LOCALAPPDATA ("Hoi\{0}\server\current\{1}" -f $Product.Id, $Product.ServerExe)
+    $script:dataRoot = Join-Path $env:LOCALAPPDATA ("Hoi\{0}" -f $Product.Id)
     $script:cursor = Join-Path $env:USERPROFILE '.cursor\mcp.json'
 }
 
@@ -142,7 +142,7 @@ function Write-Text([string]$Path, [string]$Text) {
 function Assert-Outcome($Run, [int]$Code, [string]$Outcome) {
     Assert ($Run.Code -eq $Code) ("Expected exit {0}, got {1}. Output:`n{2}" -f $Code, $Run.Code, $Run.Output)
     Assert ($null -ne $Run.Result) "No result file. Output:`n$($Run.Output)"
-    Assert ($Run.Result.schema -eq 'hc.install/v1') "Wrong schema: $($Run.Result.schema)"
+    Assert ($Run.Result.schema -eq 'hoi.install/v1') "Wrong schema: $($Run.Result.schema)"
     Assert ($Run.Result.outcome -eq $Outcome -and $Run.Result.exit_code -eq $Code) "Expected outcome $Outcome/$Code, got $($Run.Result.outcome)/$($Run.Result.exit_code)"
     Assert ($Run.Raw -notmatch '[^\x00-\x7F]') 'Result file has non-ASCII characters (IC-OUT-03)'
 }

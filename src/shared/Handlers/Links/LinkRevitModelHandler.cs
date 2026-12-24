@@ -7,7 +7,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class LinkRevitModelHandler : IRevitCommand
     {
@@ -100,7 +100,7 @@ namespace HCMcp.Plugin.Handlers
             ElementId typeId = ElementId.InvalidElementId;
             RevitLinkInstance createdInstance = null;
 
-            using (var tx = new Transaction(doc, "HCMcp: Link Revit Model"))
+            using (var tx = new Transaction(doc, "TriviBIM: Link Revit Model"))
             {
                 tx.Start();
                 try

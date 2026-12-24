@@ -6,7 +6,7 @@ using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     /// <summary>
     /// Replace all instances of FamilySymbol (or system ElementType) A with FamilySymbol B
@@ -155,7 +155,7 @@ namespace HCMcp.Plugin.Handlers
             var errors = new List<object>();
             var successfullyChanged = 0;
 
-            using (var tx = new Transaction(doc, "HCMcp: replace type"))
+            using (var tx = new Transaction(doc, "TriviBIM: replace type"))
             {
                 try
                 {

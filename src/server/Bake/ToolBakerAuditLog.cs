@@ -1,9 +1,9 @@
 using System;
 using System.IO;
 using Newtonsoft.Json;
-using HCMcp.Plugin;
+using TriviBIM.Plugin;
 
-namespace HCMcp.Server.Bake
+namespace TriviBIM.Server.Bake
 {
     public sealed class ToolBakerAuditLog
     {

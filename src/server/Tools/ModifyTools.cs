@@ -2,9 +2,9 @@ using System.Threading.Tasks;
 using ModelContextProtocol.Server;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using HCMcp.Plugin.Handlers;
+using TriviBIM.Plugin.Handlers;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     [McpServerToolType, Toolset("modify")]
     public class ModifyTools

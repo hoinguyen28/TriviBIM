@@ -2,9 +2,9 @@ using System;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using HCMcp.Scripting;
+using TriviBIM.Scripting;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     internal sealed class GatewayPendingRequest
     {
@@ -29,14 +29,14 @@ namespace HCMcp.Server
         }
         /// <summary>The dialog this request waits on, as the add-in reported it; null when unknown.</summary>
         internal JObject Dialog { get { lock (_gate) return (JObject)_dialog?.DeepClone(); } }
-        internal HCMcp.Plugin.ChangeHistoryRequest History { get; }
+        internal TriviBIM.Plugin.ChangeHistoryRequest History { get; }
         internal JObject HistoryReceipt { get; private set; }
         private readonly object _gate = new object();
         private readonly IDisposable _historyLease;
         private bool _finished;
         private readonly JObject _script;
         private readonly Action<JObject> _finalizeScript;
-        internal GatewayPendingRequest(string operationId, long connectionId, HCMcp.Plugin.ChangeHistoryRequest history = null,
+        internal GatewayPendingRequest(string operationId, long connectionId, TriviBIM.Plugin.ChangeHistoryRequest history = null,
             JObject script = null, Action<JObject> finalizeScript = null)
         {
             OperationId = operationId;
@@ -147,8 +147,8 @@ namespace HCMcp.Server
             ["success"] = false, ["error"] = execution == "waiting_for_user" ? "REVIT_OPERATION_REQUIRES_USER" : "REVIT_OPERATION_TIMED_OUT",
             ["_operation"] = new JObject { ["operationId"] = OperationId, ["execution"] = execution,
                 ["outcome"] = "unknown", ["complete"] = false, ["mutationApplied"] = JValue.CreateNull(),
-                ["nextStep"] = execution == "waiting_for_user" ? HCMcp.Failures.FailureCapture.WaitingNextStep
-                    : execution == "timed_out_running" ? HCMcp.Failures.FailureCapture.TimedOutNextStep
+                ["nextStep"] = execution == "waiting_for_user" ? TriviBIM.Failures.FailureCapture.WaitingNextStep
+                    : execution == "timed_out_running" ? TriviBIM.Failures.FailureCapture.TimedOutNextStep
                     : "Query revit_get_operation_status. Execution has not been confirmed finished; do not retry." }
             };
             ScriptTelemetry.AttachPending(result, _script);

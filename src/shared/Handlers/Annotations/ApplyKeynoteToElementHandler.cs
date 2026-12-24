@@ -5,7 +5,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class ApplyKeynoteToElementHandler : IRevitCommand
     {
@@ -108,7 +108,7 @@ namespace HCMcp.Plugin.Handlers
             }
             else
             {
-                using (var tx = new Transaction(doc, "HCMcp: apply keynote to element"))
+                using (var tx = new Transaction(doc, "TriviBIM: apply keynote to element"))
                 {
                     tx.Start();
                     try

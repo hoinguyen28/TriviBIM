@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace HCMcp.Plugin.Reports.Navigation
+namespace TriviBIM.Plugin.Reports.Navigation
 {
     public enum ViewCandidateKind { Plan, Default3D, SectionOrElevation }
 

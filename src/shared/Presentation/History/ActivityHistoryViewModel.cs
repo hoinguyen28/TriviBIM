@@ -4,10 +4,10 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Threading.Tasks;
 using Newtonsoft.Json.Linq;
-using HCMcp.Plugin.Localization;
-using HCMcp.Plugin.Views.Toast;
+using TriviBIM.Plugin.Localization;
+using TriviBIM.Plugin.Views.Toast;
 
-namespace HCMcp.Plugin.Presentation.History
+namespace TriviBIM.Plugin.Presentation.History
 {
     public sealed class ActivityHistoryViewModel : StatusViewModel
     {

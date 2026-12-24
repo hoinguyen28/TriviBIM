@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     /// <summary>Caller delivery and Revit execution are separate lifetimes. No UI callback writes a socket.</summary>
     public sealed class PendingRequestLifecycle
@@ -42,7 +42,7 @@ namespace HCMcp.Plugin
         {
             if (string.IsNullOrEmpty(appearanceId)) return;
             Volatile.Write(ref _windowModal, new WindowModalState { AppearanceId = appearanceId,
-                Title = HCMcp.Failures.FailureCapture.SafeText(title ?? "", 256),
+                Title = TriviBIM.Failures.FailureCapture.SafeText(title ?? "", 256),
                 ExpiresTicks = Clock() + (long)(WindowModalLifetime.TotalSeconds * Stopwatch.Frequency) });
         }
 
@@ -79,7 +79,7 @@ namespace HCMcp.Plugin
             if (window == null || !(response["_operation"] is JObject operation)) return;
             operation["blockedByWindow"] = true;
             operation["window"] = window;
-            operation["nextStep"] = HCMcp.Failures.FailureCapture.WindowBlockedNextStep;
+            operation["nextStep"] = TriviBIM.Failures.FailureCapture.WindowBlockedNextStep;
         }
         public static void SetHostBusy(bool busy, JObject safePayload = null)
         {
@@ -217,7 +217,7 @@ namespace HCMcp.Plugin
                 if (safePayload?["dialog"] is JObject dialog && pending["_operation"] is JObject operation)
                 {
                     operation["dialog"] = dialog.DeepClone();
-                    if (dialog.Value<string>("kind") == "window") operation["nextStep"] = HCMcp.Failures.FailureCapture.WindowWaitingNextStep;
+                    if (dialog.Value<string>("kind") == "window") operation["nextStep"] = TriviBIM.Failures.FailureCapture.WindowWaitingNextStep;
                 }
                 var frame = new JObject
                 {
@@ -275,9 +275,9 @@ namespace HCMcp.Plugin
                 ["execution"] = execution, ["outcome"] = outcome,
                 ["mutationApplied"] = outcome == "not_started" ? new JValue(false) : JValue.CreateNull(),
                 ["complete"] = outcome == "not_started",
-                ["nextStep"] = execution == "waiting_for_user" ? HCMcp.Failures.FailureCapture.WaitingNextStep
-                    : outcome == "not_started" ? HCMcp.Failures.FailureCapture.NotStartedNextStep
-                    : HCMcp.Failures.FailureCapture.TimedOutNextStep
+                ["nextStep"] = execution == "waiting_for_user" ? TriviBIM.Failures.FailureCapture.WaitingNextStep
+                    : outcome == "not_started" ? TriviBIM.Failures.FailureCapture.NotStartedNextStep
+                    : TriviBIM.Failures.FailureCapture.TimedOutNextStep
             }
         };
     }

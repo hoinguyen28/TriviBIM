@@ -5,10 +5,10 @@ using System.Threading.Tasks;
 using ModelContextProtocol.Server;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using HCMcp.Plugin;
-using HCMcp.Server.Memory;
+using TriviBIM.Plugin;
+using TriviBIM.Server.Memory;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     [McpServerToolType, Toolset("meta")]
     public class ChangeHistoryTools
@@ -22,7 +22,7 @@ namespace HCMcp.Server
         public static string RecordChange(string modelKey, string callIds, string requestText, string goal, string reason = null,
             string selectedOption = null, string alternativesJson = null, string surveyJson = null, string remainingWorkJson = null)
         {
-            var config = ServerState.Config ?? new HCMcpConfig();
+            var config = ServerState.Config ?? new TriviBIMConfig();
             if (config.ReadOnlyOrDefault) return "Error: Recording a reason is disabled in read-only mode.";
             if (!config.EnableChangeHistoryOrDefault) return "Error: Change history recording is disabled.";
             try
@@ -74,7 +74,7 @@ namespace HCMcp.Server
             "This can replace an existing logical link; restore the previous grouping with another explicit decision. Cycles and separating proven aliases of the same file are rejected. No Revit model edit or Save/Sync. Disabled in read-only mode or when history recording is off.")]
         public static async Task<string> ResolveHistoryIdentity(string sourceModelKey, string decision, string reason)
         {
-            var config = ServerState.Config ?? new HCMcpConfig();
+            var config = ServerState.Config ?? new TriviBIMConfig();
             if (config.ReadOnlyOrDefault || !config.EnableChangeHistoryOrDefault) return "Error: History identity decisions are disabled in read-only mode or when history recording is off.";
             try
             {

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     public sealed class RecentFileEntry
     {

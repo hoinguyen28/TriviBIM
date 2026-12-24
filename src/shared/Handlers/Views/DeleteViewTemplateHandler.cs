@@ -6,7 +6,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class DeleteViewTemplateHandler : IRevitCommand
     {
@@ -84,7 +84,7 @@ namespace HCMcp.Plugin.Handlers
 
             if (!dryRun && wouldDelete)
             {
-                using (var tx = new Transaction(doc, "HCMcp: delete view template"))
+                using (var tx = new Transaction(doc, "TriviBIM: delete view template"))
                 {
                     tx.Start();
                     try

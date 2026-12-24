@@ -1,8 +1,8 @@
 using System;
 using System.Threading.Tasks;
-using HCMcp.Plugin.Views.Update;
+using TriviBIM.Plugin.Views.Update;
 
-namespace HCMcp.Plugin.Update
+namespace TriviBIM.Plugin.Update
 {
     /// <summary>
     /// Plugin glue for the update check: <see cref="Start"/> runs the (cached,

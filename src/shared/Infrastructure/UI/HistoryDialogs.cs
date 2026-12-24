@@ -1,9 +1,9 @@
 using System;
 using System.Windows;
-using HCMcp.Plugin.Localization;
-using HCMcp.Plugin.Presentation.History;
+using TriviBIM.Plugin.Localization;
+using TriviBIM.Plugin.Presentation.History;
 
-namespace HCMcp.Plugin.Infrastructure.UI
+namespace TriviBIM.Plugin.Infrastructure.UI
 {
     public sealed class HistoryDialogs : IHistoryDialogs
     {

@@ -8,14 +8,14 @@ using System.Net.Sockets;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using HCMcp.Targeting;
-using HCMcp.Plugin; // HCMcpConfig, ChangeHistoryRequest
+using TriviBIM.Targeting;
+using TriviBIM.Plugin; // TriviBIMConfig, ChangeHistoryRequest
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using HCMcp.Scripting;
-using HCMcp.Failures;
+using TriviBIM.Scripting;
+using TriviBIM.Failures;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     /// <summary>
     /// Connection half of <see cref="ToolGateway"/> (see ToolGateway.cs for the tool-call
@@ -151,7 +151,7 @@ namespace HCMcp.Server
                     var accept = listener.AcceptTcpClientAsync();
                     var client = new TcpClient();
                     client.Connect("127.0.0.1", port);
-                    var conn = NewConn(client, new HCMcp.Targeting.TargetDescriptor
+                    var conn = NewConn(client, new TriviBIM.Targeting.TargetDescriptor
                     {
                         TargetId = "warmup",
                         HostYear = 2024,
@@ -170,7 +170,7 @@ namespace HCMcp.Server
             catch { }
         }
 
-        internal static bool ShouldSendToolCatalog(HCMcp.ToolCatalog.ToolCatalog catalog, IReadOnlyList<string> capabilities)
+        internal static bool ShouldSendToolCatalog(TriviBIM.ToolCatalog.ToolCatalog catalog, IReadOnlyList<string> capabilities)
         {
             return catalog != null && capabilities != null
                 && capabilities.Any(value => string.Equals(value, "tool_catalog", StringComparison.OrdinalIgnoreCase));
@@ -237,7 +237,7 @@ namespace HCMcp.Server
                 var first = RevitTargetBinding.Binding.FirstGeneration;
                 if (current.Generation != first)
                 {
-                    if (!RevitTargetBinding.Binding.CanSend(0, Array.Empty<HCMcp.Targeting.TargetCandidate>(), out var failure))
+                    if (!RevitTargetBinding.Binding.CanSend(0, Array.Empty<TriviBIM.Targeting.TargetCandidate>(), out var failure))
                         throw new TargetException(failure);
                     return false;
                 }
@@ -345,11 +345,11 @@ namespace HCMcp.Server
         /// under one <c>_connectLock</c>, so no call captured under the new generation can reach
         /// the old instance's still-open connection (§6.6, §6.8).
         /// </summary>
-        internal static SwitchResult SwitchBinding(TargetSelector selector, IReadOnlyList<HCMcp.Targeting.TargetCandidate> live,
+        internal static SwitchResult SwitchBinding(TargetSelector selector, IReadOnlyList<TriviBIM.Targeting.TargetCandidate> live,
             out BindingSnapshot before, bool rebind = false, string expectedDocumentId = null)
             => SwitchBinding(selector, live, out before, out _, rebind, expectedDocumentId);
 
-        internal static SwitchResult SwitchBinding(TargetSelector selector, IReadOnlyList<HCMcp.Targeting.TargetCandidate> live,
+        internal static SwitchResult SwitchBinding(TargetSelector selector, IReadOnlyList<TriviBIM.Targeting.TargetCandidate> live,
             out BindingSnapshot before, out int interruptedInFlight, bool rebind = false, string expectedDocumentId = null)
         {
             lock (_connectLock)
@@ -401,7 +401,7 @@ namespace HCMcp.Server
 
         /// <summary>§6.4 connect: busy vs no-listener distinction, handshake precondition.</summary>
         private static Conn ConnectAndHandshake(TargetDescriptor desc, long effectiveGeneration,
-            IReadOnlyList<HCMcp.Targeting.TargetCandidate> live)
+            IReadOnlyList<TriviBIM.Targeting.TargetCandidate> live)
         {
             var binding = RevitTargetBinding.Binding;
             var descriptor = desc;
@@ -457,7 +457,7 @@ namespace HCMcp.Server
 
         // A replaced gateway fails at whichever library it needs next, so no connect failure of its own can be blamed on Revit.
         private static TargetPayload ConnectFailed(TargetBinding binding, long generation, ConnectFailure failure,
-            IReadOnlyList<HCMcp.Targeting.TargetCandidate> live) =>
+            IReadOnlyList<TriviBIM.Targeting.TargetCandidate> live) =>
             binding.ReportConnectFailure(generation,
                 failure == ConnectFailure.Unavailable && GatewayFile.Replaced ? ConnectFailure.GatewayReplaced : failure, live);
 
@@ -606,7 +606,7 @@ namespace HCMcp.Server
                 Pid = desc.Pid,
                 FailureProtocol = desc.Capabilities?.Any(c => string.Equals(c, "controlled_failures_v1", StringComparison.OrdinalIgnoreCase)) == true,
                 DocumentGuard = desc.Capabilities?.Any(c => string.Equals(c, "document_target_v1", StringComparison.OrdinalIgnoreCase)) == true,
-                ScriptProtocol = desc.Capabilities?.Any(c => string.Equals(c, HCMcp.Scripting.ScriptProtocol.Capability, StringComparison.OrdinalIgnoreCase)) == true,
+                ScriptProtocol = desc.Capabilities?.Any(c => string.Equals(c, TriviBIM.Scripting.ScriptProtocol.Capability, StringComparison.OrdinalIgnoreCase)) == true,
                 AgentReports = desc.Capabilities?.Any(c => string.Equals(c, "agent_reports_v1", StringComparison.OrdinalIgnoreCase)) == true,
                 ReportProvenance = desc.Capabilities?.Any(c => string.Equals(c, "agent_report_provenance_v1", StringComparison.OrdinalIgnoreCase)) == true,
                 DialogAnswersProtocol = desc.Capabilities?.Any(c => string.Equals(c, "dialog_answers_v2", StringComparison.OrdinalIgnoreCase)) == true,
@@ -624,7 +624,7 @@ namespace HCMcp.Server
             }
             conn.Reader = new StreamReader(conn.Stream, Encoding.UTF8);
             conn.Writer = new StreamWriter(conn.Stream, new UTF8Encoding(false)) { AutoFlush = true };
-            var readThread = new Thread(ReadLoop) { IsBackground = true, Name = "HCMcp.ResponseReader" };
+            var readThread = new Thread(ReadLoop) { IsBackground = true, Name = "TriviBIM.ResponseReader" };
             readThread.Start(conn);
             return conn;
         }
@@ -702,7 +702,7 @@ namespace HCMcp.Server
         /// </summary>
         private static async Task<(Conn Conn, long EffectiveGeneration, GatewayPendingRequest Pending)> WriteRequest(
             Conn conn, long effectiveGeneration, string id, string operationId, string command, object parameters,
-            int? timeoutSeconds, HCMcpConfig config, ChangeHistoryRequest history,
+            int? timeoutSeconds, TriviBIMConfig config, ChangeHistoryRequest history,
             TargetCallContext callCtx, bool requireWriteCapabilities, ScriptRuntimeMetadata script)
         {
             var binding = RevitTargetBinding.Binding;
@@ -739,7 +739,7 @@ namespace HCMcp.Server
                     callCtx?.Cancellation.ThrowIfCancellationRequested();
                     lock (_connectLock)
                     {
-                        if (!binding.CanSend(effectiveGeneration, Array.Empty<HCMcp.Targeting.TargetCandidate>(), out var sendFailure))
+                        if (!binding.CanSend(effectiveGeneration, Array.Empty<TriviBIM.Targeting.TargetCandidate>(), out var sendFailure))
                             throw new TargetException(sendFailure);
                         if (_conn == conn && conn.Generation == effectiveGeneration && conn.Closed == 0)
                         {
@@ -761,10 +761,10 @@ namespace HCMcp.Server
                                     rejection = ScriptErrorCodes.RequestTooLarge + ": Serialized script request exceeds the wire UTF-8 budget.";
                             }
                             if (rejection == null && string.Equals(command, "report_task_result", StringComparison.OrdinalIgnoreCase) && !conn.AgentReports)
-                                rejection = "AGENT_REPORTS_CAPABILITY_REQUIRED: The pinned Revit add-in does not support agent reports. Update the gateway and Revit add-in together from the same hcmcp Setup release, restart Revit, and reconnect/restart the MCP client.";
+                                rejection = "AGENT_REPORTS_CAPABILITY_REQUIRED: The pinned Revit add-in does not support agent reports. Update the gateway and Revit add-in together from the same trivibim Setup release, restart Revit, and reconnect/restart the MCP client.";
                             // An older add-in treats describe_api as a write it does not know; refuse it here with a clear reason.
                             if (rejection == null && string.Equals(command, "describe_api", StringComparison.Ordinal) && !conn.DescribeApi)
-                                rejection = "CAPABILITY_REQUIRED: the pinned Revit add-in predates revit_describe_api. Update the gateway and Revit add-in together from the same hcmcp Setup release, then restart Revit.";
+                                rejection = "CAPABILITY_REQUIRED: the pinned Revit add-in predates revit_describe_api. Update the gateway and Revit add-in together from the same trivibim Setup release, then restart Revit.";
                             if (rejection == null && command == "report_task_result" && parameters != null
                                 && JObject.FromObject(parameters)["call_ids"]?.Type == JTokenType.String && !conn.ReportProvenance)
                                 rejection = "AGENT_REPORT_PROVENANCE_REQUIRED: Explicit call selection requires a matching gateway and Revit add-in with provenance support.";

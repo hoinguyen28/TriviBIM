@@ -2,10 +2,10 @@ using System;
 using System.Windows;
 using System.Windows.Markup;
 
-namespace HCMcp.Plugin.Views.Toast
+namespace TriviBIM.Plugin.Views.Toast
 {
     /// <summary>
-    /// Vertical subset of hcmcp HCStyles: 8 DIP overlay track, rounded
+    /// Vertical subset of trivibim HCStyles: 8 DIP overlay track, rounded
     /// #CBD5E1 thumb, #AEB8C5 hover / #94A3B8 drag, resting opacity 0.22, no arrows.
     /// Keep this self-contained; public gateways do not build against each other.
     /// </summary>

@@ -1,7 +1,7 @@
 using System;
 using System.Reflection;
 
-namespace HCMcp.Plugin.Views.Settings
+namespace TriviBIM.Plugin.Views.Settings
 {
     public sealed partial class SettingsWindow
     {

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace HCMcp.Failures
+namespace TriviBIM.Failures
 {
     // The model's warnings before an MCP write: definition id with failing and additional element ids.
     // At commit Revit posts an existing warning again when the write touches one of its elements (a duplicate

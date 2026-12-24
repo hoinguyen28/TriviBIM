@@ -4,10 +4,10 @@ using System.IO;
 using System.Linq;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
-using HCMcp.Plugin.Lint;
+using TriviBIM.Plugin.Lint;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class SuggestViewNameCorrectionsHandler : IRevitCommand
     {
@@ -105,10 +105,10 @@ namespace HCMcp.Plugin.Handlers
             if (!string.IsNullOrEmpty(pluginDir))
                 yield return Path.Combine(pluginDir, "firm-profiles");
 
-            // User folder: %LOCALAPPDATA%\HC\HCMcp\firm-profiles
+            // User folder: %LOCALAPPDATA%\Hoi\TriviBIM\firm-profiles
             var localApp = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
             if (!string.IsNullOrEmpty(localApp))
-                yield return Path.Combine(localApp, "HC", "HCMcp", "firm-profiles");
+                yield return Path.Combine(localApp, "Hoi", "TriviBIM", "firm-profiles");
         }
     }
 }

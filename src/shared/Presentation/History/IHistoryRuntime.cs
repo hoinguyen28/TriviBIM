@@ -2,7 +2,7 @@ using System;
 using System.Collections.ObjectModel;
 using System.Threading.Tasks;
 
-namespace HCMcp.Plugin.Presentation.History
+namespace TriviBIM.Plugin.Presentation.History
 {
     public interface IHistoryRuntime : IDisposable
     {

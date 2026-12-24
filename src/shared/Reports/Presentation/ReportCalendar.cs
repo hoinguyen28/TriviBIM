@@ -1,8 +1,8 @@
 using System;
 using System.Globalization;
-using HCMcp.Plugin.Localization;
+using TriviBIM.Plugin.Localization;
 
-namespace HCMcp.Plugin.Reports.Presentation
+namespace TriviBIM.Plugin.Reports.Presentation
 {
     internal static class ReportCalendar
     {

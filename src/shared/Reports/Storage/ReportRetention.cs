@@ -1,13 +1,13 @@
 using System;
 using System.IO;
 
-namespace HCMcp.Plugin.Reports.Storage
+namespace TriviBIM.Plugin.Reports.Storage
 {
     public static class ReportRetention
     {
         public static int Cleanup(string directory, TimeSpan retention, DateTime utcNow, Action<string> log)
         {
-            if (LogRetentionPolicy.KeepAll) return 0; // HCMCP_KEEP_ALL_LOGS keeps every report
+            if (LogRetentionPolicy.KeepAll) return 0; // TRIVIBIM_KEEP_ALL_LOGS keeps every report
             var deleted = 0;
             var cutoff = utcNow.ToUniversalTime().Subtract(retention);
             try

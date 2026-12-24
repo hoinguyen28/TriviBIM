@@ -7,9 +7,9 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-using HCMcp.Plugin.Views.Toast;
+using TriviBIM.Plugin.Views.Toast;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     public class PendingRequest
     {
@@ -19,7 +19,7 @@ namespace HCMcp.Plugin
         public string ParamsJson { get; set; }
         public JObject ScriptMetadata { get; set; }
         internal ScriptExecutionState ScriptState { get; set; }
-        public HCMcpConfig RuntimeOptions { get; set; }
+        public TriviBIMConfig RuntimeOptions { get; set; }
         public ChangeHistoryRequest History { get; set; }
         public ReportCallContext ReportContext { get; set; }
         public bool FromMcp { get; set; }
@@ -51,7 +51,7 @@ namespace HCMcp.Plugin
 
             try
             {
-                var config = HCMcpConfig.Load(args: null);
+                var config = TriviBIMConfig.Load(args: null);
                 SendCodeJournal.RunMaintenance(config);
             }
             catch { }
@@ -75,7 +75,7 @@ namespace HCMcp.Plugin
                 var sw = Stopwatch.StartNew();
                 // Toast title names the agent of this call; History replays keep the last one.
                 if (request.FromMcp) _toastNotifier?.SetAgent(request.ReportContext?.ClientName);
-                var runtimeConfig = new HCMcpConfig();
+                var runtimeConfig = new TriviBIMConfig();
                 JObject changes = null;
                 JObject history = null;
                 JObject historyMarker = null;
@@ -96,13 +96,13 @@ namespace HCMcp.Plugin
                         if (request.DialogAnswers != null)
                         {
                             Failures.FailureControl.ObserveDialogDocument(app.ActiveUIDocument?.Document);
-                            HCMcp.Failures.DialogDocumentContext.RequireCurrent(Failures.FailureControl.DialogContext, request.DialogAnswerContext);
+                            TriviBIM.Failures.DialogDocumentContext.RequireCurrent(Failures.FailureControl.DialogContext, request.DialogAnswerContext);
                         }
                         var documentRejection = ToolReadPolicy.DocumentRejection(request.CommandName,
                             request.ExpectedDocumentId, actualTarget.Value<string>("document_id"), request.DocumentProtocol);
                         if (documentRejection != null) throw new InvalidOperationException(documentRejection);
                     }
-                    runtimeConfig = HCMcpConfig.LoadReadOnly().WithRuntimeOptions(request.RuntimeOptions);
+                    runtimeConfig = TriviBIMConfig.LoadReadOnly().WithRuntimeOptions(request.RuntimeOptions);
                     var rejection = ToolReadPolicy.Rejection(request.CommandName, runtimeConfig.ReadOnlyOrDefault,
                         runtimeConfig.EnableSendCodeOrDefault, runtimeConfig.EnableToolbakerOrDefault,
                         runtimeConfig.EnableAdaptiveBakeOrDefault, runtimeConfig.IsConfigCorrupt);
@@ -347,7 +347,7 @@ namespace HCMcp.Plugin
                     var response = preGuard.ToString(Formatting.None);
                     // Audit identity is independent of the smaller wire receipt after compaction.
                     var audit = new JObject(); SafetyResponseMetadata.Attach(audit, envelope);
-                    if (request.ScriptState != null) audit["_script"] = HCMcp.Scripting.ScriptTelemetry.BoundScript(request.ScriptState.Script);
+                    if (request.ScriptState != null) audit["_script"] = TriviBIM.Scripting.ScriptTelemetry.BoundScript(request.ScriptState.Script);
 
                     var logged = McpLogger.TryLog(request.CommandName, request.ParamsJson, outcome.Success,
                                   sw.ElapsedMilliseconds, outcome.Error, codeSnippet, resultJson, runtimeConfig.EnableCallLogOrDefault, request.LogId, audit);
@@ -375,7 +375,7 @@ namespace HCMcp.Plugin
                     int outputBytes = 0;
                     var outputTruncated = false;
                     int inputBytes = 0;
-                    HCMcp.ToolCatalog.ToolCatalogEntry serverCatalogEntry = null;
+                    TriviBIM.ToolCatalog.ToolCatalogEntry serverCatalogEntry = null;
                     try
                     {
                         var spilledData = preGuard["data"] as JObject;
@@ -402,7 +402,7 @@ namespace HCMcp.Plugin
                         }
                         outputTruncated = outcome.Success && !outputSpilled && responseResultJson != null && responseResultJson.Length > 10240;
                         inputBytes = System.Text.Encoding.UTF8.GetByteCount(request.ParamsJson ?? string.Empty);
-                        serverCatalogEntry = HCMcp.ToolCatalog.ToolCatalogStore.FindTool(request.CommandName);
+                        serverCatalogEntry = TriviBIM.ToolCatalog.ToolCatalogStore.FindTool(request.CommandName);
                     }
                     catch { }
 
@@ -553,7 +553,7 @@ namespace HCMcp.Plugin
             }
         }
 
-        public string GetName() => "HCMcp.McpEventHandler";
+        public string GetName() => "TriviBIM.McpEventHandler";
 
         private static string UiResult(string result, JObject envelope)
         {

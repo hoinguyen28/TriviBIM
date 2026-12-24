@@ -5,7 +5,7 @@ using Autodesk.Revit.DB.Mechanical;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class CreateDuctHandler : IRevitCommand
     {
@@ -141,7 +141,7 @@ namespace HCMcp.Plugin.Handlers
             if (level == null)
                 return CommandResult.Fail("No level found in the project.");
 
-            using (var tx = new Transaction(doc, "HCMcp: create duct"))
+            using (var tx = new Transaction(doc, "TriviBIM: create duct"))
             {
                 tx.Start();
                 try

@@ -1,7 +1,7 @@
 using System;
 using System.ComponentModel;
 
-namespace HCMcp.Plugin.Presentation.History
+namespace TriviBIM.Plugin.Presentation.History
 {
     public enum HistoryTab { Activities, Issues }
 

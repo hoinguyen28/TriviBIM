@@ -7,9 +7,9 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Shapes;
-using HCMcp.Plugin.Reports.Presentation;
+using TriviBIM.Plugin.Reports.Presentation;
 
-namespace HCMcp.Plugin.Reports.Views
+namespace TriviBIM.Plugin.Reports.Views
 {
     using Binding = System.Windows.Data.Binding;
 

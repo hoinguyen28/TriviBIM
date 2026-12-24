@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace HCMcp.Plugin.Localization
+namespace TriviBIM.Plugin.Localization
 {
     /// <summary>
     /// Maps Revit's <c>LanguageType</c> enum name (taken as a string so no Revit API

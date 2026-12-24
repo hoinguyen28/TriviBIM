@@ -1,7 +1,7 @@
 using System;
-using HCMcp.Plugin.Reports.Storage;
+using TriviBIM.Plugin.Reports.Storage;
 
-namespace HCMcp.Plugin.Reports.Revit
+namespace TriviBIM.Plugin.Reports.Revit
 {
     internal static class ReportServices
     {

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace HCMcp.Plugin.ToolBaker
+namespace TriviBIM.Plugin.ToolBaker
 {
     public sealed class BakedToolRuntimeEntry
     {

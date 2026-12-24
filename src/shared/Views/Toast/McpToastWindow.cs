@@ -8,7 +8,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Data;
-using HCMcp.Plugin.Presentation.Toast;
+using TriviBIM.Plugin.Presentation.Toast;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
@@ -16,9 +16,9 @@ using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using System.Windows.Threading;
-using HCMcp.Plugin.Localization;
+using TriviBIM.Plugin.Localization;
 
-namespace HCMcp.Plugin.Views.Toast
+namespace TriviBIM.Plugin.Views.Toast
 {
     internal sealed class McpToastWindow : Window
     {
@@ -116,7 +116,7 @@ namespace HCMcp.Plugin.Views.Toast
         private long _orbFeedbackLastRequest;
         private readonly Border _identityRow;
         private readonly TextBlock _titleText;
-        // Title = identity ("hcmcp 2027 · Claude") + PID. The PID is always laid out, so revealing it never moves
+        // Title = identity ("trivibim 2027 · Claude") + PID. The PID is always laid out, so revealing it never moves
         // the card; its brush fades in on a deliberate hover.
         private readonly Run _titleIdentityRun = new Run();
         private readonly Run _titlePidRun;
@@ -409,7 +409,7 @@ namespace HCMcp.Plugin.Views.Toast
             content.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             // Row 3: auto-revealed latest capture thumbnail preview.
             content.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            // Row 4: hover-revealed HCMcp wordmark.
+            // Row 4: hover-revealed TriviBIM wordmark.
             content.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
             var header = new DockPanel { LastChildFill = true };
@@ -2544,7 +2544,7 @@ namespace HCMcp.Plugin.Views.Toast
 
         /// <summary>
         /// Compact host-identity intro: when a new activity card opens (fresh or after auto-dismiss), briefly shows
-        /// the host identity ("hcmcp 2027", without agent or PID) on the single compact line, then rolls it upward
+        /// the host identity ("trivibim 2027", without agent or PID) on the single compact line, then rolls it upward
         /// out of the clipped slot as the latest tool title glides in from below.
         /// </summary>
         private void StartHostIntro()

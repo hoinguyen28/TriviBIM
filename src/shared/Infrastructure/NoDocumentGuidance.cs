@@ -1,6 +1,6 @@
 using System;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     /// <summary>
     /// Handlers keep the short "No document is open." failure. The wire response

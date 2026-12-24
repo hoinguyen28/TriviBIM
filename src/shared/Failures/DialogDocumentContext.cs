@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using System.IO.MemoryMappedFiles;
 
-namespace HCMcp.Failures
+namespace TriviBIM.Failures
 {
     // One aligned 64-bit activation stamp per x64 Revit process. The gateway can read it even
     // while Revit is modal. Only the add-in writes, on the Revit UI thread. No model data is shared.
@@ -58,7 +58,7 @@ namespace HCMcp.Failures
             catch (UnauthorizedAccessException) { return null; }
         }
 
-        private static string Name(string target) => @"Local\HCMcp.DialogContext." + target;
+        private static string Name(string target) => @"Local\TriviBIM.DialogContext." + target;
 
         public void Dispose() { _view.Dispose(); _map.Dispose(); }
     }

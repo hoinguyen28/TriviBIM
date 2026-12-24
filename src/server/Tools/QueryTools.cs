@@ -4,7 +4,7 @@ using ModelContextProtocol.Server;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
 
     [McpServerToolType, Toolset("query")]
@@ -83,7 +83,7 @@ namespace HCMcp.Server
                 };
                 if (phaseId.HasValue) request["phaseId"] = phaseId.Value;
                 if (viewIds != null) request["viewIds"] = new JArray(viewIds);
-                HCMcp.Plugin.Survey.SurveyOptions.Parse(request);
+                TriviBIM.Plugin.Survey.SurveyOptions.Parse(request);
                 var result = await ToolGateway.SendToRevit("survey_change_impact", request);
                 return JsonConvert.SerializeObject(result, Formatting.Indented);
             }

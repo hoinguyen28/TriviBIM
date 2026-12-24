@@ -6,7 +6,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class CreateFilledRegionHandler : IRevitCommand
     {
@@ -106,7 +106,7 @@ namespace HCMcp.Plugin.Handlers
             FilledRegion filledRegion = null;
             double areaM2 = 0;
 
-            using (var tx = new Transaction(doc, "HCMcp: create filled region"))
+            using (var tx = new Transaction(doc, "TriviBIM: create filled region"))
             {
                 tx.Start();
                 try

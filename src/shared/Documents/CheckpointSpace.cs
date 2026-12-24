@@ -3,7 +3,7 @@ using System.ComponentModel;
 using System.IO;
 using System.Runtime.InteropServices;
 
-namespace HCMcp.Plugin.Documents
+namespace TriviBIM.Plugin.Documents
 {
     public static class CheckpointSpace
     {

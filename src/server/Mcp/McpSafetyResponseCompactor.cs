@@ -5,7 +5,7 @@ using ModelContextProtocol.Protocol;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     internal static class McpSafetyResponseCompactor
     {
@@ -20,8 +20,8 @@ namespace HCMcp.Server
             bool Fits() => Encoding.UTF8.GetByteCount(RuntimeToolFilter.Serialize(Result())) <= limit;
             if (Fits()) return Result();
 
-            if (data["_task"] is JObject task) data["_task"] = HCMcp.Scripting.ScriptTelemetry.BoundTask(task, compact: true);
-            if (data["_script"] is JObject script) data["_script"] = HCMcp.Scripting.ScriptTelemetry.BoundScript(script, compact: true);
+            if (data["_task"] is JObject task) data["_task"] = TriviBIM.Scripting.ScriptTelemetry.BoundTask(task, compact: true);
+            if (data["_script"] is JObject script) data["_script"] = TriviBIM.Scripting.ScriptTelemetry.BoundScript(script, compact: true);
             data.Remove("task_contract_hint");
 
             var failure = data["_failure"] as JObject;

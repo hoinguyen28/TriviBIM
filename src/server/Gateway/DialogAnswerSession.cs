@@ -1,7 +1,7 @@
 using Newtonsoft.Json.Linq;
-using HCMcp.Failures;
+using TriviBIM.Failures;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     // All production access is under ToolGateway's connection lock. A declaration belongs
     // to one binding generation, not just a PID that Windows can reuse after restart.

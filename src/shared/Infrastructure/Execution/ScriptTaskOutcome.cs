@@ -1,6 +1,6 @@
-using HCMcp.Scripting;
+using TriviBIM.Scripting;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     /// <summary>
     /// Script-only task truth table. Does not commit, roll back or modify native receipts.

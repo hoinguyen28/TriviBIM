@@ -7,7 +7,7 @@ using System.Text;
 using System.Threading;
 using Newtonsoft.Json;
 
-namespace HCMcp.Plugin.Documents
+namespace TriviBIM.Plugin.Documents
 {
     public sealed class CheckpointSource
     {
@@ -72,7 +72,7 @@ namespace HCMcp.Plugin.Documents
         {
             string name;
             using (var sha = SHA256.Create())
-                name = "Local\\HCMcp.CheckpointIndex." + BitConverter.ToString(
+                name = "Local\\TriviBIM.CheckpointIndex." + BitConverter.ToString(
                     sha.ComputeHash(Encoding.UTF8.GetBytes(path.ToUpperInvariant()))).Replace("-", "");
             using (var mutex = new Mutex(false, name))
             {

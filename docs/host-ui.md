@@ -1,23 +1,23 @@
 # Revit Host UI: Ribbon, Toasts, History, and Reports
 
-`hcmcp` ships an in-process WPF interface inside Autodesk Revit 2022-2027 so engineers can see what an agent did, inspect issues, and jump straight to model elements without staring at the chat window.
+`trivibim` ships an in-process WPF interface inside Autodesk Revit 2022-2027 so engineers can see what an agent did, inspect issues, and jump straight to model elements without staring at the chat window.
 
 ## Ribbon Controls
 
-Open **Add-Ins -> HCMcp** in Revit:
+Open **Add-Ins -> TriviBIM** in Revit:
 
 - **MCP: ON / OFF** - start or stop the local transport listener (`autoStartTransport` remembers your choice across restarts).
 - **History** - search past tool calls in the session and review **Issues** (recorded warnings, errors, and failure decisions).
 - **Reports** - open agent-submitted task reports with clickable `revit:` links that select elements or open views.
 - **Toast** - toggle live completion notifications (on by default).
-- **Language** (in the ribbon slide-out) - opens **Settings -> General -> Language** to switch among 15 supported UI languages (`HCMCP_UI_LANGUAGE` overrides). Tool names and wire payloads always stay English. See [localization.md](localization.md).
+- **Language** (in the ribbon slide-out) - opens **Settings -> General -> Language** to switch among 15 supported UI languages (`TRIVIBIM_UI_LANGUAGE` overrides). Tool names and wire payloads always stay English. See [localization.md](localization.md).
 
 ## Activity Toasts
 
 Activity toasts report completed tool calls without interrupting work with modal dialogs:
 
 - **Free users from watching the chat:** see completed calls while focusing on Revit or another application.
-- **Support multitasking:** track parallel sessions across multiple Revit instances (`hcmcp 2026 | Claude`; the owning Revit PID fades in on hover).
+- **Support multitasking:** track parallel sessions across multiple Revit instances (`trivibim 2026 | Claude`; the owning Revit PID fades in on hover).
 - **Clear scope:** a toast reports a tool result, **not progress inside a running tool or completion of the entire task**. Notifications wait while Revit is minimized or blocked by a modal dialog, and do not replace reviewing the agent's work.
 
 Each card shows the gateway, Revit year, latest agent name, latest tool, and `Success / Failed / Capture / Report` counts. A capture preview stays visible on the card for at least 5 seconds.
@@ -28,9 +28,9 @@ Each card shows the gateway, Revit year, latest agent name, latest tool, and `Su
 
 ## Agent Reports Window
 
-`revit_report_task_result` (in `meta`) lets an agent submit one concise summary when a job finishes, fails, or is cancelled. Revit shows a summary toast and adds the report to the **Reports** window with clickable element and view links plus the changes `hcmcp` recorded. `revit_show_report` opens the window on a specific report when requested.
+`revit_report_task_result` (in `meta`) lets an agent submit one concise summary when a job finishes, fails, or is cancelled. Revit shows a summary toast and adds the report to the **Reports** window with clickable element and view links plus the changes `trivibim` recorded. `revit_show_report` opens the window on a specific report when requested.
 
-<img src="images/agent-reports-demo.gif" alt="Agent tagging doors in Revit through hcmcp and sending a clickable report to the Reports window" width="720" />
+<img src="images/agent-reports-demo.gif" alt="Agent tagging doors in Revit through trivibim and sending a clickable report to the Reports window" width="720" />
 
 *Revit 2026 with Autodesk sample models. The agent run is sped up.*
 
@@ -39,5 +39,5 @@ Full link syntax, limits, retention, and storage details: [agent-reports.md](age
 ## History, Issues, and Settings
 
 - **History -> Activities:** lists calls grouped into bursts (5 minutes or one session). A `revit_batch_execute` row expands into its sub-commands. Each call shows WHAT (the tool's description), INPUT (highlighted C# for `send_code`, typed parameters, baked-tool and batch views), RUN (status, duration, estimated tokens, input and output sizes) and OUTPUT (highlighted JSON, a Table view for row arrays, the local spill receipt). **Re-run** runs a call again and shows what changed. Arguments and output are sanitized; History opens spill files only from the local spill folder.
-- **History -> Issues:** displays incidents recorded in the local SQLite failure ledger (`%LOCALAPPDATA%\HC\HCMcp\failures\ledger.db`), lets you review warnings/errors, and offers **Reset** (backs up to `failures\backups\` before clearing). See [controlled-failures.md](controlled-failures.md).
+- **History -> Issues:** displays incidents recorded in the local SQLite failure ledger (`%LOCALAPPDATA%\Hoi\TriviBIM\failures\ledger.db`), lets you review warnings/errors, and offers **Reset** (backs up to `failures\backups\` before clearing). See [controlled-failures.md](controlled-failures.md).
 - **Settings:** configures warning policy (`rollback` vs `accept-and-log` with **Apply / Discard**), `send_code` journal retention (`1h` to `14d`), toast preferences (glass opacity 50-100%), and UI language. **Experimental -> Preview changes as images** turns on `revit_preview_changes`; restart the MCP client to apply. See [configuration.md](configuration.md).

@@ -5,7 +5,7 @@ using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class RenumberSheetsHandler : IRevitCommand
     {
@@ -261,7 +261,7 @@ namespace HCMcp.Plugin.Handlers
             }
 
             // 4. Executing changes using a safe two-pass rename strategy (handles swaps cleanly)
-            using (var tx = new Transaction(doc, "HCMcp: renumber sheets"))
+            using (var tx = new Transaction(doc, "TriviBIM: renumber sheets"))
             {
                 tx.Start();
                 try

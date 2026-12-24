@@ -1,7 +1,7 @@
 using System;
-using HCMcp.Plugin.Reports.Model;
+using TriviBIM.Plugin.Reports.Model;
 
-namespace HCMcp.Plugin.Reports.Presentation
+namespace TriviBIM.Plugin.Reports.Presentation
 {
     public sealed class ActiveDocumentIdentity
     {

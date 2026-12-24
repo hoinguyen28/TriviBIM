@@ -2,7 +2,7 @@ using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 
-namespace HCMcp.Plugin.Commands
+namespace TriviBIM.Plugin.Commands
 {
     [Transaction(TransactionMode.Manual)]
     public class ShowBakeInboxCommand : IExternalCommand

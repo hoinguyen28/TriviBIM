@@ -2,7 +2,7 @@ using System;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.ToolBaker
+namespace TriviBIM.Plugin.ToolBaker
 {
     public static class BakedToolParameterDefaults
     {

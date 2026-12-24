@@ -8,7 +8,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class UnloadFamilyHandler : IRevitCommand
     {
@@ -160,7 +160,7 @@ namespace HCMcp.Plugin.Handlers
             int actuallyRemovedTypes = typesRemoved;
             try
             {
-                using (var tx = new Transaction(doc, "HCMcp: unload family"))
+                using (var tx = new Transaction(doc, "TriviBIM: unload family"))
                 {
                     tx.Start();
 

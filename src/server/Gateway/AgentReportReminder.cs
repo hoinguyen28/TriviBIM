@@ -4,7 +4,7 @@ using System.Linq;
 using System.Threading;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     /// <summary>
     /// Reminds the agent to send a report: every response that changed the model carries <c>_report</c> until a report

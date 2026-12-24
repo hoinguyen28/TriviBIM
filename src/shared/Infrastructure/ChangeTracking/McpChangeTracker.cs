@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Events;
 using Newtonsoft.Json.Linq;
-using HCMcp.Plugin.Reports.Changes;
-using HCMcp.Plugin.Reports.Model;
+using TriviBIM.Plugin.Reports.Changes;
+using TriviBIM.Plugin.Reports.Model;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     /// <summary>One UI-thread subscription per shell. Events outside a synchronous MCP scope are ignored.</summary>
     public static class McpChangeTracker

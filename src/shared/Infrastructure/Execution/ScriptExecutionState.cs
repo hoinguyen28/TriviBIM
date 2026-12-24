@@ -1,9 +1,9 @@
 using System;
 using System.Diagnostics;
 using Newtonsoft.Json.Linq;
-using HCMcp.Scripting;
+using TriviBIM.Scripting;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     /// <summary>Host-owned execution facts. Task normalization runs after native completion, never before it.</summary>
     internal sealed class ScriptExecutionState

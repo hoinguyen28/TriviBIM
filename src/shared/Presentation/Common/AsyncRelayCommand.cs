@@ -2,7 +2,7 @@ using System;
 using System.Threading.Tasks;
 using System.Windows.Input;
 
-namespace HCMcp.Plugin.Presentation
+namespace TriviBIM.Plugin.Presentation
 {
     public sealed class AsyncRelayCommand : ObservableObject, ICommand
     {

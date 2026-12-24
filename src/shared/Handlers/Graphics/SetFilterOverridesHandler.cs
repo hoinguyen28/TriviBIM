@@ -7,7 +7,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class SetFilterOverridesHandler : IRevitCommand
     {
@@ -156,7 +156,7 @@ namespace HCMcp.Plugin.Handlers
 
             var overridesSet = new List<string>();
 
-            using (var tx = new Transaction(doc, "HCMcp: set filter overrides"))
+            using (var tx = new Transaction(doc, "TriviBIM: set filter overrides"))
             {
                 tx.Start();
                 try

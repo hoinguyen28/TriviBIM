@@ -1,7 +1,7 @@
 using System;
-using HCMcp.Plugin.Handlers;
+using TriviBIM.Plugin.Handlers;
 
-namespace HCMcp.Plugin.Documents
+namespace TriviBIM.Plugin.Documents
 {
     public static class DocumentModeClassifier
     {

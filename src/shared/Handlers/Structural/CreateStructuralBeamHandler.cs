@@ -5,7 +5,7 @@ using Autodesk.Revit.DB.Structure;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class CreateStructuralBeamHandler : IRevitCommand
     {
@@ -53,7 +53,7 @@ namespace HCMcp.Plugin.Handlers
                 _ => StructuralType.Beam
             };
 
-            using (var tx = new Transaction(doc, "HCMcp: Create structural beam"))
+            using (var tx = new Transaction(doc, "TriviBIM: Create structural beam"))
             {
                 tx.Start();
                 try

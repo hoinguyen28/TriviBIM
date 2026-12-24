@@ -3,7 +3,7 @@ using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class SetViewScaleHandler : IRevitCommand
     {
@@ -28,7 +28,7 @@ namespace HCMcp.Plugin.Handlers
             if (view == null) return CommandResult.Fail("Could not resolve view.");
             if (view.IsTemplate) return CommandResult.Fail("Cannot modify a view template.");
 
-            using (var tx = new Transaction(doc, "HCMcp: Set view scale"))
+            using (var tx = new Transaction(doc, "TriviBIM: Set view scale"))
             {
                 tx.Start();
                 try

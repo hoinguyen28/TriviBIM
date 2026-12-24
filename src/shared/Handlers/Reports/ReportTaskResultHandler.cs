@@ -2,12 +2,12 @@ using System;
 using System.IO;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
-using HCMcp.Plugin.Reports.Binding;
-using HCMcp.Plugin.Reports.Changes;
-using HCMcp.Plugin.Reports.Model;
-using HCMcp.Plugin.Reports.Revit;
+using TriviBIM.Plugin.Reports.Binding;
+using TriviBIM.Plugin.Reports.Changes;
+using TriviBIM.Plugin.Reports.Model;
+using TriviBIM.Plugin.Reports.Revit;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public sealed class ReportTaskResultHandler : IRevitCommand
     {
@@ -59,7 +59,7 @@ namespace HCMcp.Plugin.Handlers
             catch (IOException ex) { return CommandResult.Fail("REPORT_SAVE_FAILED: " + ex.Message + "; resend with the same task_id."); }
             catch (UnauthorizedAccessException ex) { return CommandResult.Fail("REPORT_SAVE_FAILED: " + ex.Message + "; resend with the same task_id."); }
 
-            var config = HCMcpConfig.LoadReadOnly();
+            var config = TriviBIMConfig.LoadReadOnly();
             var toastShown = config.EnableToastOrDefault && !Views.Toast.ToastSnooze.IsActive(config);
             return CommandResult.Ok(ReportBuilder.CreateResponse(result, result.Saved, toastShown));
         }

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
-namespace HCMcp.Plugin.Presentation
+namespace TriviBIM.Plugin.Presentation
 {
     public abstract class ObservableObject : INotifyPropertyChanged
     {

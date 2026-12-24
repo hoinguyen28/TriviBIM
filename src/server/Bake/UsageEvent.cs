@@ -1,6 +1,6 @@
 using System;
 
-namespace HCMcp.Server.Bake
+namespace TriviBIM.Server.Bake
 {
     public sealed class UsageEvent
     {

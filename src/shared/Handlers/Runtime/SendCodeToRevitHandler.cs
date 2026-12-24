@@ -4,10 +4,10 @@ using System.Linq;
 using System.Reflection;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
-using HCMcp.Scripting;
+using TriviBIM.Scripting;
 using System.Collections.Generic;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class SendCodeToRevitHandler : IRevitCommand
     {

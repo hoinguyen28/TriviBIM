@@ -2,7 +2,7 @@
 using System.Threading.Tasks;
 using ModelContextProtocol.Server;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     /// <summary>Reads the Revit API of the running Revit. Kept apart from SendCodeTools so --read-only and --disable-send-code keep it.</summary>
     [McpServerToolType, Toolset("meta")]

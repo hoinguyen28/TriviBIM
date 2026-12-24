@@ -4,7 +4,7 @@ using System.IO;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     public static class SendCodeJournal
     {
@@ -12,11 +12,11 @@ namespace HCMcp.Plugin
         public static string LocalAppDataOverride { get; set; }
 
         private static string RootDir =>
-            LocalAppDataOverride ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HC", "HCMcp");
+            LocalAppDataOverride ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Hoi", "TriviBIM");
 
         public static string JournalPath => Path.Combine(RootDir, "send-code-journal.jsonl");
 
-        public static void RunMaintenance(HCMcpConfig config, DateTimeOffset? now = null)
+        public static void RunMaintenance(TriviBIMConfig config, DateTimeOffset? now = null)
         {
             try
             {
@@ -34,12 +34,12 @@ namespace HCMcp.Plugin
         }
 
         public static bool TryAppend(
-            HCMcpConfig config, string sessionId, string rawCode, bool success, long durationMs,
+            TriviBIMConfig config, string sessionId, string rawCode, bool success, long durationMs,
             string error, string resultJson, DateTimeOffset? now = null)
             => TryAppendWithReceipt(config, sessionId, rawCode, success, durationMs, error, resultJson, null, now);
 
         internal static bool TryAppendWithReceipt(
-            HCMcpConfig config,
+            TriviBIMConfig config,
             string sessionId,
             string rawCode,
             bool success,
@@ -58,7 +58,7 @@ namespace HCMcp.Plugin
         }
 
         private static bool AppendUnderLock(
-            HCMcpConfig config, string sessionId, string rawCode, bool success,
+            TriviBIMConfig config, string sessionId, string rawCode, bool success,
             long durationMs, string error, string resultJson, DateTimeOffset? now, JObject receipt)
         {
             var utc = now ?? DateTimeOffset.UtcNow;
@@ -92,7 +92,7 @@ namespace HCMcp.Plugin
             try
             {
                 var logged = JObject.FromObject(entry);
-                logged.Merge(HCMcp.Scripting.ScriptTelemetry.LogFields(receipt));
+                logged.Merge(TriviBIM.Scripting.ScriptTelemetry.LogFields(receipt));
                 var line = logged.ToString(Formatting.None);
                 BoundedLogFile.AppendUnderLock(JournalPath, line, "send-code-journal", now: utc);
                 return true;

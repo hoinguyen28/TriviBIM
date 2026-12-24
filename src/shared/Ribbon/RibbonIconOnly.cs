@@ -2,7 +2,7 @@ using System;
 using System.Collections;
 using System.Reflection;
 
-namespace HCMcp.Plugin.Ribbon
+namespace TriviBIM.Plugin.Ribbon
 {
     /// <summary>Optional adapter to the host ribbon implementation, without a build-time UI-framework dependency.</summary>
     internal static class RibbonIconOnly

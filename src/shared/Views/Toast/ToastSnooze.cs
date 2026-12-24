@@ -1,11 +1,11 @@
 using System;
 using System.Globalization;
 
-namespace HCMcp.Plugin.Views.Toast
+namespace TriviBIM.Plugin.Views.Toast
 {
     /// <summary>
     /// "Pause for today": activity toasts stay silent in every Revit on this machine until the next local midnight.
-    /// The pause is the local date saved in hcmcp.config.json (toastSnoozedDate), read on each check, so a pause
+    /// The pause is the local date saved in trivibim.config.json (toastSnoozedDate), read on each check, so a pause
     /// set in one Revit applies to the others without a timer.
     /// </summary>
     internal static class ToastSnooze
@@ -18,9 +18,9 @@ namespace HCMcp.Plugin.Views.Toast
         /// <summary>Test hook for the local clock.</summary>
         internal static Func<DateTime> Now { get; set; } = () => DateTime.Now;
 
-        public static bool IsActive() => IsActive(HCMcpConfig.LoadReadOnly());
+        public static bool IsActive() => IsActive(TriviBIMConfig.LoadReadOnly());
 
-        public static bool IsActive(HCMcpConfig config) => IsActive(config?.ToastSnoozedDate, Now());
+        public static bool IsActive(TriviBIMConfig config) => IsActive(config?.ToastSnoozedDate, Now());
 
         public static bool IsActive(string snoozedDate, DateTime now) =>
             DateTime.TryParseExact(snoozedDate, DateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
@@ -45,7 +45,7 @@ namespace HCMcp.Plugin.Views.Toast
 
         private static bool Save(string date, out string error)
         {
-            var saved = HCMcpConfig.TrySaveToastSnoozedDate(date, out error);
+            var saved = TriviBIMConfig.TrySaveToastSnoozedDate(date, out error);
             try { Changed?.Invoke(); } catch { }
             return saved;
         }

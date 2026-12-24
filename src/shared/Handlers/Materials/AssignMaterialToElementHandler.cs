@@ -6,7 +6,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class AssignMaterialToElementHandler : IRevitCommand
     {
@@ -161,7 +161,7 @@ namespace HCMcp.Plugin.Handlers
             var results = new List<object>();
             var duplicatedTypes = new Dictionary<long, HostObjAttributes>();
 
-            using (var tx = new Transaction(doc, "HCMcp: assign material"))
+            using (var tx = new Transaction(doc, "TriviBIM: assign material"))
             {
                 tx.Start();
                 try

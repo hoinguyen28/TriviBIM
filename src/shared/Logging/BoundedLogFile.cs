@@ -6,7 +6,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     /// <summary>Generated log files only. Append, rotation and retention share one process-wide file mutex.</summary>
     public static class BoundedLogFile
@@ -25,7 +25,7 @@ namespace HCMcp.Plugin
             var full = Path.GetFullPath(path);
             var windows = Path.DirectorySeparatorChar == '\\';
             if (windows) full = full.ToUpperInvariant();
-            return (windows ? @"Local\" : "") + "HCMcp.Log." + BakeRedactor.HashBody(full);
+            return (windows ? @"Local\" : "") + "TriviBIM.Log." + BakeRedactor.HashBody(full);
         }
 
         public static T WithLock<T>(string path, Func<T> action, int timeoutMilliseconds = 2000)

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace HCMcp.Plugin.Reports.Model
+namespace TriviBIM.Plugin.Reports.Model
 {
     public enum ReportParseMode
     {

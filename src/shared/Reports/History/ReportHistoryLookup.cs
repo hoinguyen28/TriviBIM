@@ -6,7 +6,7 @@ using Microsoft.Data.Sqlite;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Reports.History
+namespace TriviBIM.Plugin.Reports.History
 {
     /// <summary>Exact, read-only joins of report capture references to gateway-owned SQLite History.</summary>
     public sealed class ReportHistoryLookup
@@ -15,7 +15,7 @@ namespace HCMcp.Plugin.Reports.History
         private const int MaxJsonDepth = 32;
         private readonly string _root;
         public ReportHistoryLookup(string dataRoot = null) => _root = dataRoot ?? Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HC", "HCMcp");
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Hoi", "TriviBIM");
 
         public JObject Read(string reportId, int callOffset = 0, int elementOffset = 0, int callLimit = 5, int elementLimit = 10)
         {

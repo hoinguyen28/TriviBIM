@@ -4,7 +4,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     /// <summary>
     /// Centralized, host-free filesystem path policy for export, workflow, and caller-supplied
@@ -13,7 +13,7 @@ namespace HCMcp.Plugin
     /// such as SaveAsPathPolicy or MeshShapeFile enforces stricter rules), blocks symlink/junction
     /// traversal (including dangling links), resolves canonical paths via GetFinalPathNameByHandleW
     /// (expanding subst drives and Windows 8.3 short names) before checking protected
-    /// HC/Revit/Windows/MCP-client directories, and enforces expected file extensions.
+    /// Hoi/Revit/Windows/MCP-client directories, and enforces expected file extensions.
     /// </summary>
     public static class ExportPathPolicy
     {
@@ -195,9 +195,9 @@ namespace HCMcp.Plugin
 
             if (!string.IsNullOrEmpty(localAppData))
             {
-                AddRoot(roots, Path.Combine(localAppData, "HC"));
+                AddRoot(roots, Path.Combine(localAppData, "Hoi"));
                 AddRoot(roots, Path.Combine(localAppData, "Claude-Data"));
-                AddRoot(roots, Path.Combine(localAppData, "HCMcp"));
+                AddRoot(roots, Path.Combine(localAppData, "TriviBIM"));
             }
 
             if (!string.IsNullOrEmpty(appData))
@@ -390,7 +390,7 @@ namespace HCMcp.Plugin
                 if (string.Equals(normalizedTarget, normalizedRoot, StringComparison.OrdinalIgnoreCase)
                     || PathAllowlist.IsUnderRoot(canonical, normalizedRoot))
                 {
-                    return $"{name} cannot write inside a protected system, Revit add-in, Startup, MCP client, or HC configuration directory.";
+                    return $"{name} cannot write inside a protected system, Revit add-in, Startup, MCP client, or Hoi configuration directory.";
                 }
             }
 

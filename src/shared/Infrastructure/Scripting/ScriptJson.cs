@@ -5,7 +5,7 @@ using System.Linq;
 using System.Numerics;
 using System.Text;
 
-namespace HCMcp.Scripting
+namespace TriviBIM.Scripting
 {
     public sealed class ScriptJsonDocument
     {

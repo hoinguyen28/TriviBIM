@@ -7,7 +7,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class AutoCreateRoomsFromWallsHandler : IRevitCommand
     {
@@ -110,7 +110,7 @@ namespace HCMcp.Plugin.Handlers
 
             // Plan topology may update Revit's cached topology. Keep it and room
             // placement in one transaction; dry-run rolls the calculation back.
-            using (var tx = new Transaction(doc, "HCMcp: Auto Create Rooms From Walls"))
+            using (var tx = new Transaction(doc, "TriviBIM: Auto Create Rooms From Walls"))
             {
                 try
                 {

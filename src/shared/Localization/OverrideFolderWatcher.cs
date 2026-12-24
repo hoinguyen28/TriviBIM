@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using System.Threading;
 
-namespace HCMcp.Plugin.Localization
+namespace TriviBIM.Plugin.Localization
 {
     /// <summary>
     /// Watches the per-user override folder for changes to the two files that can

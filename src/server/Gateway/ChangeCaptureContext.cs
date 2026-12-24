@@ -3,7 +3,7 @@ using System.Threading;
 using Newtonsoft.Json.Linq;
 using System.Linq;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     // A mutable holder created by the request filter survives awaits and stays isolated per MCP call.
     internal sealed class ChangeCaptureContext : IDisposable

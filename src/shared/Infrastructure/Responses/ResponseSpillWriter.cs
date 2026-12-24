@@ -11,7 +11,7 @@ using Microsoft.Data.Sqlite;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     public enum ResponseSpillFormat
     {
@@ -54,7 +54,7 @@ namespace HCMcp.Plugin
         /// A spill file is the only full copy of an output the agent got a preview of, so it is kept at
         /// least this long. The time is a setting (<c>spillRetentionHours</c>); this is the fallback.
         /// </summary>
-        public static readonly TimeSpan DefaultRetention = TimeSpan.FromHours(HCMcpConfig.DefaultSpillRetentionHours);
+        public static readonly TimeSpan DefaultRetention = TimeSpan.FromHours(TriviBIMConfig.DefaultSpillRetentionHours);
 
         private static readonly UTF8Encoding Utf8NoBom = new UTF8Encoding(false);
         private readonly string _directory;
@@ -78,10 +78,10 @@ namespace HCMcp.Plugin
         }
 
         /// <summary>Writer in the product spill folder, keeping files for the configured retention time.</summary>
-        public static ResponseSpillWriter ForConfig(HCMcpConfig config)
+        public static ResponseSpillWriter ForConfig(TriviBIMConfig config)
         {
             return new ResponseSpillWriter(DefaultDirectory(),
-                TimeSpan.FromHours((config ?? new HCMcpConfig()).SpillRetentionHoursOrDefault));
+                TimeSpan.FromHours((config ?? new TriviBIMConfig()).SpillRetentionHoursOrDefault));
         }
 
         /// <summary>How long a spill file is kept after it is written.</summary>
@@ -91,7 +91,7 @@ namespace HCMcp.Plugin
         {
             return System.IO.Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "HC", "HCMcp",
+                "Hoi", "TriviBIM",
                 "spill");
         }
 

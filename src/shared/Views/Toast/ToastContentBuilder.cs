@@ -2,10 +2,10 @@ using System;
 using System.IO;
 using System.Linq;
 using Newtonsoft.Json.Linq;
-using HCMcp.Plugin;
-using HCMcp.Plugin.Localization;
+using TriviBIM.Plugin;
+using TriviBIM.Plugin.Localization;
 
-namespace HCMcp.Plugin.Views.Toast
+namespace TriviBIM.Plugin.Views.Toast
 {
     /// <summary>
     /// Builds human-readable toast copy from MCP call data (richer than session-log Summary).
@@ -32,7 +32,7 @@ namespace HCMcp.Plugin.Views.Toast
                 : BuildFailureContent(toolName, errorMessage, toolDescription);
             JObject receipt = null;
             try { receipt = JObject.Parse(resultJson ?? "{}"); } catch { }
-            var scriptLabel = HCMcp.Scripting.ScriptPresentation.Label(receipt?["_script"] as JObject, receipt?["_operation"] as JObject, key => L.T(key));
+            var scriptLabel = TriviBIM.Scripting.ScriptPresentation.Label(receipt?["_script"] as JObject, receipt?["_operation"] as JObject, key => L.T(key));
 
             var title = success && toolName == ReportToolName ? L.T("toast.report.title") : ToolNameFormatter.Format(toolName);
 

@@ -8,7 +8,7 @@ using Autodesk.Revit.DB.Plumbing;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     /// <summary>
     /// set_system_classification — Add MEP elements to an existing duct/piping system,
@@ -182,7 +182,7 @@ namespace HCMcp.Plugin.Handlers
             var alreadyMember = new List<string>();
             var failed = new List<object>();
 
-            using (var tx = new Transaction(doc, "HCMcp: set system classification"))
+            using (var tx = new Transaction(doc, "TriviBIM: set system classification"))
             {
                 tx.Start();
 

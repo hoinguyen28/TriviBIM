@@ -1,10 +1,10 @@
 using System;
 using System.Threading.Tasks;
 using ModelContextProtocol.Server;
-using HCMcp.Plugin;
-using HCMcp.Plugin.Reports.Model;
+using TriviBIM.Plugin;
+using TriviBIM.Plugin.Reports.Model;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     [McpServerToolType, Toolset("meta")]
     public class ReportTools
@@ -14,7 +14,7 @@ namespace HCMcp.Server
         {
             try
             {
-                return new HCMcp.Plugin.Reports.History.ReportHistoryLookup().Read(report_id, call_offset, element_offset, call_limit, element_limit).ToString(Newtonsoft.Json.Formatting.None);
+                return new TriviBIM.Plugin.Reports.History.ReportHistoryLookup().Read(report_id, call_offset, element_offset, call_limit, element_limit).ToString(Newtonsoft.Json.Formatting.None);
             }
             catch (Exception ex) { return $"Error: {ErrorSanitizer.Sanitize(ex.Message)}"; }
         }

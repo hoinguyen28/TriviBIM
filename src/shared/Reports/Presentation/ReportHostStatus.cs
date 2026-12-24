@@ -1,6 +1,6 @@
 using System;
 
-namespace HCMcp.Plugin.Reports.Presentation
+namespace TriviBIM.Plugin.Reports.Presentation
 {
     public sealed class ReportHostStatus
     {

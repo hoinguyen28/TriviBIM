@@ -4,7 +4,7 @@ using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class CreatePlaceholderSheetHandler : IRevitCommand
     {
@@ -53,7 +53,7 @@ namespace HCMcp.Plugin.Handlers
             if (sheetNumberExists)
                 return CommandResult.Fail($"Sheet with number '{sheetNumber}' already exists.");
 
-            using (var tx = new Transaction(doc, "HCMcp: create placeholder sheet"))
+            using (var tx = new Transaction(doc, "TriviBIM: create placeholder sheet"))
             {
                 tx.Start();
                 try

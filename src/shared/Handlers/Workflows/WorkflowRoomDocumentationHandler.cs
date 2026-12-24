@@ -8,7 +8,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class WorkflowRoomDocumentationHandler : IRevitCommand
     {
@@ -111,10 +111,10 @@ namespace HCMcp.Plugin.Handlers
             }
 
             var statusText = "succeeded";
-            using (var group = new TransactionGroup(doc, "HCMcp: workflow room documentation"))
+            using (var group = new TransactionGroup(doc, "TriviBIM: workflow room documentation"))
             {
                 group.Start();
-                using (var tx = new Transaction(doc, "HCMcp: room documentation"))
+                using (var tx = new Transaction(doc, "TriviBIM: room documentation"))
                 {
                     tx.Start();
                     try
@@ -336,7 +336,7 @@ namespace HCMcp.Plugin.Handlers
             schedule.Name = WorkflowSupport.UniqueName(
                 doc,
                 new FilteredElementCollector(doc).OfClass(typeof(ViewSchedule)).Cast<Element>(),
-                "HCMcp Room Finish Schedule");
+                "TriviBIM Room Finish Schedule");
 
             foreach (var fieldName in new[] { "Number", "Name", "Level", "Base Finish", "Floor Finish", "Ceiling Finish", "Wall Finish" })
                 TryAddScheduleField(schedule, fieldName);

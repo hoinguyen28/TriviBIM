@@ -5,7 +5,7 @@ using Autodesk.Revit.DB.Structure;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class CreateLightingFixtureHandler : IRevitCommand
     {
@@ -146,7 +146,7 @@ namespace HCMcp.Plugin.Handlers
             if (level == null)
                 return CommandResult.Fail("No level found in the project.");
 
-            using (var tx = new Transaction(doc, "HCMcp: create lighting fixture"))
+            using (var tx = new Transaction(doc, "TriviBIM: create lighting fixture"))
             {
                 tx.Start();
                 try

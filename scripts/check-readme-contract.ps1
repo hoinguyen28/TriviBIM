@@ -185,9 +185,9 @@ foreach ($langFile in $contract.requiredLanguages) {
 
     # DOC-FAM-01 (all 5 family repos present)
     foreach ($fam in $contract.familyRepos) {
-        $expectedUrl = "https://github.com/hc/$fam"
+        $expectedUrl = "https://github.com/hoi/$fam"
         if ($rawText -notlike "*$expectedUrl*") {
-            Add-Violation 'DOC-FAM-01' $langFile "Missing hc family link: $expectedUrl"
+            Add-Violation 'DOC-FAM-01' $langFile "Missing hoi family link: $expectedUrl"
         }
     }
 }

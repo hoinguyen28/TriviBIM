@@ -2,13 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
-using HCMcp.Plugin.Localization;
-using HCMcp.Plugin.Presentation;
-using HCMcp.Plugin.Presentation.Settings;
+using TriviBIM.Plugin.Localization;
+using TriviBIM.Plugin.Presentation;
+using TriviBIM.Plugin.Presentation.Settings;
 using System.Windows.Input;
-using CatalogStatus = HCMcp.ToolCatalog.ToolCatalogStatus;
+using CatalogStatus = TriviBIM.ToolCatalog.ToolCatalogStatus;
 
-namespace HCMcp.Plugin.Views.Settings
+namespace TriviBIM.Plugin.Views.Settings
 {
     /// <summary>Read-only projection of the current server catalog plus baked metadata.</summary>
     public sealed class ToolsViewModel : ObservableObject, ISettingsToolsPresentation

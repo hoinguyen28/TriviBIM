@@ -1,14 +1,14 @@
 using System.Threading.Tasks;
-using HCMcp.Plugin;
+using TriviBIM.Plugin;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     partial class Program
     {
-        private static async Task RunStdio(HCMcpConfig config)
+        private static async Task RunStdio(TriviBIMConfig config)
         {
             var enabled = ToolsetFilter.Resolve(config);
             var builder = Host.CreateApplicationBuilder();

@@ -4,7 +4,7 @@ using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class CreateSheetHandler : IRevitCommand
     {
@@ -98,7 +98,7 @@ namespace HCMcp.Plugin.Handlers
 
             var titleBlockId = targetSymbol != null ? targetSymbol.Id : ElementId.InvalidElementId;
 
-            using (var tx = new Transaction(doc, "HCMcp: create sheet"))
+            using (var tx = new Transaction(doc, "TriviBIM: create sheet"))
             {
                 tx.Start();
                 try

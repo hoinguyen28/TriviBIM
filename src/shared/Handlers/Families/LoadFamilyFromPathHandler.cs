@@ -6,7 +6,7 @@ using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     /// <summary>
     /// Loads an .rfa family file from disk into the active Revit document.
@@ -80,9 +80,9 @@ namespace HCMcp.Plugin.Handlers
                 });
             }
 
-            var loadOptions = new HCMcpFamilyLoadOptions(overwriteExisting, overwriteParameterValues);
+            var loadOptions = new TriviBIMFamilyLoadOptions(overwriteExisting, overwriteParameterValues);
 
-            using (var tx = new Transaction(doc, "HCMcp: load family"))
+            using (var tx = new Transaction(doc, "TriviBIM: load family"))
             {
                 try
                 {
@@ -198,14 +198,14 @@ namespace HCMcp.Plugin.Handlers
         /// IFamilyLoadOptions implementation that controls behavior when a family
         /// or shared family with the same name is already present in the document.
         /// </summary>
-        private class HCMcpFamilyLoadOptions : IFamilyLoadOptions
+        private class TriviBIMFamilyLoadOptions : IFamilyLoadOptions
         {
             private readonly bool _overwriteExisting;
             private readonly bool _overwriteParameterValues;
 
             public bool FamilyWasFound { get; private set; }
 
-            public HCMcpFamilyLoadOptions(bool overwriteExisting, bool overwriteParameterValues)
+            public TriviBIMFamilyLoadOptions(bool overwriteExisting, bool overwriteParameterValues)
             {
                 _overwriteExisting = overwriteExisting;
                 _overwriteParameterValues = overwriteParameterValues;

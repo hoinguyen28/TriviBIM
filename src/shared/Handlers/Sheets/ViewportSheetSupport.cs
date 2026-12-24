@@ -4,7 +4,7 @@ using System.Linq;
 using Autodesk.Revit.DB;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     /// <summary>One viewport's geometry on a sheet, in feet, with the reasons any rectangle is unavailable.</summary>
     internal sealed class ViewportSnapshot

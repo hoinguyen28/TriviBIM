@@ -8,7 +8,7 @@ using System.Text;
 using System.Threading;
 using Newtonsoft.Json;
 
-namespace HCMcp.Plugin.Documents
+namespace TriviBIM.Plugin.Documents
 {
     public sealed class BackupLimitRecord
     {
@@ -34,13 +34,13 @@ namespace HCMcp.Plugin.Documents
 
         public static string DefaultPath => Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "HC", "HCMcp", "documents", "backup-limits.json");
+            "Hoi", "TriviBIM", "documents", "backup-limits.json");
 
         public BackupLimitRegistry(string path = null)
         {
             _path = Path.GetFullPath(path ?? DefaultPath);
             using (var sha = SHA256.Create())
-                _mutexName = "Local\\HCMcp.BackupLimits." + BitConverter.ToString(
+                _mutexName = "Local\\TriviBIM.BackupLimits." + BitConverter.ToString(
                     sha.ComputeHash(Encoding.UTF8.GetBytes(_path.ToUpperInvariant()))).Replace("-", "");
         }
 

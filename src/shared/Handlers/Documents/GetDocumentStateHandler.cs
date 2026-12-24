@@ -5,9 +5,9 @@ using System.Linq;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
-using HCMcp.Plugin.Documents;
+using TriviBIM.Plugin.Documents;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public sealed class GetDocumentStateHandler : IRevitCommand
     {

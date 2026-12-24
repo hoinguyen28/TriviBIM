@@ -1,6 +1,6 @@
 using System;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     // API-free preview check for set_project_base_point, shared with unit tests. Live Revit 2027 (2026-12-10):
     // a dry run moving east/west by 417 km gave no warning, then the real call opened Revit's

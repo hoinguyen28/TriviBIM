@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using Newtonsoft.Json;
 
-namespace HCMcp.Plugin.Reports.Model
+namespace TriviBIM.Plugin.Reports.Model
 {
     public sealed class AgentReport
     {

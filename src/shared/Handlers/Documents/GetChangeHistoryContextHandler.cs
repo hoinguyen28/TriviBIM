@@ -1,6 +1,6 @@
 using Autodesk.Revit.UI;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     // Only the history query asks for this context; ordinary read responses stay unchanged.
     public sealed class GetChangeHistoryContextHandler : IRevitCommand

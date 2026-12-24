@@ -5,7 +5,7 @@ using Autodesk.Revit.DB.Structure;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class CreateAirTerminalHandler : IRevitCommand
     {
@@ -157,7 +157,7 @@ namespace HCMcp.Plugin.Handlers
                     return CommandResult.Fail($"Host element with ID {hostId.Value} not found.");
             }
 
-            using (var tx = new Transaction(doc, "HCMcp: create air terminal"))
+            using (var tx = new Transaction(doc, "TriviBIM: create air terminal"))
             {
                 tx.Start();
                 try

@@ -8,9 +8,9 @@ using System.Threading;
 using Microsoft.Data.Sqlite;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using HCMcp.Plugin;
+using TriviBIM.Plugin;
 
-namespace HCMcp.Server.Memory
+namespace TriviBIM.Server.Memory
 {
     /// <summary>Server-owned local history. Public results are constructed explicitly, never exported DB rows.</summary>
     public sealed class ChangeHistoryStore
@@ -20,7 +20,7 @@ namespace HCMcp.Server.Memory
         public ChangeHistoryTransfer Transfer { get; }
         public ChangeHistoryStore(string dataRoot = null)
         {
-            dataRoot ??= Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HC", "HCMcp");
+            dataRoot ??= Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Hoi", "TriviBIM");
             _projects = Path.Combine(dataRoot, "projects");
             _identities = new HistoryIdentityCatalog(_projects);
             Transfer = new ChangeHistoryTransfer(dataRoot);

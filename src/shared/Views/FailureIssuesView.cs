@@ -9,13 +9,13 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Media;
-using HCMcp.Failures;
-using HCMcp.Plugin.Presentation;
-using HCMcp.Plugin.Presentation.Issues;
-using HCMcp.Plugin.Infrastructure.UI;
-using HCMcp.Plugin.Localization;
+using TriviBIM.Failures;
+using TriviBIM.Plugin.Presentation;
+using TriviBIM.Plugin.Presentation.Issues;
+using TriviBIM.Plugin.Infrastructure.UI;
+using TriviBIM.Plugin.Localization;
 
-namespace HCMcp.Plugin.Views
+namespace TriviBIM.Plugin.Views
 {
     /// <summary>Modeless local ledger review. Native facts arrive through API-thread snapshots.</summary>
     internal sealed class FailureIssuesView : UserControl, IDisposable

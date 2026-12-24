@@ -1,11 +1,11 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-  Remove legacy HC.Rvt v0.3.0-and-earlier plugin installation before upgrading to HCMcp v0.4.0+.
+  Remove legacy Hoi.Rvt v0.3.0-and-earlier plugin installation before upgrading to TriviBIM v0.4.0+.
 
 .DESCRIPTION
-  Cleans up addin folders and manifests installed by the legacy `HC` plugin layout.
-  Preserves user data (baked tools, journal, firm profiles, debug logs) in `%LOCALAPPDATA%\HC\`
+  Cleans up addin folders and manifests installed by the legacy `Hoi` plugin layout.
+  Preserves user data (baked tools, journal, firm profiles, debug logs) in `%LOCALAPPDATA%\Hoi\`
   for migration on next launch of v0.4.0+.
 
   Run this BEFORE installing v0.4.0 to avoid Revit loading both legacy + new plugins simultaneously.
@@ -50,8 +50,8 @@ $skipped = @()
 foreach ($year in $Years) {
     $yearTwo = "{0:D2}" -f ($year - 2000)
     $addinsRoot = Join-Path $env:APPDATA ("Autodesk\Revit\Addins\{0}" -f $year)
-    $pluginDir = Join-Path $addinsRoot 'HC'
-    $addinPath = Join-Path $addinsRoot "HC.R$yearTwo.addin"
+    $pluginDir = Join-Path $addinsRoot 'Hoi'
+    $addinPath = Join-Path $addinsRoot "Hoi.R$yearTwo.addin"
 
     if (Test-Path $pluginDir) {
         if ($PSCmdlet.ShouldProcess($pluginDir, 'Remove legacy plugin folder')) {
@@ -73,7 +73,7 @@ foreach ($year in $Years) {
 }
 
 # Server install root (separate from per-Revit-year plugin folders)
-$legacyServerRoot = Join-Path $env:LOCALAPPDATA 'HC\rvt\server'
+$legacyServerRoot = Join-Path $env:LOCALAPPDATA 'Hoi\rvt\server'
 if (Test-Path $legacyServerRoot) {
     if ($PSCmdlet.ShouldProcess($legacyServerRoot, 'Remove legacy server install root')) {
         Remove-Item $legacyServerRoot -Recurse -Force
@@ -84,14 +84,14 @@ if (Test-Path $legacyServerRoot) {
 # Legacy global .NET tool — try to uninstall (best-effort).
 try {
     $toolList = & dotnet tool list -g 2>&1
-    if ($LASTEXITCODE -eq 0 -and $toolList -match 'hc\.rvt\.server') {
-        if ($PSCmdlet.ShouldProcess('HC.Rvt.Server', 'Uninstall legacy .NET global tool')) {
-            & dotnet tool uninstall -g HC.Rvt.Server
-            if ($LASTEXITCODE -eq 0) { $removed += 'HC.Rvt.Server (.NET tool)' }
+    if ($LASTEXITCODE -eq 0 -and $toolList -match 'hoi\.rvt\.server') {
+        if ($PSCmdlet.ShouldProcess('Hoi.Rvt.Server', 'Uninstall legacy .NET global tool')) {
+            & dotnet tool uninstall -g Hoi.Rvt.Server
+            if ($LASTEXITCODE -eq 0) { $removed += 'Hoi.Rvt.Server (.NET tool)' }
         }
     }
 } catch {
-    Write-Warning "Could not uninstall .NET global tool HC.Rvt.Server: $($_.Exception.Message)"
+    Write-Warning "Could not uninstall .NET global tool Hoi.Rvt.Server: $($_.Exception.Message)"
 }
 
 Write-Host ""
@@ -101,8 +101,8 @@ if ($skipped.Count -gt 0) {
     Write-Host ("Skipped: {0}" -f ($skipped -join '; '))
 }
 Write-Host ""
-Write-Host "PRESERVED user data (will migrate on next HCMcp launch):"
-Write-Host "  %LOCALAPPDATA%\HC\baked\        (custom baked tools)"
-Write-Host "  %LOCALAPPDATA%\HC\journal\      (session history)"
-Write-Host "  %LOCALAPPDATA%\HC\firm-profiles\ (firm settings)"
-Write-Host "  %LOCALAPPDATA%\HC\*.log         (debug logs)"
+Write-Host "PRESERVED user data (will migrate on next TriviBIM launch):"
+Write-Host "  %LOCALAPPDATA%\Hoi\baked\        (custom baked tools)"
+Write-Host "  %LOCALAPPDATA%\Hoi\journal\      (session history)"
+Write-Host "  %LOCALAPPDATA%\Hoi\firm-profiles\ (firm settings)"
+Write-Host "  %LOCALAPPDATA%\Hoi\*.log         (debug logs)"

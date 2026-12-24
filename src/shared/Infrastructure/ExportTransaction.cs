@@ -1,7 +1,7 @@
 using System;
 using Autodesk.Revit.DB;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     /// <summary>
     /// Revit's IFC and DWF/DWFx exporters require a modifiable document, i.e. an open

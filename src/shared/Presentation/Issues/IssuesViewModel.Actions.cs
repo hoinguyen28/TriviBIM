@@ -4,11 +4,11 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using HCMcp.Failures;
-using HCMcp.Plugin.Localization;
-using HCMcp.Plugin.Views;
+using TriviBIM.Failures;
+using TriviBIM.Plugin.Localization;
+using TriviBIM.Plugin.Views;
 
-namespace HCMcp.Plugin.Presentation.Issues
+namespace TriviBIM.Plugin.Presentation.Issues
 {
     internal sealed partial class IssuesViewModel
     {

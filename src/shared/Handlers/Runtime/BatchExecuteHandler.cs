@@ -2,9 +2,9 @@ using System;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
-using HCMcp.Plugin.Failures;
+using TriviBIM.Plugin.Failures;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     /// <summary>
     /// A6 batch execution (aspect #3 §A6). Wraps N MCP commands in a single
@@ -31,12 +31,12 @@ namespace HCMcp.Plugin.Handlers
 
         public CommandResult Execute(UIApplication app, string paramsJson)
         {
-            return Execute(app, paramsJson, HCMcpConfig.LoadReadOnly());
+            return Execute(app, paramsJson, TriviBIMConfig.LoadReadOnly());
         }
 
-        public CommandResult Execute(UIApplication app, string paramsJson, HCMcpConfig runtimeConfig)
+        public CommandResult Execute(UIApplication app, string paramsJson, TriviBIMConfig runtimeConfig)
         {
-            var effectiveConfig = runtimeConfig ?? HCMcpConfig.LoadReadOnly();
+            var effectiveConfig = runtimeConfig ?? TriviBIMConfig.LoadReadOnly();
             var batchPolicyError = ToolReadPolicy.Rejection(
                 Name,
                 effectiveConfig.ReadOnlyOrDefault,
@@ -101,7 +101,7 @@ namespace HCMcp.Plugin.Handlers
         /// preview_changes uses it too, so what was previewed is what batch_execute later runs.
         /// </summary>
         internal static BatchExecutor.Outcome RunCommands(UIApplication app, CommandDispatcher dispatcher, JArray commandsArr,
-            bool continueOnError, string expectedDocument, HCMcpConfig config)
+            bool continueOnError, string expectedDocument, TriviBIMConfig config)
         {
             return BatchExecutor.Run(commandsArr, continueOnError, (cmdName, subParams) =>
             {

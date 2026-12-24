@@ -2,7 +2,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     // Bind real Revit methods, never text-match arbitrary .Close calls or string literals.
     internal sealed class SendCodeDocumentRewriter : CSharpSyntaxRewriter
@@ -33,14 +33,14 @@ namespace HCMcp.Plugin
                 && visited.Expression is MemberAccessExpressionSyntax member)
             {
                 var arguments = visited.ArgumentList.Arguments.Insert(0, SyntaxFactory.Argument(member.Expression));
-                return SyntaxFactory.InvocationExpression(SyntaxFactory.ParseExpression("global::HCMcp.Plugin.McpDocument.Close"),
+                return SyntaxFactory.InvocationExpression(SyntaxFactory.ParseExpression("global::TriviBIM.Plugin.McpDocument.Close"),
                     SyntaxFactory.ArgumentList(arguments)).WithTriviaFrom(node);
             }
             if (method?.ReturnType.ToDisplayString() == "Autodesk.Revit.DB.Document"
                 && ((owner == "Autodesk.Revit.ApplicationServices.Application"
                     && (method.Name == "OpenDocumentFile" || method.Name == "NewFamilyDocument" || method.Name == "NewProjectDocument"))
                     || (owner == "Autodesk.Revit.DB.Document" && method.Name == "EditFamily")))
-                return SyntaxFactory.InvocationExpression(SyntaxFactory.ParseExpression("global::HCMcp.Plugin.McpDocument.TrackOpened"),
+                return SyntaxFactory.InvocationExpression(SyntaxFactory.ParseExpression("global::TriviBIM.Plugin.McpDocument.TrackOpened"),
                     SyntaxFactory.ArgumentList(SyntaxFactory.SingletonSeparatedList(SyntaxFactory.Argument(visited.WithoutTrivia()))))
                     .WithTriviaFrom(node);
             return visited;

@@ -5,7 +5,7 @@ using System.Linq;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     public class McpCallEntry
     {
@@ -73,7 +73,7 @@ namespace HCMcp.Plugin
         private const int MaxCodeSnippetLength = 128 * 1024;
         private const int MaxEntries = 1000;
         private int _nextIndex = 1;
-        internal static Func<HCMcpConfig> ConfigLoader = () => HCMcpConfig.Load();
+        internal static Func<TriviBIMConfig> ConfigLoader = () => TriviBIMConfig.Load();
 
         public ObservableCollection<McpCallEntry> Entries { get; } = new ObservableCollection<McpCallEntry>();
 
@@ -134,13 +134,13 @@ namespace HCMcp.Plugin
             {
                 try
                 {
-                    if (HCMcp.Scripting.ScriptWireRequest.HasEnhancedOptions(JObject.Parse(entry.ParamsJson ?? "{}")))
-                        entry.Script = HCMcp.Scripting.ScriptTelemetry.Create(null, entry.ParamsJson);
+                    if (TriviBIM.Scripting.ScriptWireRequest.HasEnhancedOptions(JObject.Parse(entry.ParamsJson ?? "{}")))
+                        entry.Script = TriviBIM.Scripting.ScriptTelemetry.Create(null, entry.ParamsJson);
                 }
                 catch { entry.Script = new JObject { ["execution_kind"] = "script" }; }
             }
-            entry.Script = HCMcp.Scripting.ScriptTelemetry.BoundScript(entry.Script);
-            entry.Task = HCMcp.Scripting.ScriptTelemetry.BoundTask(entry.Task);
+            entry.Script = TriviBIM.Scripting.ScriptTelemetry.BoundScript(entry.Script);
+            entry.Task = TriviBIM.Scripting.ScriptTelemetry.BoundTask(entry.Task);
             if (entry.Script != null)
             {
                 entry.Summary = ScriptSummary(entry);
@@ -178,7 +178,7 @@ namespace HCMcp.Plugin
                         entry.CodeSnippet = parameters["code"]?.Type == JTokenType.String ? parameters.Value<string>("code") : null;
                     }
                     catch { entry.CodeSnippet = null; }
-                    entry.ParamsJson = HCMcp.Scripting.ScriptTelemetry.SafeArguments(entry.ParamsJson, entry.CodeSnippet).ToString(Formatting.None);
+                    entry.ParamsJson = TriviBIM.Scripting.ScriptTelemetry.SafeArguments(entry.ParamsJson, entry.CodeSnippet).ToString(Formatting.None);
                     if (entry.CodeSnippet != null && entry.CodeSnippet.Length > MaxCodeSnippetLength)
                         entry.CodeSnippet = entry.CodeSnippet.Substring(0, MaxCodeSnippetLength) + "... (truncated)";
                     return;
@@ -201,7 +201,7 @@ namespace HCMcp.Plugin
             }
 
             var code = ExtractCodeBody(entry.ParamsJson, entry.CodeSnippet);
-            entry.ParamsJson = HCMcp.Scripting.ScriptTelemetry.SafeArguments(entry.ParamsJson, code).ToString(Formatting.None);
+            entry.ParamsJson = TriviBIM.Scripting.ScriptTelemetry.SafeArguments(entry.ParamsJson, code).ToString(Formatting.None);
             entry.CodeSnippet = null;
             // Recompute through the single summary path — the redacted params
             // carry code_hash, so Generate emits the locked security note.
@@ -230,7 +230,7 @@ namespace HCMcp.Plugin
         }
 
         private static string ScriptSummary(McpCallEntry entry)
-            => HCMcp.Scripting.ScriptPresentation.Label(entry.Script, entry.Operation, key => Localization.L.T(key)) + ": "
+            => TriviBIM.Scripting.ScriptPresentation.Label(entry.Script, entry.Operation, key => Localization.L.T(key)) + ": "
                 + (entry.Success ? entry.Task?.Value<string>("status") ?? Localization.L.T("history.footer.ok")
                     : entry.ErrorMessage ?? Localization.L.T("history.footer.fail"));
 

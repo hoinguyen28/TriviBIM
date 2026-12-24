@@ -2,9 +2,9 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Hosting;
-using HCMcp.Plugin;
+using TriviBIM.Plugin;
 
-namespace HCMcp.Server.Memory
+namespace TriviBIM.Server.Memory
 {
     // Named kernel handle lifetime follows one gateway call, with no profile files
     // and no thread-affine mutex held across awaits. Only Windows hosts are supported.
@@ -14,13 +14,13 @@ namespace HCMcp.Server.Memory
         public HistoryCallLease(string callId)
         {
             if (!ChangeHistoryTransfer.IsId(callId)) throw new ArgumentException("Invalid history call identifier.");
-            _handle = new EventWaitHandle(false, EventResetMode.ManualReset, @"Local\HCMcp.History." + callId);
+            _handle = new EventWaitHandle(false, EventResetMode.ManualReset, @"Local\TriviBIM.History." + callId);
         }
         public static bool IsActive(string callId)
         {
             if (!ChangeHistoryTransfer.IsId(callId)) return false;
             if (!OperatingSystem.IsWindows()) return false;
-            if (!EventWaitHandle.TryOpenExisting(@"Local\HCMcp.History." + callId, out var handle)) return false;
+            if (!EventWaitHandle.TryOpenExisting(@"Local\TriviBIM.History." + callId, out var handle)) return false;
             handle.Dispose(); return true;
         }
         public void Dispose() => _handle.Dispose();

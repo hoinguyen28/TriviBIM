@@ -1,17 +1,17 @@
 # Tool Catalog
 
-Complete reference for all **265** built-in MCP tools registered by `hcmcp` across **24** toolsets, plus the experimental `revit_preview_changes`, which is off by default.
+Complete reference for all **265** built-in MCP tools registered by `trivibim` across **24** toolsets, plus the experimental `revit_preview_changes`, which is off by default.
 
 ## Surface Modes
 
 | Mode | Tools | Read-only | Notes |
 |---|---:|---:|---|
-| Bare `hcmcp.exe` | **67** | 38 | Default toolsets: `query`, `create`, `view`, `meta` |
-| `--toolsets all` | **265** | 106 | Full standard catalog, including the 3 bake suggestion tools; seeded by `install.ps1` in `hcmcp.config.json` |
+| Bare `trivibim.exe` | **67** | 38 | Default toolsets: `query`, `create`, `view`, `meta` |
+| `--toolsets all` | **265** | 106 | Full standard catalog, including the 3 bake suggestion tools; seeded by `install.ps1` in `trivibim.config.json` |
 | `all` + adaptive bake | **265** | 106 | Same tools; `--enable-adaptive-bake` only turns on the local usage recording that produces suggestions |
 | `--toolsets all --read-only` | **106** | 106 | Strips all write, file-export, and code-execution tools |
 
-Personal baked tools created with ToolBaker are additional to these built-in counts. Lengths are millimetres at the tool boundary. Pass `--toolsets <csv>` or configure `toolsets` in `hcmcp.config.json` to narrow or expand the exposed surface. See [configuration.md](configuration.md) and [safety.md](safety.md).
+Personal baked tools created with ToolBaker are additional to these built-in counts. Lengths are millimetres at the tool boundary. Pass `--toolsets <csv>` or configure `toolsets` in `trivibim.config.json` to narrow or expand the exposed surface. See [configuration.md](configuration.md) and [safety.md](safety.md).
 
 ## query (Default) - 17 tools (17 read-only)
 
@@ -135,7 +135,7 @@ Move, rotate, color, set parameters, change types, assign worksets, and set wall
 | `revit_set_wall_top` | No |  |
 | `revit_preview_changes` | No | Experimental, off by default (see below) |
 
-Experimental and not counted in the section total: `revit_preview_changes` shows before, after and diff images of a `move_elements` batch, then rolls it back. It is listed only when you turn it on with `--enable-preview-changes`, `HCMCP_ENABLE_PREVIEW_CHANGES=1`, `"enablePreviewChanges": true` or Settings -> General -> Experimental, and restart the MCP client. Use it for small moves in one view; it does not preview new elements or design options and is not meant for large workshared models yet.
+Experimental and not counted in the section total: `revit_preview_changes` shows before, after and diff images of a `move_elements` batch, then rolls it back. It is listed only when you turn it on with `--enable-preview-changes`, `TRIVIBIM_ENABLE_PREVIEW_CHANGES=1`, `"enablePreviewChanges": true` or Settings -> General -> Experimental, and restart the MCP client. Use it for small moves in one view; it does not preview new elements or design options and is not meant for large workshared models yet.
 
 ## delete (Optional) - 1 tools (0 read-only)
 

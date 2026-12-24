@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Update
+namespace TriviBIM.Plugin.Update
 {
     /// <summary>
     /// Minimal semantic version (major.minor.patch[-prerelease][+build]) with
@@ -84,7 +84,7 @@ namespace HCMcp.Plugin.Update
     }
 
     /// <summary>Persisted result of the last update check (one small JSON file
-    /// next to the add-in's other state in %LOCALAPPDATA%\HC\HCMcp).</summary>
+    /// next to the add-in's other state in %LOCALAPPDATA%\Hoi\TriviBIM).</summary>
     public sealed class UpdateCheckState
     {
         [JsonProperty("lastCheckedUtc")] public DateTime? LastCheckedUtc { get; set; }
@@ -94,7 +94,7 @@ namespace HCMcp.Plugin.Update
         [JsonProperty("skippedVersion")] public string SkippedVersion { get; set; }
 
         public static string DefaultPath =>
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HC", "HCMcp", "update-check.json");
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Hoi", "TriviBIM", "update-check.json");
 
         public static UpdateCheckState Load(string path = null)
         {
@@ -139,14 +139,14 @@ namespace HCMcp.Plugin.Update
     /// </summary>
     public static class UpdateChecker
     {
-        /// <summary>GitHub "owner/name" that publishes HCMcp releases. Empty means no update checks:
-        /// offering the releases of the upstream project would replace HCMcp with a different product.</summary>
+        /// <summary>GitHub "owner/name" that publishes TriviBIM releases. Empty means no update checks:
+        /// offering the releases of the upstream project would replace TriviBIM with a different product.</summary>
         public const string ReleaseRepository = "";
         public static bool HasReleaseSource => ReleaseRepository.Length > 0;
         public const string RepositoryUrlPrefix = "https://github.com/" + ReleaseRepository + "/";
         public const string LatestReleaseApiUrl = "https://api.github.com/repos/" + ReleaseRepository + "/releases/latest";
         public const string ReleasesLatestUrl = RepositoryUrlPrefix + "releases/latest";
-        public const string DisableEnvVar = "HCMCP_DISABLE_UPDATE_CHECK";
+        public const string DisableEnvVar = "TRIVIBIM_DISABLE_UPDATE_CHECK";
         public static readonly TimeSpan CheckInterval = TimeSpan.FromHours(24);
         public static readonly TimeSpan InteractiveCheckInterval = TimeSpan.FromMinutes(30);
         public static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(5);
@@ -337,7 +337,7 @@ namespace HCMcp.Plugin.Update
             using (var http = new HttpClient { Timeout = RequestTimeout })
             using (var request = new HttpRequestMessage(HttpMethod.Get, LatestReleaseApiUrl))
             {
-                request.Headers.UserAgent.ParseAdd("hcmcp-update-check");
+                request.Headers.UserAgent.ParseAdd("trivibim-update-check");
                 request.Headers.Accept.ParseAdd("application/vnd.github+json");
                 using (var response = await http.SendAsync(request, token).ConfigureAwait(false))
                 {
@@ -356,7 +356,7 @@ namespace HCMcp.Plugin.Update
         {
             if (info == null) return string.Empty;
             var sb = new StringBuilder();
-            sb.AppendLine("Please help me update HCMcp (the Revit MCP server and add-in).");
+            sb.AppendLine("Please help me update TriviBIM (the Revit MCP server and add-in).");
             sb.AppendLine("Installed version: " + info.CurrentVersion);
             sb.AppendLine("Latest version: " + info.LatestVersion);
             sb.AppendLine("Release page: " + info.ReleaseUrl);
@@ -364,7 +364,7 @@ namespace HCMcp.Plugin.Update
             sb.AppendLine("Steps:");
             sb.AppendLine("1. Open the release page and read the release notes and install instructions (also AGENTS.md in the repository).");
             var bareVersion = (info.LatestVersion ?? string.Empty).TrimStart('v', 'V');
-            sb.AppendLine("2. Download the HCMcp.Setup-v" + bareVersion + "-win-x64.zip asset and verify it against its .sha256 file.");
+            sb.AppendLine("2. Download the TriviBIM.Setup-v" + bareVersion + "-win-x64.zip asset and verify it against its .sha256 file.");
             sb.AppendLine("3. Tell me to close every running Revit before installing, then guide me through running the installer step by step.");
             sb.AppendLine("4. After installing, help me restart Revit and my MCP client, and confirm the server reports " + info.LatestVersion + ".");
             sb.Append("Ask me before running any command on my computer.");
@@ -374,7 +374,7 @@ namespace HCMcp.Plugin.Update
         /// <summary>One-line notice for MCP clients (instructions / status results).</summary>
         public static string ForAgent(UpdateInfo info) =>
             info == null ? null :
-            "HCMcp " + info.LatestVersion + " is available (running " + info.CurrentVersion + "). Tell the user and offer to guide the update: " + info.ReleaseUrl;
+            "TriviBIM " + info.LatestVersion + " is available (running " + info.CurrentVersion + "). Tell the user and offer to guide the update: " + info.ReleaseUrl;
 
         /// <summary>
         /// Prepends <paramref name="notice"/> to the server instructions and keeps the

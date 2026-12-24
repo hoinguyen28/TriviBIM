@@ -6,7 +6,7 @@ using System.Linq;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     /// <summary>
     /// Loads past-session entries from mcp-calls.jsonl (+ rotated archives) for the
@@ -149,12 +149,12 @@ namespace HCMcp.Plugin
                         ParamsJson = paramsJson,
                         ErrorMessage = error,
                         ResultJson = resultJson,
-                        Script = HCMcp.Scripting.ScriptTelemetry.BoundScript(obj["_script"] as JObject),
-                        Task = HCMcp.Scripting.ScriptTelemetry.BoundTask(obj["_task"] as JObject),
+                        Script = TriviBIM.Scripting.ScriptTelemetry.BoundScript(obj["_script"] as JObject),
+                        Task = TriviBIM.Scripting.ScriptTelemetry.BoundTask(obj["_task"] as JObject),
                         Operation = obj["_operation"] as JObject,
                         PreserveSummary = obj["_script"] != null,
                         Summary = obj["_script"] is JObject script
-                            ? HCMcp.Scripting.ScriptPresentation.Label(script, obj["_operation"] as JObject) + ": " + (success ? obj["_task"]?.Value<string>("status") : error)
+                            ? TriviBIM.Scripting.ScriptPresentation.Label(script, obj["_operation"] as JObject) + ": " + (success ? obj["_task"]?.Value<string>("status") : error)
                             : SummaryGenerator.Generate(tool, paramsJson, resultJson, success, error)
                     }
                 };

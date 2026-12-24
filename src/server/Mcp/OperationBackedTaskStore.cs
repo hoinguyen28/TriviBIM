@@ -9,10 +9,10 @@ using ModelContextProtocol;
 using ModelContextProtocol.Extensions.Tasks;
 using ModelContextProtocol.Protocol;
 using Newtonsoft.Json.Linq;
-using HCMcp.Failures;
-using HCMcp.Plugin;
+using TriviBIM.Failures;
+using TriviBIM.Plugin;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     /// <summary>
     /// Carries the active MCP task identity and host-dispatch state across the background task execution

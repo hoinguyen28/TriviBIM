@@ -4,9 +4,9 @@ using System.IO;
 using System.Linq;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
-using HCMcp.Plugin.Lint;
+using TriviBIM.Plugin.Lint;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class DetectFirmProfileHandler : IRevitCommand
     {
@@ -97,7 +97,7 @@ namespace HCMcp.Plugin.Handlers
 
             var localApp = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
             if (!string.IsNullOrEmpty(localApp))
-                yield return Path.Combine(localApp, "HC", "HCMcp", "firm-profiles");
+                yield return Path.Combine(localApp, "Hoi", "TriviBIM", "firm-profiles");
         }
     }
 }

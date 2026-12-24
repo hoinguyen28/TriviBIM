@@ -1,10 +1,10 @@
 using System;
 using System.Globalization;
-using HCMcp.Plugin.Localization;
-using HCMcp.Plugin.Presentation;
-using HCMcp.Plugin.Reports.Model;
+using TriviBIM.Plugin.Localization;
+using TriviBIM.Plugin.Presentation;
+using TriviBIM.Plugin.Reports.Model;
 
-namespace HCMcp.Plugin.Reports.Presentation
+namespace TriviBIM.Plugin.Reports.Presentation
 {
     public sealed class ReportListItemViewModel : ObservableObject
     {

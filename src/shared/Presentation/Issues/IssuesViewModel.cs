@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Input;
-using HCMcp.Failures;
-using HCMcp.Plugin.Localization;
-using HCMcp.Plugin.Views;
+using TriviBIM.Failures;
+using TriviBIM.Plugin.Localization;
+using TriviBIM.Plugin.Views;
 
-namespace HCMcp.Plugin.Presentation.Issues
+namespace TriviBIM.Plugin.Presentation.Issues
 {
     internal sealed partial class IssuesViewModel : StatusViewModel
     {

@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     // API-free: export_image file naming, shared with unit tests.
     public static class ExportFileName

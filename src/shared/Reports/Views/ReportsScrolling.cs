@@ -1,8 +1,8 @@
 using System.Windows;
 using System.Windows.Controls;
-using HCMcp.Plugin.Views;
+using TriviBIM.Plugin.Views;
 
-namespace HCMcp.Plugin.Reports.Views
+namespace TriviBIM.Plugin.Reports.Views
 {
     /// <summary>History's eased wheel scrolling and white edge fades, applied to a Reports scroll region.</summary>
     internal static class ReportsScrolling

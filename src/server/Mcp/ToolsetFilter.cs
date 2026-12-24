@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using HCMcp.Plugin;
+using TriviBIM.Plugin;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     /// <summary>
-    /// A3 toolset resolver (aspect #3 §A3). Resolves <see cref="HCMcpConfig.Toolsets"/>
+    /// A3 toolset resolver (aspect #3 §A3). Resolves <see cref="TriviBIMConfig.Toolsets"/>
     /// to a concrete set of enabled toolset names, applying defaults + the <c>"all"</c>
     /// shortcut + the <c>--read-only</c> shortcut.
     /// </summary>
@@ -32,7 +32,7 @@ namespace HCMcp.Server
             "structural", "documents"
         };
 
-        public static HashSet<string> Resolve(HCMcpConfig config)
+        public static HashSet<string> Resolve(TriviBIMConfig config)
         {
             var requested = config?.Toolsets;
             HashSet<string> set;

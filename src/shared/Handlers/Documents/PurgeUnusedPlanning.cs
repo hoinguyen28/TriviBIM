@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public sealed class PurgeUnusedPlan<T>
     {

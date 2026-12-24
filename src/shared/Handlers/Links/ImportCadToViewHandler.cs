@@ -6,7 +6,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class ImportCadToViewHandler : IRevitCommand
     {
@@ -169,7 +169,7 @@ namespace HCMcp.Plugin.Handlers
             ElementId createdId = ElementId.InvalidElementId;
             bool importSuccess = false;
 
-            using (var tx = new Transaction(doc, "HCMcp: Import CAD To View"))
+            using (var tx = new Transaction(doc, "TriviBIM: Import CAD To View"))
             {
                 tx.Start();
                 try

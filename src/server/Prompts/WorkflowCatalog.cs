@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using Newtonsoft.Json;
-using HCMcp.Plugin;
+using TriviBIM.Plugin;
 
-namespace HCMcp.Server.Prompts
+namespace TriviBIM.Server.Prompts
 {
     internal sealed class WorkflowDefinition
     {
@@ -206,7 +206,7 @@ namespace HCMcp.Server.Prompts
                 requiredTools: def.RequiredTools);
         }
 
-        internal static string RenderBody(WorkflowDefinition def, HashSet<string> enabled, HCMcpConfig config)
+        internal static string RenderBody(WorkflowDefinition def, HashSet<string> enabled, TriviBIMConfig config)
         {
             var args = BuildArgs(def, null, def.DefaultWorkflowArg, config);
             var rendered = PromptBody.Render(
@@ -220,7 +220,7 @@ namespace HCMcp.Server.Prompts
             return rendered.Replace("\r\n", "\n").Replace("\r", "\n");
         }
 
-        internal static string BuildSkillMarkdown(WorkflowDefinition def, HashSet<string> enabled, HCMcpConfig config)
+        internal static string BuildSkillMarkdown(WorkflowDefinition def, HashSet<string> enabled, TriviBIMConfig config)
         {
             var body = RenderBody(def, enabled, config);
             return "---\nname: " + def.SkillName + "\ndescription: " + JsonConvert.ToString(def.Description) + "\n---\n\n" + body;
@@ -229,7 +229,7 @@ namespace HCMcp.Server.Prompts
         internal static bool IsAvailable(
             WorkflowDefinition def,
             HashSet<string> enabled,
-            HCMcpConfig config,
+            TriviBIMConfig config,
             out string unavailableNotice)
         {
             return !PromptBody.TryGetUnavailableNotice(
@@ -245,7 +245,7 @@ namespace HCMcp.Server.Prompts
             WorkflowDefinition def,
             string suppliedArg,
             string fallbackArg,
-            HCMcpConfig config)
+            TriviBIMConfig config)
         {
             if (def.ArgName == null && def.ModeReadOnly == null && def.ModeWritable == null)
                 return null;

@@ -1,11 +1,11 @@
 using System;
 using System.Windows;
-using HCMcp.Failures;
-using HCMcp.Plugin.Localization;
-using HCMcp.Plugin.Presentation.Issues;
-using HCMcp.Plugin.Views;
+using TriviBIM.Failures;
+using TriviBIM.Plugin.Localization;
+using TriviBIM.Plugin.Presentation.Issues;
+using TriviBIM.Plugin.Views;
 
-namespace HCMcp.Plugin.Infrastructure.UI
+namespace TriviBIM.Plugin.Infrastructure.UI
 {
     internal sealed class IssuesDialogs : IIssuesDialogs
     {

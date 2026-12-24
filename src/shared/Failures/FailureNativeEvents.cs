@@ -8,10 +8,10 @@ using Autodesk.Revit.DB.Events;
 using Autodesk.Revit.UI;
 using Autodesk.Revit.UI.Events;
 using Newtonsoft.Json.Linq;
-using HCMcp.Failures;
-using FailureMessage = HCMcp.Failures.FailureMessage;
+using TriviBIM.Failures;
+using FailureMessage = TriviBIM.Failures.FailureMessage;
 
-namespace HCMcp.Plugin.Failures
+namespace TriviBIM.Plugin.Failures
 {
     internal static partial class FailureControl
     {
@@ -309,7 +309,7 @@ namespace HCMcp.Plugin.Failures
                     var physical = HistoryFileIdentity.TryGet(path);
                     var revision = FileRevision(path, physical, header.Format);
                     // A fresh local still carries IsCentral in its header; decide by the stored central path.
-                    bool central = HCMcp.Plugin.Documents.DocumentModeClassifier.IsCentralFile(
+                    bool central = TriviBIM.Plugin.Documents.DocumentModeClassifier.IsCentralFile(
                         header.IsWorkshared, header.IsCentral, path, header.CentralPath);
                     bool risk = header.IsWorkshared && (central || !header.IsSavedInCurrentVersion);
                     var context = Hash("open|" + physical + "|" + path.ToUpperInvariant() + "|" + header.Format
@@ -379,7 +379,7 @@ namespace HCMcp.Plugin.Failures
                     {
                         format = header.Format;
                         // The open document knows its central; the header of a local not yet saved still says central.
-                        risk = HCMcp.Plugin.Documents.DocumentModeClassifier.IsCentralFile(
+                        risk = TriviBIM.Plugin.Documents.DocumentModeClassifier.IsCentralFile(
                                 true, header.IsCentral, path, DocumentCentralPath(args.Document) ?? header.CentralPath)
                             || !header.IsSavedInCurrentVersion;
                         physical = HistoryFileIdentity.TryGet(path);

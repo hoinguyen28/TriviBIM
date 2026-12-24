@@ -1,0 +1,162 @@
+{
+  "generated_by": "ToolsListSnapshotTests",
+  "tool_count": 4,
+  "tools": [
+    {
+      "name": "revit_delete_code_module",
+      "description_hash": "sha256:614c7bf87181dffe6e2497c4fc0f14f77993c8965f4d9fdaade8a21440569254",
+      "inputSchema": {
+        "properties": {
+          "expected_hash": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "expected_hash"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "revit_list_code_modules",
+      "description_hash": "sha256:107ea691c58efa279453f0897e19ecb7e88cd7729b154c420e75a56d850b8f6c",
+      "inputSchema": {
+        "properties": {
+          "include_code": {
+            "default": false,
+            "type": "boolean"
+          },
+          "limit": {
+            "default": 100,
+            "type": "integer"
+          },
+          "name_filter": {
+            "default": "",
+            "type": "string"
+          },
+          "start_index": {
+            "default": 0,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "revit_save_code_module",
+      "description_hash": "sha256:9736419e3126571672091bca3c30b3a694ea165fa270200d0b980c872cb613b8",
+      "inputSchema": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "description": {
+            "default": "",
+            "type": "string"
+          },
+          "expected_hash": {
+            "default": null,
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "requires": {
+            "default": null,
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "code"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "revit_send_code_to_revit",
+      "description_hash": "sha256:490e42ce64ef2f19caa9aad87b180ffb9dbedc6ebcb467844b1e4594472e2e15",
+      "inputSchema": {
+        "properties": {
+          "code": {
+            "description": "C# body with return (no closing }) and optional helper types, or full public static McpDynamicScript.Run(UIApplication[, JObject]). Body globals: UIApplication app, nullable UIDocument uidoc and Document doc (null at Revit Home), plus JObject data when supplied. Return JSON-safe DTOs, never raw Revit API objects. Body imports: System, System.Linq, System.Collections.Generic, Autodesk.Revit.DB (+ Architecture, Electrical, Mechanical, Plumbing, Structure), Autodesk.Revit.UI; plus Newtonsoft.Json.Linq with data and TriviBIM.Plugin with result_contract=task_v1. Full source should declare its own usings. Wrap writes in Transaction/StairsEditScope with TriviBIM.Plugin.SafeFailuresPreprocessor: unapproved failures roll back that transaction, not earlier commits or file writes. Use revit_describe_api to inspect Revit API types.",
+            "type": "string"
+          },
+          "compile_only": {
+            "default": false,
+            "description": "Validate syntax and compilation without executing against Revit (default false).",
+            "type": "boolean"
+          },
+          "data": {
+            "default": null,
+            "description": "Optional JSON object bound as JObject data for literals, coordinates, and lists so code stays reusable.",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "modules": {
+            "default": null,
+            "description": "Optional saved code-module names (from revit_list_code_modules) compiled alongside the script for shared helpers.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "result_contract": {
+            "default": "legacy",
+            "description": "legacy (default) or task_v1 (uses McpTaskResult.Pass/Fail structured contract).",
+            "enum": [
+              "legacy",
+              "task_v1"
+            ],
+            "type": "string"
+          },
+          "usage_context": {
+            "default": "unknown",
+            "description": "Execution context label for diagnostics: project, test, or unknown (default unknown).",
+            "enum": [
+              "project",
+              "test",
+              "unknown"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "type": "object"
+      },
+      "annotations": null
+    }
+  ]
+}

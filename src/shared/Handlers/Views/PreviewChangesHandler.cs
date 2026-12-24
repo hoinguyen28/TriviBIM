@@ -2,9 +2,9 @@ using System;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
-using HCMcp.Plugin.Failures;
+using TriviBIM.Plugin.Failures;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     /// <summary>
     /// Shows what a list of commands would do without keeping it: runs them, exports the view, rolls everything back,
@@ -97,7 +97,7 @@ namespace HCMcp.Plugin.Handlers
         private BatchExecutor.Outcome RunCommands(UIApplication app, JArray commands)
         {
             var document = DocumentTargetGuard.Capture(app).Value<string>("document_id");
-            var outcome = BatchExecuteHandler.RunCommands(app, _dispatcher, commands, false, document, HCMcpConfig.LoadReadOnly());
+            var outcome = BatchExecuteHandler.RunCommands(app, _dispatcher, commands, false, document, TriviBIMConfig.LoadReadOnly());
             FailureControl.ThrowIfStopped();
             if (outcome.AnyFailed)
                 throw new InvalidOperationException("a command failed. " + JArray.FromObject(outcome.Results).Last.Value<string>("error"));

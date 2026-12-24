@@ -6,7 +6,7 @@ using System.Reflection;
 using System.Security.Cryptography;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin;
+namespace TriviBIM.Plugin;
 
 /// <summary>Loaded assembly identity plus a scoped disk observation, not installation or publisher verification.</summary>
 public static class RuntimeIdentity
@@ -40,7 +40,7 @@ public static class RuntimeIdentity
         return new JObject
         {
             ["schema_version"] = 1,
-            ["product_id"] = "hcmcp",
+            ["product_id"] = "trivibim",
             ["component"] = component,
             ["host_year"] = hostYear,
             ["process_id"] = process.Id,

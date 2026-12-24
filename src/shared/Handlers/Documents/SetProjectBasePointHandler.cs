@@ -5,7 +5,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class SetProjectBasePointHandler : IRevitCommand
     {
@@ -161,7 +161,7 @@ namespace HCMcp.Plugin.Handlers
             }
 
             // Perform mutation inside transaction
-            using (var tx = new Transaction(doc, "HCMcp: Set Project Base Point"))
+            using (var tx = new Transaction(doc, "TriviBIM: Set Project Base Point"))
             {
                 tx.Start();
                 try

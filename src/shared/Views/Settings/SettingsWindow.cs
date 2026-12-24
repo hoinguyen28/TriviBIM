@@ -10,10 +10,10 @@ using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Threading;
-using HCMcp.Plugin.Localization;
-using HCMcp.ToolCatalog;
+using TriviBIM.Plugin.Localization;
+using TriviBIM.ToolCatalog;
 
-namespace HCMcp.Plugin.Views.Settings
+namespace TriviBIM.Plugin.Views.Settings
 {
     /// <summary>
     /// Modeless, owner-bound Settings shell. Controls are built in code so all six
@@ -316,12 +316,12 @@ namespace HCMcp.Plugin.Views.Settings
             page.Children.Add(SectionTitle("settings.general.safety", "Safety"));
             var policyLabel = RowLabel("security.warningPolicy.label", "Warning policy");
             _warningPolicy = new ComboBox { Width = 220 };
-            foreach (var mode in new[] { HCMcp.Failures.WarningPolicyModes.Rollback, HCMcp.Failures.WarningPolicyModes.AcceptAndLog })
+            foreach (var mode in new[] { TriviBIM.Failures.WarningPolicyModes.Rollback, TriviBIM.Failures.WarningPolicyModes.AcceptAndLog })
             {
                 var option = new ComboBoxItem { Tag = mode };
-                _localizedText.Add(() => option.Content = SettingsText.Text(mode == HCMcp.Failures.WarningPolicyModes.Rollback
+                _localizedText.Add(() => option.Content = SettingsText.Text(mode == TriviBIM.Failures.WarningPolicyModes.Rollback
                     ? "security.warningPolicy.rollback" : "security.warningPolicy.acceptAndLog",
-                    mode == HCMcp.Failures.WarningPolicyModes.Rollback ? "Rollback (default)" : "Accept warnings and log"));
+                    mode == TriviBIM.Failures.WarningPolicyModes.Rollback ? "Rollback (default)" : "Accept warnings and log"));
                 _warningPolicy.Items.Add(option);
             }
             _localizedText.Add(() => AutomationProperties.SetName(_warningPolicy, policyLabel.Text));
@@ -848,7 +848,7 @@ namespace HCMcp.Plugin.Views.Settings
             _warningPolicyCaption.Text = SettingsText.Text("security.warningPolicy.help",
                 "Rollback is the default. Accept and log applies only to supported warnings with complete capture and durable recording.")
                 + (_viewModel.IsWarningPolicyWriteDisabled ? " " + SettingsText.Text("security.warningPolicy.environmentOverride",
-                    "HCMCP_WARNING_POLICY overrides the saved setting in this Revit process.") : "");
+                    "TRIVIBIM_WARNING_POLICY overrides the saved setting in this Revit process.") : "");
             AutomationProperties.SetHelpText(_warningPolicy, _warningPolicyCaption.Text);
             // Legacy values remain display-only; they never add a selectable preset or change the model.
             _journalHours.IsEditable = !_journalHours.Items.Contains(_viewModel.PersistSendCodeBodiesHours);
@@ -926,7 +926,7 @@ namespace HCMcp.Plugin.Views.Settings
                 Dispatcher.BeginInvoke(new Action(UpdateLocalizedChrome));
                 return;
             }
-            Title = SettingsText.Text("settings.window.title", "HCMcp · Settings");
+            Title = SettingsText.Text("settings.window.title", "TriviBIM · Settings");
             _tabItems[SettingsTab.General].Header = SettingsText.Text("settings.tab.general", "General");
             _tabItems[SettingsTab.Toast].Header = SettingsText.Text("settings.tab.toast", "Toast");
             // Tools is an invariant tab caption by contract.
@@ -999,7 +999,7 @@ namespace HCMcp.Plugin.Views.Settings
             if (_closing || !_viewModel.IsDirty) return;
             var answer = MessageBox.Show(this,
                 SettingsText.Text("settings.footer.discardPrompt", "You have unapplied changes. Close without applying them?"),
-                SettingsText.Text("settings.window.title", "HCMcp · Settings"), MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);
+                SettingsText.Text("settings.window.title", "TriviBIM · Settings"), MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);
             if (answer != MessageBoxResult.Yes) e.Cancel = true;
             else _closing = true;
         }

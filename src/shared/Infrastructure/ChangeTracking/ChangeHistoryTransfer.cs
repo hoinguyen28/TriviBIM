@@ -7,7 +7,7 @@ using System.Threading;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     // Private authenticated gateway metadata, never a tool argument or public response payload.
     public sealed class ChangeHistoryRequest
@@ -41,7 +41,7 @@ namespace HCMcp.Plugin
         public ChangeHistoryTransfer(string dataRoot = null)
         {
             Root = Path.Combine(dataRoot ?? Path.Combine(Environment.GetFolderPath(
-                Environment.SpecialFolder.LocalApplicationData), "HC", "HCMcp"), "history-pending");
+                Environment.SpecialFolder.LocalApplicationData), "Hoi", "TriviBIM"), "history-pending");
         }
         public static bool IsId(string value) => value != null && value.Length == 32 && Guid.TryParseExact(value, "N", out _);
         private string FilePath(string id)

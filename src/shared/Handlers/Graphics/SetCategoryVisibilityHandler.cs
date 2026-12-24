@@ -6,7 +6,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class SetCategoryVisibilityHandler : IRevitCommand
     {
@@ -82,7 +82,7 @@ namespace HCMcp.Plugin.Handlers
             var succeeded = new List<string>();
             var failed = new List<object>();
 
-            using (var tx = new Transaction(doc, "HCMcp: set category visibility"))
+            using (var tx = new Transaction(doc, "TriviBIM: set category visibility"))
             {
                 tx.Start();
                 try

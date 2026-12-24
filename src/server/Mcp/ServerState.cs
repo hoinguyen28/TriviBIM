@@ -1,14 +1,14 @@
-using HCMcp.Plugin;
-using HCMcp.ToolCatalog;
+using TriviBIM.Plugin;
+using TriviBIM.ToolCatalog;
 using Newtonsoft.Json;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     internal static class ServerState
     {
-        public static HCMcpConfig Config { get; set; }
+        public static TriviBIMConfig Config { get; set; }
 
-        public static HCMcp.ToolCatalog.ToolCatalog ToolCatalog { get; set; }
+        public static TriviBIM.ToolCatalog.ToolCatalog ToolCatalog { get; set; }
 
         public static bool IsReadOnly => Config?.ReadOnlyOrDefault ?? false;
 

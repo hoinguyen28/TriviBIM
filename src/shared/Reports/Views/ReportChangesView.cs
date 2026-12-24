@@ -2,10 +2,10 @@ using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
-using HCMcp.Plugin.Localization;
-using HCMcp.Plugin.Reports.Presentation;
+using TriviBIM.Plugin.Localization;
+using TriviBIM.Plugin.Reports.Presentation;
 
-namespace HCMcp.Plugin.Reports.Views
+namespace TriviBIM.Plugin.Reports.Views
 {
     /// <summary>
     /// "Actual changes" content shared by both modes: a note when there is nothing to list, otherwise the

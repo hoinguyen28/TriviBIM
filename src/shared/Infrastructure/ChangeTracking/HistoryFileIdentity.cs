@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using Microsoft.Win32.SafeHandles;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     public static class HistoryFileIdentity
     {

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     // API-free statistics for workflow_model_audit, shared with unit tests. Every element is counted;
     // the limit only bounds how many categories are listed.

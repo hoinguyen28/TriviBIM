@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using HCMcp.Plugin.ToolBaker;
+using TriviBIM.Plugin.ToolBaker;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Server.Bake
+namespace TriviBIM.Server.Bake
 {
     public sealed class LegacyBakedToolImporter
     {

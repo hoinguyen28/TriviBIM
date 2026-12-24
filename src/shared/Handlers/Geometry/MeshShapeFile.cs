@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using Newtonsoft.Json;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     // Revit-free parsing/validation/triangle cleanup for create_mesh_shapes.
     // Kept free of Autodesk.Revit types so it is covered by the xUnit suite.

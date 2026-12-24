@@ -1,7 +1,7 @@
 using System.Threading.Tasks;
 using ModelContextProtocol.Server;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     [McpServerToolType, Toolset("lint")]
     public class LintTools

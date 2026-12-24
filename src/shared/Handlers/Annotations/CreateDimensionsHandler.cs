@@ -6,7 +6,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class CreateDimensionsHandler : IRevitCommand
     {
@@ -297,7 +297,7 @@ namespace HCMcp.Plugin.Handlers
             }
 
             Dimension dimension = null;
-            using (var tx = new Transaction(doc, "HCMcp: create dimensions"))
+            using (var tx = new Transaction(doc, "TriviBIM: create dimensions"))
             {
                 tx.Start();
                 try

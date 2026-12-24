@@ -24,9 +24,9 @@ These are canonical descriptor bytes, excluding the JSON-RPC envelope and runtim
 Reproduce from the pinned revision with the .NET SDK and restored test dependencies:
 
 ```powershell
-dotnet test tests/HCMcp.Tests/HCMcp.Tests.csproj -c Release --no-restore -p:HCMcpSkipDeploy=true --filter FullyQualifiedName~ToolSurfaceBudgetTests.Full_surface_reports_protocol_bytes --logger "console;verbosity=detailed"
+dotnet test tests/TriviBIM.Tests/TriviBIM.Tests.csproj -c Release --no-restore -p:TriviBIMSkipDeploy=true --filter FullyQualifiedName~ToolSurfaceBudgetTests.Full_surface_reports_protocol_bytes --logger "console;verbosity=detailed"
 ```
 
-Implementation: [ToolSurfaceBudgetTests](../../tests/HCMcp.Tests/Server/Tools/ToolSurfaceBudgetTests.cs). Three cases passed. The clean-source run was performed specifically to publish this measurement; unrelated passing suites were not repeated. Full/adaptive descriptor counts remain 237/240; this table does not measure adaptive mode.
+Implementation: [ToolSurfaceBudgetTests](../../tests/TriviBIM.Tests/Server/Tools/ToolSurfaceBudgetTests.cs). Three cases passed. The clean-source run was performed specifically to publish this measurement; unrelated passing suites were not repeated. Full/adaptive descriptor counts remain 237/240; this table does not measure adaptive mode.
 
 This scoped record does not close the release requirements for a live per-tool benchmark, every-tool acceptance, a weak-model benchmark or green CI. Those remain pending. Lazy mode is excluded from the candidate and from this measurement.

@@ -6,10 +6,10 @@ using System.Linq;
 using System.Text;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using HCMcp.Plugin.Reports.Binding;
-using HCMcp.Plugin.Reports.Model;
+using TriviBIM.Plugin.Reports.Binding;
+using TriviBIM.Plugin.Reports.Model;
 
-namespace HCMcp.Plugin.Reports.Storage
+namespace TriviBIM.Plugin.Reports.Storage
 {
     /// <summary>Why a .bwreport file was not exported or imported.</summary>
     public sealed class ReportExportResult
@@ -38,9 +38,9 @@ namespace HCMcp.Plugin.Reports.Storage
     /// </summary>
     public static class ReportShareFile
     {
-        public const string Format = "hc-report";
+        public const string Format = "hoi-report";
         public const int FormatVersion = 1;
-        public const string Product = "hcmcp";
+        public const string Product = "trivibim";
         public const string Extension = ".bwreport";
         public const long MaxBytes = 2L * 1024 * 1024;
         public const int SharedByLength = 80;
@@ -52,7 +52,7 @@ namespace HCMcp.Plugin.Reports.Storage
 
         private static readonly Dictionary<string, string> Hosts = new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            ["hcmcp"] = "Revit", ["dwg-mcp"] = "AutoCAD", ["nwd-mcp"] = "Navisworks", ["ipt-mcp"] = "Inventor"
+            ["trivibim"] = "Revit", ["dwg-mcp"] = "AutoCAD", ["nwd-mcp"] = "Navisworks", ["ipt-mcp"] = "Inventor"
         };
 
         private static readonly HashSet<string> ReservedNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase)

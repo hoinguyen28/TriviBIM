@@ -5,7 +5,7 @@ using System.Diagnostics;
 using System.Linq;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Survey
+namespace TriviBIM.Plugin.Survey
 {
     public sealed class SurveyOptions
     {

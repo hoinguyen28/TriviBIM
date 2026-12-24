@@ -7,9 +7,9 @@ using Microsoft.Win32.SafeHandles;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using HCMcp.ToolCatalog;
+using TriviBIM.ToolCatalog;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     public class PipeTransportServer : ITransportServer
     {
@@ -58,13 +58,13 @@ namespace HCMcp.Plugin
                 if (_started || _stopped != 0) throw new InvalidOperationException("A transport instance has one lifetime; create a new instance to restart.");
                 _started = true;
                 _onRequest = onRequest;
-                _pipeName = _pipeNameOverride ?? $"HCMcp-{Process.GetCurrentProcess().Id}";
+                _pipeName = _pipeNameOverride ?? $"TriviBIM-{Process.GetCurrentProcess().Id}";
                 try
                 {
                     _activeClient = CreatePipe(_pipeName); // Reserve the name before advertising readiness.
                     _publisher = AuthToken.GenerateAndPersistPipe(_pipeName, _discoveryDirectory);
                     _running = true;
-                    _listenThread = new Thread(ListenLoop) { IsBackground = true, Name = "HCMcp.PipeTransportServer" };
+                    _listenThread = new Thread(ListenLoop) { IsBackground = true, Name = "TriviBIM.PipeTransportServer" };
                     _listenThread.Start();
                     Log($"Listening on pipe {_pipeName} (auth: enabled)");
                 }

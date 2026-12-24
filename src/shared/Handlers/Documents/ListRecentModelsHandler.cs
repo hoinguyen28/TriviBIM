@@ -3,7 +3,7 @@ using System.IO;
 using System.Linq;
 using Autodesk.Revit.UI;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class ListRecentModelsHandler : IRevitCommand
     {

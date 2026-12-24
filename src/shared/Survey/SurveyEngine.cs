@@ -8,7 +8,7 @@ using Autodesk.Revit.DB.Mechanical;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Survey
+namespace TriviBIM.Plugin.Survey
 {
     public sealed class SurveyEngine
     {

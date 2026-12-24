@@ -1,4 +1,4 @@
-namespace HCMcp.Plugin.ToolBaker
+namespace TriviBIM.Plugin.ToolBaker
 {
     public sealed class BakedToolRecord
     {

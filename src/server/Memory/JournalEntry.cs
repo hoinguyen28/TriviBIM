@@ -1,9 +1,9 @@
 using System;
-using HCMcp.Plugin;
+using TriviBIM.Plugin;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Server.Memory
+namespace TriviBIM.Server.Memory
 {
     public class JournalEntry
     {
@@ -45,8 +45,8 @@ namespace HCMcp.Server.Memory
                 Params = rejectedArguments == null ? RedactParams(tool, paramsJson)
                     : BakeRedactor.RedactForBake(rejectedArguments),
                 Result = RedactResult(tool, resultJson),
-                Script = HCMcp.Scripting.ScriptTelemetry.BoundScript(receipt?["_script"] as JObject),
-                Task = HCMcp.Scripting.ScriptTelemetry.BoundTask(receipt?["_task"] as JObject),
+                Script = TriviBIM.Scripting.ScriptTelemetry.BoundScript(receipt?["_script"] as JObject),
+                Task = TriviBIM.Scripting.ScriptTelemetry.BoundTask(receipt?["_task"] as JObject),
                 Operation = receipt?["_operation"] is JObject operation ? SafetyResponseMetadata.Bound(operation, 4096) : null,
                 Changes = changes == null ? null : JObject.Parse(BakeRedactor.RedactForBake(
                     ChangeSummary.ForAgent(changes).ToString(Formatting.None)))
@@ -60,7 +60,7 @@ namespace HCMcp.Server.Memory
                 return RedactAndTruncate(paramsJson, 1024);
 
             var code = ExtractCodeBody(paramsJson);
-            return HCMcp.Scripting.ScriptTelemetry.SafeArguments(paramsJson, code).ToString(Formatting.None);
+            return TriviBIM.Scripting.ScriptTelemetry.SafeArguments(paramsJson, code).ToString(Formatting.None);
         }
 
         private static string RedactResult(string tool, string resultJson)

@@ -1,6 +1,6 @@
 using System;
 
-namespace HCMcp.Plugin.Documents
+namespace TriviBIM.Plugin.Documents
 {
     public sealed class DocumentPolicy
     {

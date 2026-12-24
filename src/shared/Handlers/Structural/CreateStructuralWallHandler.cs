@@ -5,7 +5,7 @@ using Autodesk.Revit.DB.Structure;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class CreateStructuralWallHandler : IRevitCommand
     {
@@ -41,7 +41,7 @@ namespace HCMcp.Plugin.Handlers
                 return CommandResult.Fail("start and end points are identical.");
             var line = Line.CreateBound(start, end);
 
-            using (var tx = new Transaction(doc, "HCMcp: Create structural wall"))
+            using (var tx = new Transaction(doc, "TriviBIM: Create structural wall"))
             {
                 tx.Start();
                 try

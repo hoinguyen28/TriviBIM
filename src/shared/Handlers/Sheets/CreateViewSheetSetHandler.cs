@@ -5,7 +5,7 @@ using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     /// <summary>
     /// Creates a named ViewSheetSet (a saved set of views/sheets) for batch printing/exporting.
@@ -111,7 +111,7 @@ namespace HCMcp.Plugin.Handlers
             if (resolvedViews.Count == 0)
                 return CommandResult.Fail("None of the supplied view_ids resolved to a usable view or sheet.");
 
-            using (var tx = new Transaction(doc, "HCMcp: create view sheet set"))
+            using (var tx = new Transaction(doc, "TriviBIM: create view sheet set"))
             {
                 try
                 {

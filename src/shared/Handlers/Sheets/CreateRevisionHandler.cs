@@ -3,7 +3,7 @@ using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class CreateRevisionHandler : IRevitCommand
     {
@@ -47,7 +47,7 @@ namespace HCMcp.Plugin.Handlers
             if (string.IsNullOrWhiteSpace(description))
                 return CommandResult.Fail("description is required and cannot be empty.");
 
-            using (var tx = new Transaction(doc, "HCMcp: create revision"))
+            using (var tx = new Transaction(doc, "TriviBIM: create revision"))
             {
                 tx.Start();
                 try

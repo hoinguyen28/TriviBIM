@@ -1,9 +1,9 @@
 ﻿using System;
 using System.Linq;
 using System.Reflection;
-using HCMcp.Scripting;
+using TriviBIM.Scripting;
 
-namespace HCMcp.Plugin.ToolBaker
+namespace TriviBIM.Plugin.ToolBaker
 {
     public sealed class ToolCompileResult
     {
@@ -34,7 +34,7 @@ using System.Collections.Generic;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
-using HCMcp.Plugin;
+using TriviBIM.Plugin;
 
 public class BakedTool_{safeName} : IRevitCommand
 {{

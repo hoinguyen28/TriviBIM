@@ -4,9 +4,9 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using HCMcp.Scripting;
+using TriviBIM.Scripting;
 
-namespace HCMcp.Server.Bake
+namespace TriviBIM.Server.Bake
 {
     internal sealed class CodeModuleCompilation
     {

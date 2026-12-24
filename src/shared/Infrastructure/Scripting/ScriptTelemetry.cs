@@ -2,9 +2,9 @@ using System;
 using System.Linq;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using HCMcp.Plugin;
+using TriviBIM.Plugin;
 
-namespace HCMcp.Scripting
+namespace TriviBIM.Scripting
 {
     /// <summary>Bounded script receipts and hash-only audit fields, shared by host and gateway.</summary>
     public static class ScriptTelemetry

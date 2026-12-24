@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using HCMcp.Plugin.Localization;
-using HCMcp.Plugin.Reports.Model;
+using TriviBIM.Plugin.Localization;
+using TriviBIM.Plugin.Reports.Model;
 
-namespace HCMcp.Plugin.Reports.Presentation
+namespace TriviBIM.Plugin.Reports.Presentation
 {
     public sealed class ReportDetailViewModel
     {

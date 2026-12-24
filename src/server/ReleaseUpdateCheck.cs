@@ -8,9 +8,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using HCMcp.Plugin.Update;
+using TriviBIM.Plugin.Update;
 
-namespace HCMcp.Server;
+namespace TriviBIM.Server;
 
 internal sealed class ReleaseUpdateCheck
 {
@@ -136,7 +136,7 @@ internal sealed class ReleaseUpdateCheck
         var message = lookupUnavailable
             ? "Official release lookup is unavailable (" + lookupReason + "). Reported runtime identities are unchanged; no release comparison or installation recommendation is available."
             : older.Count > 0
-                ? "hcmcp " + result.Value<string>("latest_version") + " is available for: " + string.Join(", ", older.Values<string>()) + "."
+                ? "trivibim " + result.Value<string>("latest_version") + " is available for: " + string.Join(", ", older.Values<string>()) + "."
                 : code == "LOCAL_VERSION_AHEAD" ? "Local version is ahead of the published stable release."
                 : "Review the runtime/release comparison.";
         if (!lookupUnavailable && lookupReason is not null)
@@ -214,7 +214,7 @@ internal sealed class ReleaseUpdateCheck
     private async Task<JObject> GetMetadataAsync(string path, CancellationToken ct)
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, RepositoryApi + path);
-        request.Headers.UserAgent.ParseAdd("hcmcp/" + Program.ServerVersion);
+        request.Headers.UserAgent.ParseAdd("trivibim/" + Program.ServerVersion);
         request.Headers.Accept.ParseAdd("application/vnd.github+json");
         request.Headers.Add("X-GitHub-Api-Version", "2022-11-28");
         using var response = await _client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);

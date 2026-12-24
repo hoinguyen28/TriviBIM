@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using System.Threading;
 
-namespace HCMcp.Plugin.Reports.Storage
+namespace TriviBIM.Plugin.Reports.Storage
 {
     public sealed class ReportFolderWatcher : IDisposable
     {

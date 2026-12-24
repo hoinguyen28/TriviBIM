@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-  Pack HCMcp.Server as a .NET global tool with a SHA-256 sidecar, optionally push to nuget.org.
+  Pack TriviBIM.Server as a .NET global tool with a SHA-256 sidecar, optionally push to nuget.org.
 
 .DESCRIPTION
   Does not read or store the API key in the repo. Pass it via -ApiKey or $env:NUGET_API_KEY.
@@ -23,7 +23,7 @@ $RepoRoot = (Resolve-Path $RepoRoot).Path
 $outDir = Join-Path $RepoRoot 'artifacts'
 New-Item -ItemType Directory -Path $outDir -Force | Out-Null
 
-$csproj = Join-Path $RepoRoot 'src\server\HCMcp.Server.csproj'
+$csproj = Join-Path $RepoRoot 'src\server\TriviBIM.Server.csproj'
 [xml]$project = Get-Content -LiteralPath $csproj -Raw
 $versionNode = $project.SelectSingleNode('/Project/PropertyGroup/Version')
 if (-not $versionNode -or [string]::IsNullOrWhiteSpace($versionNode.InnerText)) { throw 'Server csproj has no package Version.' }
@@ -33,7 +33,7 @@ Write-Host "Packing $csproj"
 if ($LASTEXITCODE -ne 0) { throw "dotnet pack failed: $LASTEXITCODE" }
 
 # Leftover artifacts may have newer timestamps; never hash or push a different version.
-$packagePath = Join-Path $outDir ("HCMcp.Server.{0}.nupkg" -f $version)
+$packagePath = Join-Path $outDir ("TriviBIM.Server.{0}.nupkg" -f $version)
 if (-not (Test-Path -LiteralPath $packagePath -PathType Leaf)) { throw "Expected package not found: $packagePath" }
 $nupkg = Get-Item -LiteralPath $packagePath
 $hash = (Get-FileHash -LiteralPath $nupkg.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -53,4 +53,4 @@ if ([string]::IsNullOrWhiteSpace($ApiKey)) {
 Write-Host "Pushing to nuget.org..."
 & dotnet nuget push $nupkg.FullName --api-key $ApiKey --source 'https://api.nuget.org/v3/index.json' --skip-duplicate
 if ($LASTEXITCODE -ne 0) { throw "dotnet nuget push failed: $LASTEXITCODE" }
-Write-Host 'Push accepted. Package page: https://www.nuget.org/packages/HCMcp.Server'
+Write-Host 'Push accepted. Package page: https://www.nuget.org/packages/TriviBIM.Server'

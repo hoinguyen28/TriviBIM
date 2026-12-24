@@ -1,8 +1,8 @@
 using System;
-using HCMcp.Plugin;
+using TriviBIM.Plugin;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     internal static class GatewayRuntime
     {

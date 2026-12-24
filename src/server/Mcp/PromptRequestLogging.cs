@@ -2,10 +2,10 @@ using System;
 using System.Globalization;
 using System.Threading;
 using Microsoft.Extensions.DependencyInjection;
-using HCMcp.Plugin;
-using HCMcp.Server.Prompts;
+using TriviBIM.Plugin;
+using TriviBIM.Server.Prompts;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     internal static class PromptRequestLogging
     {

@@ -6,7 +6,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class SetMaterialThermalAssetHandler : IRevitCommand
     {
@@ -126,7 +126,7 @@ namespace HCMcp.Plugin.Handlers
             if (densityKgPerM3.HasValue)
                 fields["density_kg_per_m3"] = new { status = "set", value = densityKgPerM3.Value };
 
-            using (var tx = new Transaction(doc, "HCMcp: set material thermal asset"))
+            using (var tx = new Transaction(doc, "TriviBIM: set material thermal asset"))
             {
                 tx.Start();
                 try

@@ -1,6 +1,6 @@
 #nullable enable
 
-// HCMcp.Targeting — shared pure core for target discovery & binding (spec BW-TARGET-001).
+// TriviBIM.Targeting — shared pure core for target discovery & binding (spec BW-TARGET-001).
 // This file is copied verbatim into each product server repo. Dependencies: BCL + Newtonsoft.Json.
 // No file IO, no Process access (liveness goes through IProcessProbe), no product-specific code
 // beyond the HostProducts tables.
@@ -11,7 +11,7 @@ using System.Globalization;
 using System.Linq;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Targeting
+namespace TriviBIM.Targeting
 {
     internal enum HostProduct { Revit, AutoCad, Navisworks, Inventor }
 
@@ -1152,7 +1152,7 @@ namespace HCMcp.Targeting
             {
                 payload.Code = TargetCode.GatewayRestartRequired;
                 payload.RecommendedNextTool = null;
-                payload.WithNextStep(HCMcp.Server.GatewayFile.NextStep);
+                payload.WithNextStep(TriviBIM.Server.GatewayFile.NextStep);
             }
             return payload;
         }

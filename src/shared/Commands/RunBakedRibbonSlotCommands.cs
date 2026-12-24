@@ -3,7 +3,7 @@ using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 
-namespace HCMcp.Plugin.Commands
+namespace TriviBIM.Plugin.Commands
 {
     internal static class BakedRibbonCommandRunner
     {

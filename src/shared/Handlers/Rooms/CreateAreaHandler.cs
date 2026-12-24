@@ -6,7 +6,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class CreateAreaHandler : IRevitCommand
     {
@@ -153,7 +153,7 @@ namespace HCMcp.Plugin.Handlers
                 createdPlan = true;
             }
 
-            using (var tg = new TransactionGroup(doc, "HCMcp: Create Area"))
+            using (var tg = new TransactionGroup(doc, "TriviBIM: Create Area"))
             {
                 if (createdPlan)
                 {
@@ -162,7 +162,7 @@ namespace HCMcp.Plugin.Handlers
 
                 try
                 {
-                    using (var tx = new Transaction(doc, "HCMcp: Create Area Inside"))
+                    using (var tx = new Transaction(doc, "TriviBIM: Create Area Inside"))
                     {
                         tx.Start();
                         var failures = new SafeFailuresPreprocessor();

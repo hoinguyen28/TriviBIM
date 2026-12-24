@@ -4,7 +4,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text.RegularExpressions;
 
-namespace HCMcp.Scripting
+namespace TriviBIM.Scripting
 {
     public sealed class ScriptModuleRevision
     {

@@ -7,7 +7,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class TagAllByCategoryHandler : IRevitCommand
     {
@@ -173,7 +173,7 @@ namespace HCMcp.Plugin.Handlers
             }
             else
             {
-                using (var tx = new Transaction(doc, "HCMcp: tag all by category"))
+                using (var tx = new Transaction(doc, "TriviBIM: tag all by category"))
                 {
                     tx.Start();
                     try

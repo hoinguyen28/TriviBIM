@@ -7,7 +7,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class WorkflowNamingNormalizationHandler : IRevitCommand
     {
@@ -110,7 +110,7 @@ namespace HCMcp.Plugin.Handlers
 
             var applied = new JArray();
             var modifiedIds = new List<long>();
-            using (var tx = new Transaction(doc, "HCMcp: workflow naming normalization"))
+            using (var tx = new Transaction(doc, "TriviBIM: workflow naming normalization"))
             {
                 tx.Start();
                 try

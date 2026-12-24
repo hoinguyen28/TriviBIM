@@ -5,9 +5,9 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading;
-using HCMcp.Plugin.Reports.Model;
+using TriviBIM.Plugin.Reports.Model;
 
-namespace HCMcp.Plugin.Reports.Storage
+namespace TriviBIM.Plugin.Reports.Storage
 {
     public sealed class ReportSaveResult
     {
@@ -27,7 +27,7 @@ namespace HCMcp.Plugin.Reports.Storage
         private int _parsedFiles;
 
         public static string DefaultDirectory => Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HC", "HCMcp", "reports");
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Hoi", "TriviBIM", "reports");
 
         public ReportStore(string directory = null, Action<string> log = null)
         {
@@ -149,7 +149,7 @@ namespace HCMcp.Plugin.Reports.Storage
 
         private void PruneImported(string directory, string keep)
         {
-            if (LogRetentionPolicy.KeepAll) return; // HCMCP_KEEP_ALL_LOGS keeps every report
+            if (LogRetentionPolicy.KeepAll) return; // TRIVIBIM_KEEP_ALL_LOGS keeps every report
             foreach (var old in Files(directory).Skip(MaxImported))
             {
                 if (string.Equals(old.FullName, keep, StringComparison.OrdinalIgnoreCase)) continue;

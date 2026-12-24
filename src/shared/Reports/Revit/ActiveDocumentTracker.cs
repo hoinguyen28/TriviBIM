@@ -4,9 +4,9 @@ using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Events;
 using Autodesk.Revit.UI;
 using Autodesk.Revit.UI.Events;
-using HCMcp.Plugin.Reports.Presentation;
+using TriviBIM.Plugin.Reports.Presentation;
 
-namespace HCMcp.Plugin.Reports.Revit
+namespace TriviBIM.Plugin.Reports.Revit
 {
     /// <summary>
     /// Follows the active document through view activation, open, close and Save As (a new path is a new

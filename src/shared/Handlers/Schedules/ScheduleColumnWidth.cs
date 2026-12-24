@@ -1,7 +1,7 @@
 using System;
 using Autodesk.Revit.DB;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     internal static class ScheduleColumnWidth
     {

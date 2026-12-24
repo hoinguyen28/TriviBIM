@@ -7,7 +7,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class TagElementsHandler : IRevitCommand
     {
@@ -126,7 +126,7 @@ namespace HCMcp.Plugin.Handlers
             var failedElements = new JArray();
             int createdCount = 0;
 
-            using (var tx = new Transaction(doc, "HCMcp: tag elements"))
+            using (var tx = new Transaction(doc, "TriviBIM: tag elements"))
             {
                 tx.Start();
                 try

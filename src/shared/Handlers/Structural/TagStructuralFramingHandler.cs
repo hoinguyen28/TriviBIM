@@ -5,7 +5,7 @@ using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class TagStructuralFramingHandler : IRevitCommand
     {
@@ -66,7 +66,7 @@ namespace HCMcp.Plugin.Handlers
 
             var tagged = 0;
             var skipped = 0;
-            using (var tx = new Transaction(doc, "HCMcp: Tag structural framing"))
+            using (var tx = new Transaction(doc, "TriviBIM: Tag structural framing"))
             {
                 tx.Start();
                 try

@@ -4,13 +4,13 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using HCMcp.Plugin;
-using HCMcp.Plugin.ToolBaker;
-using HCMcp.Server.Bake;
+using TriviBIM.Plugin;
+using TriviBIM.Plugin.ToolBaker;
+using TriviBIM.Server.Bake;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Server.Handlers
+namespace TriviBIM.Server.Handlers
 {
     public static class AcceptBakeSuggestionHandler
     {

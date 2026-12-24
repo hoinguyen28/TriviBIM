@@ -50,7 +50,7 @@ Connection verification accepts a direct connection or two distinct physical por
 
 ## Evidence and limits
 
-Revit 2022/2024/2027 builds passed at the v0.6.2 acceptance checkpoint; live acceptance was on Revit 2027. The reporters' Revit 2025/2026 environments were not tested. Build coverage does not establish runtime acceptance on those versions. See the [automated test guide](../tests/HCMcp.Tests/README.md) for reproducible unit coverage.
+Revit 2022/2024/2027 builds passed at the v0.6.2 acceptance checkpoint; live acceptance was on Revit 2027. The reporters' Revit 2025/2026 environments were not tested. Build coverage does not establish runtime acceptance on those versions. See the [automated test guide](../tests/TriviBIM.Tests/README.md) for reproducible unit coverage.
 
 ## Moving and rotating existing elements (unreleased)
 

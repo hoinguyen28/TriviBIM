@@ -6,7 +6,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class RemoveFilterFromViewHandler : IRevitCommand
     {
@@ -75,7 +75,7 @@ namespace HCMcp.Plugin.Handlers
                     $"View '{view.Name}' ({view.ViewType}) does not allow graphics overrides.",
                     filterIdRaw, filterName, resolvedViewId, resolvedViewName);
 
-            using (var tx = new Transaction(doc, "HCMcp: remove filter from view"))
+            using (var tx = new Transaction(doc, "TriviBIM: remove filter from view"))
             {
                 tx.Start();
                 try

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace HCMcp.Failures
+namespace TriviBIM.Failures
 {
     // Names of transactions that changed the model during one MCP operation, oldest first.
     // Revit reports a rolled-back transaction group with no element changes, only the

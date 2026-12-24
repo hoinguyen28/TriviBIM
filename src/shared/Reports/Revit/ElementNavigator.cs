@@ -5,11 +5,11 @@ using System.Globalization;
 using System.Linq;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
-using HCMcp.Plugin.Reports.Model;
-using HCMcp.Plugin.Reports.Navigation;
-using HCMcp.Plugin.Reports.Presentation;
+using TriviBIM.Plugin.Reports.Model;
+using TriviBIM.Plugin.Reports.Navigation;
+using TriviBIM.Plugin.Reports.Presentation;
 
-namespace HCMcp.Plugin.Reports.Revit
+namespace TriviBIM.Plugin.Reports.Revit
 {
     /// <summary>
     /// SPEC section 9, steps 1–9, on the Revit UI thread. Opens no transaction and edits no view. ShowElements only
@@ -86,7 +86,7 @@ namespace HCMcp.Plugin.Reports.Revit
                     return PreviewResult(ReportQuickPreviewOutcome.Restored, null, view: activeView, isActive: false);
                 if (doc.IsReadOnly || doc.IsModifiable)
                     return PreviewResult(ReportQuickPreviewOutcome.Failed, request.ReportId, view: activeView, isActive: true);
-                using (var tx = new Transaction(doc, "HCMcp: Restore view"))
+                using (var tx = new Transaction(doc, "TriviBIM: Restore view"))
                 {
                     tx.Start();
                     activeView.DisableTemporaryViewMode(TemporaryViewMode.TemporaryHideIsolate);
@@ -119,7 +119,7 @@ namespace HCMcp.Plugin.Reports.Revit
                 return PreviewResult(ReportQuickPreviewOutcome.Failed, request.ReportId, view: activeView, isActive: activeView.IsTemporaryHideIsolateActive());
 
             var ids = found.Select(e => e.Id).ToList();
-            using (var tx = new Transaction(doc, "HCMcp: Preview report changes"))
+            using (var tx = new Transaction(doc, "TriviBIM: Preview report changes"))
             {
                 tx.Start();
                 var wasIsolated = activeView.IsTemporaryHideIsolateActive();

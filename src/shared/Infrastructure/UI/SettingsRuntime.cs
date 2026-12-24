@@ -1,10 +1,10 @@
 using System;
 using System.Windows.Threading;
-using HCMcp.Plugin.Localization;
-using HCMcp.Plugin.Presentation.Settings;
-using HCMcp.Plugin.Views.Settings;
+using TriviBIM.Plugin.Localization;
+using TriviBIM.Plugin.Presentation.Settings;
+using TriviBIM.Plugin.Views.Settings;
 
-namespace HCMcp.Plugin.Infrastructure.UI
+namespace TriviBIM.Plugin.Infrastructure.UI
 {
     /// <summary>Existing configuration writer and host actions, observed on this window's dispatcher.</summary>
     public sealed class SettingsRuntime : ISettingsRuntime
@@ -12,7 +12,7 @@ namespace HCMcp.Plugin.Infrastructure.UI
         private readonly App _app;
         private readonly Dispatcher _dispatcher;
         private readonly Action _detachPosition;
-        private HCMcpConfig _snapshot;
+        private TriviBIMConfig _snapshot;
         private string _transportKind;
         private bool _disposed;
 
@@ -21,7 +21,7 @@ namespace HCMcp.Plugin.Infrastructure.UI
             _app = app ?? throw new ArgumentNullException(nameof(app));
             _dispatcher = Dispatcher.CurrentDispatcher;
             L.Changed += OnLanguageChanged;
-            HCMcp.ToolCatalog.ToolCatalogStore.Changed += OnConnectionChanged;
+            TriviBIM.ToolCatalog.ToolCatalogStore.Changed += OnConnectionChanged;
             _app.ToastEnabledChanged += OnToastEnabledChanged;
             Views.Toast.ToastSnooze.Changed += OnToastSnoozeChanged;
             // Capture the subscribed instance: a later host replacement must not retain this adapter.
@@ -40,8 +40,8 @@ namespace HCMcp.Plugin.Infrastructure.UI
         public event Action<bool> PositionSaved;
         public int LanguageVersion => L.Version;
         public string EffectiveLanguage => L.Locale;
-        public bool IsLanguageWriteDisabled => !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(HCMcpConfig.EnvUiLanguage));
-        public bool IsWarningPolicyWriteDisabled => Environment.GetEnvironmentVariable(HCMcpConfig.EnvWarningPolicy) != null;
+        public bool IsLanguageWriteDisabled => !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(TriviBIMConfig.EnvUiLanguage));
+        public bool IsWarningPolicyWriteDisabled => Environment.GetEnvironmentVariable(TriviBIMConfig.EnvWarningPolicy) != null;
         public bool ToastEnabled => _app.ToastEnabled;
         public bool ToastSnoozed => Views.Toast.ToastSnooze.IsActive();
         public ToastPositionOptions ToastPosition => _app.ToastNotifier?.PositionOptions;
@@ -64,7 +64,7 @@ namespace HCMcp.Plugin.Infrastructure.UI
 
         public SettingsValues Read()
         {
-            _snapshot = HCMcpConfig.LoadReadOnly();
+            _snapshot = TriviBIMConfig.LoadReadOnly();
             var language = LocaleResolver.NormalizeCode(_snapshot.UiLanguage);
             return new SettingsValues
             {
@@ -96,10 +96,10 @@ namespace HCMcp.Plugin.Infrastructure.UI
             var expired = false;
             if (_snapshot != null && _snapshot.IsPersistSendCodeBodiesActive())
             {
-                try { expired = !HCMcpConfig.LoadReadOnly().IsPersistSendCodeBodiesActive(); } catch { }
+                try { expired = !TriviBIMConfig.LoadReadOnly().IsPersistSendCodeBodiesActive(); } catch { }
             }
             var blocked = changes.WarningPolicy != null && IsWarningPolicyWriteDisabled;
-            var applied = HCMcpConfig.TryApplySettings(new HCMcpConfig.SettingsPatch
+            var applied = TriviBIMConfig.TryApplySettings(new TriviBIMConfig.SettingsPatch
             {
                 ToastIdleSeconds = changes.ToastIdleSeconds,
                 PersistSendCodeBodies = changes.PersistSendCodeBodies,
@@ -119,7 +119,7 @@ namespace HCMcp.Plugin.Infrastructure.UI
             }
             if (blocked)
             {
-                var message = SettingsText.Text("security.warningPolicy.environmentOverride", "HCMCP_WARNING_POLICY overrides the saved setting in this Revit process.");
+                var message = SettingsText.Text("security.warningPolicy.environmentOverride", "TRIVIBIM_WARNING_POLICY overrides the saved setting in this Revit process.");
                 report.Failed.Add(message);
                 report.FieldErrors["warningPolicy"] = message;
             }
@@ -139,7 +139,7 @@ namespace HCMcp.Plugin.Infrastructure.UI
         {
             try
             {
-                var persisted = HCMcpConfig.LoadReadOnly();
+                var persisted = TriviBIMConfig.LoadReadOnly();
                 _snapshot = persisted;
                 if (_app.Config == null) return;
                 _app.Config.ToastIdleSeconds = persisted.ToastIdleSeconds;
@@ -159,7 +159,7 @@ namespace HCMcp.Plugin.Infrastructure.UI
             _app.ToastEnabled = enabled;
             if (_app.Config != null) _app.Config.EnableToast = enabled;
             string error;
-            var saved = HCMcpConfig.TrySaveEnableToast(enabled, out error);
+            var saved = TriviBIMConfig.TrySaveEnableToast(enabled, out error);
             // Turning toasts on shows them now: an active pause for today ends too.
             if (enabled && !Views.Toast.ToastSnooze.ResumeIfPaused(out var resumeError)) { saved = false; error = resumeError; }
             if (!saved) App.DebugLog("Settings save enableToast failed: " + error);
@@ -180,7 +180,7 @@ namespace HCMcp.Plugin.Infrastructure.UI
             if (_app.Config != null) _app.Config.ShowBranding = show;
             _app.ToastNotifier?.SetShowBranding(show);
             string error;
-            var saved = HCMcpConfig.TrySaveShowBranding(show, out error);
+            var saved = TriviBIMConfig.TrySaveShowBranding(show, out error);
             if (!saved) App.DebugLog("Settings save showBranding failed: " + error);
             return saved;
         }
@@ -197,7 +197,7 @@ namespace HCMcp.Plugin.Infrastructure.UI
             if (_app.Config != null) _app.Config.ToastOpacity = normalized;
             _app.ToastNotifier?.SetGlassOpacity(normalized, showPreview: true);
             string error;
-            var saved = HCMcpConfig.TrySaveToastOpacity(normalized, out error);
+            var saved = TriviBIMConfig.TrySaveToastOpacity(normalized, out error);
             if (!saved) App.DebugLog("Settings save toastOpacity failed: " + error);
             return saved;
         }
@@ -209,7 +209,7 @@ namespace HCMcp.Plugin.Infrastructure.UI
             _app.ToastNotifier?.SetToastTheme(normalized, showPreview: true);
             Reports.Revit.ReportsModule.SetTheme(normalized);
             string error;
-            var saved = HCMcpConfig.TrySaveToastTheme(normalized, out error);
+            var saved = TriviBIMConfig.TrySaveToastTheme(normalized, out error);
             if (!saved) App.DebugLog("Settings save toastTheme failed: " + error);
             return saved;
         }
@@ -218,7 +218,7 @@ namespace HCMcp.Plugin.Infrastructure.UI
         {
             _app.ToastNotifier?.SetPositionOptions(options);
             string error;
-            var saved = HCMcpConfig.TrySaveToastPosition(options, out error);
+            var saved = TriviBIMConfig.TrySaveToastPosition(options, out error);
             if (!saved) App.DebugLog("Settings save toast position failed: " + error);
             return saved;
         }
@@ -229,7 +229,7 @@ namespace HCMcp.Plugin.Infrastructure.UI
             if (!IsLanguageWriteDisabled)
             {
                 string error;
-                saved = HCMcpConfig.TrySaveUiLanguage(language, out error);
+                saved = TriviBIMConfig.TrySaveUiLanguage(language, out error);
                 if (!saved) App.DebugLog("Settings save uiLanguage failed: " + error);
             }
             L.SetLanguage(language);
@@ -262,7 +262,7 @@ namespace HCMcp.Plugin.Infrastructure.UI
             if (_disposed) return;
             _disposed = true;
             L.Changed -= OnLanguageChanged;
-            HCMcp.ToolCatalog.ToolCatalogStore.Changed -= OnConnectionChanged;
+            TriviBIM.ToolCatalog.ToolCatalogStore.Changed -= OnConnectionChanged;
             _app.ToastEnabledChanged -= OnToastEnabledChanged;
             Views.Toast.ToastSnooze.Changed -= OnToastSnoozeChanged;
             _detachPosition?.Invoke();

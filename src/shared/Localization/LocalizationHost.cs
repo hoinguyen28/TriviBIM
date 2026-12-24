@@ -3,14 +3,14 @@ using System.Collections.Generic;
 using System.IO;
 using System.Runtime.CompilerServices;
 
-namespace HCMcp.Plugin.Localization
+namespace TriviBIM.Plugin.Localization
 {
     /// <summary>
     /// Owns the localization pipeline for one Revit session: builds tables
     /// (embedded catalog + validated overrides → <see cref="StringTable"/>), wires
     /// the override-folder watcher to <see cref="L.RequestReload"/>, and writes
     /// the <c>_report</c>/<c>_active</c> sidecars after every accepted swap.
-    /// Created once in App.OnStartup after HCMcpConfig.Load (spec §5.2).
+    /// Created once in App.OnStartup after TriviBIMConfig.Load (spec §5.2).
     /// </summary>
     public sealed class LocalizationHost : IDisposable
     {
@@ -35,11 +35,11 @@ namespace HCMcp.Plugin.Localization
         private readonly Dictionary<string, Dictionary<string, string>> _lastGood =
             new Dictionary<string, Dictionary<string, string>>(StringComparer.Ordinal);
 
-        /// <summary>%LOCALAPPDATA%\HC\HCMcp\locales — shared by all Revit instances.</summary>
+        /// <summary>%LOCALAPPDATA%\Hoi\TriviBIM\locales — shared by all Revit instances.</summary>
         public static string DefaultOverrideDir =>
             Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "HC", "HCMcp", "locales");
+                "Hoi", "TriviBIM", "locales");
 
         public string OverrideDir => _overrideDir;
 
@@ -77,7 +77,7 @@ namespace HCMcp.Plugin.Localization
             }
             catch (Exception ex)
             {
-                host._log("[HCMcp] localization init failed: " + ex.Message);
+                host._log("[TriviBIM] localization init failed: " + ex.Message);
                 try
                 {
                     L.Initialize("Unknown", "en",

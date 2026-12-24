@@ -7,7 +7,7 @@ using Microsoft.Data.Sqlite;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.ToolBaker
+namespace TriviBIM.Plugin.ToolBaker
 {
     public class BakedToolMeta
     {
@@ -39,7 +39,7 @@ namespace HCMcp.Plugin.ToolBaker
         public BakedToolRegistry(bool loadLegacyJson = true)
             : this(Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "HC", "HCMcp", "baked"), loadLegacyJson)
+                "Hoi", "TriviBIM", "baked"), loadLegacyJson)
         {
         }
 

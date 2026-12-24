@@ -4,10 +4,10 @@ using System.Reflection;
 using System.Collections.Generic;
 using System.Windows.Media;
 using Autodesk.Revit.UI;
-using HCMcp.Plugin.Localization;
-using HCMcp.Plugin.ToolBaker;
+using TriviBIM.Plugin.Localization;
+using TriviBIM.Plugin.ToolBaker;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     public class RibbonResult
     {
@@ -26,7 +26,7 @@ namespace HCMcp.Plugin
 
     public static class RibbonSetup
     {
-        private const string TabName = "HCMcp";
+        private const string TabName = "TriviBIM";
         private const string ConnectionPanel = "Connection";
         private const string MonitorPanel = "Monitor";
         private const string SettingsPanel = "Settings";
@@ -35,7 +35,7 @@ namespace HCMcp.Plugin
         private static readonly HashSet<string> CreatedButtons = new HashSet<string>();
         private static readonly Dictionary<string, RibbonPanel> Panels = new Dictionary<string, RibbonPanel>();
 
-        public static RibbonResult Create(UIControlledApplication application, HCMcpConfig config = null, BakedToolRuntimeCache runtimeCache = null)
+        public static RibbonResult Create(UIControlledApplication application, TriviBIMConfig config = null, BakedToolRuntimeCache runtimeCache = null)
         {
             EnsureTab(application);
             var result = new RibbonResult();
@@ -115,7 +115,7 @@ namespace HCMcp.Plugin
                     buttonName,
                     ShortLabel(entry.DisplayName),
                     assemblyPath,
-                    "HCMcp.Plugin.Commands.RunBakedRibbonSlot" + entry.RibbonSlot.ToString("00") + "Command")
+                    "TriviBIM.Plugin.Commands.RunBakedRibbonSlot" + entry.RibbonSlot.ToString("00") + "Command")
                 {
                     LargeImage = IconGenerator.Info32,
                     Image = IconGenerator.Info16,
@@ -137,7 +137,7 @@ namespace HCMcp.Plugin
         private static PushButtonData ButtonData(string name, string command, string text, string tooltip,
             ImageSource large, ImageSource small)
         {
-            return new PushButtonData(name, text, Assembly.GetExecutingAssembly().Location, "HCMcp.Plugin.Commands." + command)
+            return new PushButtonData(name, text, Assembly.GetExecutingAssembly().Location, "TriviBIM.Plugin.Commands." + command)
             {
                 LargeImage = large,
                 Image = small,

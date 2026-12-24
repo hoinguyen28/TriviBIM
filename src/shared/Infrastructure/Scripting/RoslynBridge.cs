@@ -5,10 +5,10 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using HCMcp.Plugin.ToolBaker;
-using HCMcp.Scripting;
+using TriviBIM.Plugin.ToolBaker;
+using TriviBIM.Scripting;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     /// <summary>Compile outcome of a legacy send_code script or a baked tool.</summary>
     internal sealed class RoslynCompileOutput
@@ -30,7 +30,7 @@ namespace HCMcp.Plugin
 
     /// <summary>
     /// The compile entry points that use Roslyn. RoslynHost calls them; on .NET 8/10 they run in the
-    /// isolated "HCMcp.Roslyn" load context from a second copy of this assembly (issue #68), so they
+    /// isolated "TriviBIM.Roslyn" load context from a second copy of this assembly (issue #68), so they
     /// take and return only strings, string arrays and BCL delegates. A type of this assembly is a
     /// different type in that copy, and the copy's static state is never initialized: keep this code pure.
     /// </summary>

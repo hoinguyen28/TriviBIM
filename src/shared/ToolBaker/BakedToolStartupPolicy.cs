@@ -4,11 +4,11 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 
-namespace HCMcp.Plugin.ToolBaker
+namespace TriviBIM.Plugin.ToolBaker
 {
     /// <summary>
     /// Host-free startup policy and name/path confinement rules for ToolBaker.
-    /// Shared by HCMcp.Server (legacy importer startup gate) and all plugin shells
+    /// Shared by TriviBIM.Server (legacy importer startup gate) and all plugin shells
     /// (OnStartup compilation/loading gate and BakedToolRegistry source lookup).
     /// </summary>
     public static class BakedToolStartupPolicy
@@ -36,7 +36,7 @@ namespace HCMcp.Plugin.ToolBaker
         /// True only when the Revit plugin may load/compile baked tools at startup.
         /// Disabled whenever ToolBaker is off, read-only mode is active, or config is corrupt.
         /// </summary>
-        public static bool ShouldLoadAtPluginStartup(HCMcpConfig config)
+        public static bool ShouldLoadAtPluginStartup(TriviBIMConfig config)
         {
             return config != null
                 && !config.IsConfigCorrupt
@@ -48,7 +48,7 @@ namespace HCMcp.Plugin.ToolBaker
         /// True only when the MCP server may import legacy baked/registry.json into bake.db
         /// at startup. Disabled whenever ToolBaker is off, read-only mode is active, or config is corrupt.
         /// </summary>
-        public static bool ShouldImportLegacyAtServerStartup(HCMcpConfig config)
+        public static bool ShouldImportLegacyAtServerStartup(TriviBIMConfig config)
         {
             return config != null
                 && !config.IsConfigCorrupt

@@ -4,7 +4,7 @@ using System.Text;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     /// <summary>Safety receipts survive compaction, including unsuccessful tool results.</summary>
     public static class SafetyResponseMetadata
@@ -45,10 +45,10 @@ namespace HCMcp.Plugin
             }
             var script = source?["_script"] as JObject ?? (source?["data"] as JObject)?["_script"] as JObject;
             var task = source?["_task"] as JObject ?? (source?["data"] as JObject)?["_task"] as JObject;
-            if (script != null) target["_script"] = HCMcp.Scripting.ScriptTelemetry.BoundScript(script, compact);
-            if (task != null) target["_task"] = HCMcp.Scripting.ScriptTelemetry.BoundTask(task, compact);
+            if (script != null) target["_script"] = TriviBIM.Scripting.ScriptTelemetry.BoundScript(script, compact);
+            if (task != null) target["_task"] = TriviBIM.Scripting.ScriptTelemetry.BoundTask(task, compact);
             if (!compact && source?["task_contract_hint"]?.Type == JTokenType.String)
-                target["task_contract_hint"] = HCMcp.Scripting.ScriptTelemetry.Safe(source.Value<string>("task_contract_hint"), 256);
+                target["task_contract_hint"] = TriviBIM.Scripting.ScriptTelemetry.Safe(source.Value<string>("task_contract_hint"), 256);
             // Dialogs the user handled outside MCP: information only, dropped first when space is short.
             var userDialogs = source?["_userDialogs"] as JObject ?? (source?["data"] as JObject)?["_userDialogs"] as JObject;
             if (userDialogs != null && !compact && Bytes(userDialogs) <= 8192) target["_userDialogs"] = userDialogs.DeepClone();

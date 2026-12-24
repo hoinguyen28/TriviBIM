@@ -2,9 +2,9 @@ using System;
 using System.Linq;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
-using HCMcp.Failures;
+using TriviBIM.Failures;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     /// <summary>
     /// Opens History → Issues on one recorded incident and marks the suggested action, so the user does not have to search for it.

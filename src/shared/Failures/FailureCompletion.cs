@@ -1,6 +1,6 @@
 using System;
 
-namespace HCMcp.Failures
+namespace TriviBIM.Failures
 {
     public sealed class FailureCompletionFacts
     {

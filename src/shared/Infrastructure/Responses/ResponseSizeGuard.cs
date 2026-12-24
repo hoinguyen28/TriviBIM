@@ -1,7 +1,7 @@
 #nullable enable
 using System.Text;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     /// <summary>
     /// Size policy for MCP wire responses. Warn from 64 KiB, warn strongly above

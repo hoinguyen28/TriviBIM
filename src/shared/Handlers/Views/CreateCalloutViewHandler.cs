@@ -5,7 +5,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class CreateCalloutViewHandler : IRevitCommand
     {
@@ -100,7 +100,7 @@ namespace HCMcp.Plugin.Handlers
                 return CommandResult.Fail("No compatible ViewFamilyType (Detail, Section, or Plan) found in the project.");
 
             View calloutView = null;
-            using (var tx = new Transaction(doc, "HCMcp: create callout view"))
+            using (var tx = new Transaction(doc, "TriviBIM: create callout view"))
             {
                 tx.Start();
                 try

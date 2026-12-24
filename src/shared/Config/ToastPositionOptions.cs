@@ -1,6 +1,6 @@
 using System;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     /// <summary>Immutable, host-relative DIP preferences shared across Revit years.</summary>
     public sealed class ToastPositionOptions

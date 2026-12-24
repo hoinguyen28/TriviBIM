@@ -3,7 +3,7 @@ using ModelContextProtocol.Server;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     [McpServerToolType, Toolset("view")]
     public class ViewTools
@@ -24,7 +24,7 @@ namespace HCMcp.Server
             => await ToolGateway.CallAsync("analyze_sheet_layout", new { sheetNumber, sheetId, start_viewport = startViewport, max_viewports = maxViewports });
 
         [McpServerTool(Name = "revit_capture_view_image", ReadOnly = false, Destructive = true, Idempotent = false, OpenWorld = false), System.ComponentModel.Description(
-            "Export the active or specified view as png/jpeg (default 1600 pixels), optionally to an absolute output_path inside %TEMP%, %LOCALAPPDATA%\\HC\\HCMcp\\captures\\ or a folder the user allowed (captureRoots). " +
+            "Export the active or specified view as png/jpeg (default 1600 pixels), optionally to an absolute output_path inside %TEMP%, %LOCALAPPDATA%\\Hoi\\TriviBIM\\captures\\ or a folder the user allowed (captureRoots). " +
             "Returns the saved path and, when include_image=true (default) and it fits the response cap, the image inline. " +
             "Use pixel_size=768 or 1024 (or image_format='jpeg') for smaller context, or include_image=false for disk-only saves. " +
             "May overwrite files that Revit Undo cannot restore; back up the destination first.")]

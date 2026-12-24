@@ -1,8 +1,8 @@
 using System;
-using HCMcp.Plugin.Localization;
-using HCMcp.ToolCatalog;
+using TriviBIM.Plugin.Localization;
+using TriviBIM.ToolCatalog;
 
-namespace HCMcp.Plugin.Views.Settings
+namespace TriviBIM.Plugin.Views.Settings
 {
     public sealed class ToolRow
     {

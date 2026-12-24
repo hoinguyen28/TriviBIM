@@ -4,10 +4,10 @@ using System.Linq;
 using System.Text.Json;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using HCMcp.Plugin;
-using HCMcp.Scripting;
+using TriviBIM.Plugin;
+using TriviBIM.Scripting;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     internal static class CodeModuleAudit
     {

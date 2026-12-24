@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     /// <summary>
     /// S5 path-leak mask (aspect #5 §S5): strip absolute paths from error strings

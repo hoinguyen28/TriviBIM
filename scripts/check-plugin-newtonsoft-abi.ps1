@@ -20,7 +20,7 @@
 
 .EXAMPLE
   pwsh scripts/check-plugin-newtonsoft-abi.ps1
-  pwsh scripts/check-plugin-newtonsoft-abi.ps1 -ProjectPath src/plugin-r22/HCMcp.Plugin.R22.csproj -AssemblyPath src/plugin-r22/bin/Release/net48/HCMcp.Plugin.dll
+  pwsh scripts/check-plugin-newtonsoft-abi.ps1 -ProjectPath src/plugin-r22/TriviBIM.Plugin.R22.csproj -AssemblyPath src/plugin-r22/bin/Release/net48/TriviBIM.Plugin.dll
 #>
 [CmdletBinding()]
 param(

@@ -4,11 +4,11 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Media;
-using HCMcp.Plugin.Localization;
-using HCMcp.Plugin.Presentation;
-using HCMcp.Plugin.Presentation.History;
+using TriviBIM.Plugin.Localization;
+using TriviBIM.Plugin.Presentation;
+using TriviBIM.Plugin.Presentation.History;
 
-namespace HCMcp.Plugin.Views
+namespace TriviBIM.Plugin.Views
 {
     public sealed partial class HistoryWindow : Window, IDisposable
     {

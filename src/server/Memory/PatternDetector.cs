@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace HCMcp.Server.Memory
+namespace TriviBIM.Server.Memory
 {
     public class PatternInfo
     {

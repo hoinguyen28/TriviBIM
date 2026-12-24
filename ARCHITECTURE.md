@@ -6,10 +6,10 @@
 MCP client (Claude Code / Cursor / …)
         │  stdio (NDJSON)
         ▼
-HCMcp.Server  (.NET 10 console app, global tool)
+TriviBIM.Server  (.NET 10 console app, global tool)
         │  TCP (2022–2024)  OR  Named Pipe (2025–2027) — NDJSON + token auth
         ▼
-HCMcp.Plugin  (Revit add-in DLL, one per year)
+TriviBIM.Plugin  (Revit add-in DLL, one per year)
         │  ExternalEvent.Raise()
         ▼
 Revit API  (UIApplication / Document)
@@ -21,7 +21,7 @@ Revit API  (UIApplication / Document)
 
 ## Discovery
 
-Every plugin instance writes a per-instance discovery file to `%LOCALAPPDATA%\HC\HCMcp\` on startup, named `revit-<year>-<pid>.json`, and additionally publishes the legacy per-year file `revit-<year>.json` for older servers:
+Every plugin instance writes a per-instance discovery file to `%LOCALAPPDATA%\Hoi\TriviBIM\` on startup, named `revit-<year>-<pid>.json`, and additionally publishes the legacy per-year file `revit-<year>.json` for older servers:
 
 | Revit | Per-instance file | Legacy file | Transport |
 |-------|-------------------|-------------|-----------|
@@ -55,7 +55,7 @@ Each per-instance file is a self-describing JSON object (schema 3; the legacy fi
 
 Publication and ownership-aware cleanup use a named mutex scoped to the normalized discovery directory and Revit year. A final PID/token recheck protects reentrant publication; coordination failure leaves descriptors unchanged. Automatic selection requires one match. Writes require a selected target and a verified per-open-document token; the gateway sends `expected_document_id`, and the add-in checks it at UI-thread execution time. The `document_target_v1` capability prevents writing through an older add-in that would ignore the document guard. Each accepted switch and changed document confirmation advances the generation. Failed verification restores the prior live binding only if its provisional generation is still current. Actual host `_target` stamps survive response compaction.
 
-The server scans `revit-*.json` on connect, normalizes per-instance and legacy files into candidates (deduplicated by pid), verifies each PID is alive, and auto-deletes only files whose owner is proven dead. It binds to exactly one instance — implicitly on the first call, or explicitly through `--target` / `HCMCP_TARGET` / `revit_switch_target` with selectors `auto`, a 4-digit year, `pid:<n>` or `id:revit-<year>-<pid>`. Each tool call pins the binding generation; a mid-call switch can never slide a command onto a different instance. MCP clients register one auto-detect `hcmcp` entry (the installer wires clients selected by `-Client`; agents must select the requested clients explicitly, or use `-Client none` for MCPB; see [AGENTS.md](AGENTS.md) Steps 2–3); with several instances — including several of the same year — the agent calls `revit_list_available_targets`, picks by `pid`/`window_title`, and pins with `revit_switch_target("pid:<n>")` rather than guessing. **Versions are 4-digit calendar years (`2024`), not R-codes (`R24`) — v0.5+ rejects R-codes with an educational error pointing back to `revit_list_available_targets`.**
+The server scans `revit-*.json` on connect, normalizes per-instance and legacy files into candidates (deduplicated by pid), verifies each PID is alive, and auto-deletes only files whose owner is proven dead. It binds to exactly one instance — implicitly on the first call, or explicitly through `--target` / `TRIVIBIM_TARGET` / `revit_switch_target` with selectors `auto`, a 4-digit year, `pid:<n>` or `id:revit-<year>-<pid>`. Each tool call pins the binding generation; a mid-call switch can never slide a command onto a different instance. MCP clients register one auto-detect `trivibim` entry (the installer wires clients selected by `-Client`; agents must select the requested clients explicitly, or use `-Client none` for MCPB; see [AGENTS.md](AGENTS.md) Steps 2–3); with several instances — including several of the same year — the agent calls `revit_list_available_targets`, picks by `pid`/`window_title`, and pins with `revit_switch_target("pid:<n>")` rather than guessing. **Versions are 4-digit calendar years (`2024`), not R-codes (`R24`) — v0.5+ rejects R-codes with an educational error pointing back to `revit_list_available_targets`.**
 
 ## Multi-version strategy
 
@@ -63,7 +63,7 @@ Six plugin shells share one source tree. Each csproj glob-includes `src/shared/*
 
 ```
 src/
-├── server/                # HCMcp.Server (.NET 10)
+├── server/                # TriviBIM.Server (.NET 10)
 ├── shared/                # Handlers, CommandDispatcher, Transport, Logging, Security, ToolBaker
 │   ├── Handlers/          # per-command tool handlers, grouped by domain
 │   │   └── Runtime/       # BatchExecuteHandler, BatchExecutor
@@ -74,7 +74,7 @@ src/
 │   ├── Transport/         # ITransportServer, TcpTransportServer, PipeTransportServer
 │   ├── Security/          # AuthToken, ErrorSanitizer, SecretMasker
 │   ├── ToolBaker/         # Roslyn self-evolution engine
-│   ├── Config/            # HCMcpConfig — 3-layer precedence
+│   ├── Config/            # TriviBIMConfig — 3-layer precedence
 │   ├── Views/             # HistoryWindow
 │   └── RibbonSetup.cs     # ribbon setup shared by all plugin shells
 ├── plugin-r22/            # net48, TCP
@@ -85,7 +85,7 @@ src/
 └── plugin-r27/            # net10.0-windows7.0, Named Pipe
 ```
 
-`HCMcp.sln` also presents these C# files under the `Shared source` solution folder. This is a navigation view; each plugin keeps compiling the same recursive source tree. Domain folders under `Handlers/` organize files while preserving the `HCMcp.Plugin.Handlers` namespace. Infrastructure subfolders preserve the `HCMcp.Plugin` namespace, except `Infrastructure/UI`, whose adapters use `HCMcp.Plugin.Infrastructure.UI`.
+`TriviBIM.sln` also presents these C# files under the `Shared source` solution folder. This is a navigation view; each plugin keeps compiling the same recursive source tree. Domain folders under `Handlers/` organize files while preserving the `TriviBIM.Plugin.Handlers` namespace. Infrastructure subfolders preserve the `TriviBIM.Plugin` namespace, except `Infrastructure/UI`, whose adapters use `TriviBIM.Plugin.Infrastructure.UI`.
 
 Year-specific API differences live behind `#if REVIT2024_OR_GREATER` / `#if REVIT2027_OR_GREATER` and the `RevitCompat` helper (e.g. `ElementId.IntegerValue` vs `.Value` across the R2026 cut). Each shell defines its own `DefineConstants` in csproj.
 
@@ -133,15 +133,15 @@ Loaded baked IRevitCommand
 run_baked_tool(name)
 ```
 
-Baked tools persist across Revit restarts in the current local user registry and are executed only through `list_baked_tools` + `run_baked_tool`; they are not exposed as native MCP tools. SQLite-backed metadata, stronger isolation, and signed-bake verification are planned adaptive-bake hardening work. `send_code_to_revit` is the unsandboxed cousin — it executes arbitrary C# against the running Revit session and is runtime-gated by plugin-visible adaptive-bake opt-in from the Revit process environment or `%LOCALAPPDATA%\HC\HCMcp\hcmcp.config.json`.
+Baked tools persist across Revit restarts in the current local user registry and are executed only through `list_baked_tools` + `run_baked_tool`; they are not exposed as native MCP tools. SQLite-backed metadata, stronger isolation, and signed-bake verification are planned adaptive-bake hardening work. `send_code_to_revit` is the unsandboxed cousin — it executes arbitrary C# against the running Revit session and is runtime-gated by plugin-visible adaptive-bake opt-in from the Revit process environment or `%LOCALAPPDATA%\Hoi\TriviBIM\trivibim.config.json`.
 
 ## Config precedence (A9)
 
 ```
-HCMcpConfig.Load(args, configFilePath)
+TriviBIMConfig.Load(args, configFilePath)
    │
-   ├── Layer 1: JSON file at %LOCALAPPDATA%\HC\HCMcp\hcmcp.config.json
-   ├── Layer 2: env vars (HCMCP_TARGET, HCMCP_TOOLSETS, …)
+   ├── Layer 1: JSON file at %LOCALAPPDATA%\Hoi\TriviBIM\trivibim.config.json
+   ├── Layer 2: env vars (TRIVIBIM_TARGET, TRIVIBIM_TOOLSETS, …)
    └── Layer 3: CLI args (--target, --toolsets, --read-only, …)
                     (later layers overwrite earlier; nulls don't override)
 ```

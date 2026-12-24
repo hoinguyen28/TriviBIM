@@ -5,7 +5,7 @@ using Autodesk.Revit.DB.Structure;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class CreateFoundationWallHandler : IRevitCommand
     {
@@ -30,7 +30,7 @@ namespace HCMcp.Plugin.Handlers
             if (footingType == null)
                 return CommandResult.Fail("Could not resolve WallFoundation type. Provide foundation_type_id or foundation_type_name.");
 
-            using (var tx = new Transaction(doc, "HCMcp: Create wall foundation"))
+            using (var tx = new Transaction(doc, "TriviBIM: Create wall foundation"))
             {
                 tx.Start();
                 try

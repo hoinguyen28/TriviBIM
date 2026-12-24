@@ -1,7 +1,7 @@
 ﻿using System;
 using System.IO;
 
-namespace HCMcp.Server.Bake
+namespace TriviBIM.Server.Bake
 {
     public sealed class BakePaths
     {
@@ -15,7 +15,7 @@ namespace HCMcp.Server.Bake
             if (string.IsNullOrWhiteSpace(localApplicationData))
                 throw new ArgumentException("Local application data path is required.", nameof(localApplicationData));
 
-            Root = Path.Combine(localApplicationData, "HC", "HCMcp");
+            Root = Path.Combine(localApplicationData, "Hoi", "TriviBIM");
             UsageJsonl = Path.Combine(Root, "usage.jsonl");
             BakeDb = Path.Combine(Root, "bake.db");
             AuditJsonl = Path.Combine(Root, "bake-audit.jsonl");

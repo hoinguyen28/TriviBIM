@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 
-namespace HCMcp.Plugin.Views.Toast
+namespace TriviBIM.Plugin.Views.Toast
 {
     public static class ToastThumbnailLoader
     {

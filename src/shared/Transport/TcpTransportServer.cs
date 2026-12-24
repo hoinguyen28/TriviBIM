@@ -5,9 +5,9 @@ using System.Net.Sockets;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using HCMcp.ToolCatalog;
+using TriviBIM.ToolCatalog;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     public class TcpTransportServer : ITransportServer
     {
@@ -50,7 +50,7 @@ namespace HCMcp.Plugin
                 try
                 {
 
-                    // S7 fail-closed default: bind loopback only unless HCMCP_ALLOW_LAN_BIND is
+                    // S7 fail-closed default: bind loopback only unless TRIVIBIM_ALLOW_LAN_BIND is
                     // explicitly opted in. Token auth stays active in either mode (see AuthToken).
                     bool allowLan = IsLanBindAllowed();
                     var bindAddress = allowLan ? IPAddress.Any : IPAddress.Loopback;
@@ -62,7 +62,7 @@ namespace HCMcp.Plugin
                     _publisher = AuthToken.GenerateAndPersist(_port, _discoveryDirectory);
                     if (allowLan)
                     {
-                        const string warn = "[HCMcp] \u26A0 LAN bind enabled. Token auth active but network exposed.";
+                        const string warn = "[TriviBIM] \u26A0 LAN bind enabled. Token auth active but network exposed.";
                         try { Console.Error.WriteLine(warn); } catch { }
                         Log($"Listening on 0.0.0.0:{_port} (LAN bind, auth: enabled)");
                     }
@@ -72,7 +72,7 @@ namespace HCMcp.Plugin
                     }
 
                     _running = true;
-                    _listenThread = new Thread(ListenLoop) { IsBackground = true, Name = "HCMcp.TcpTransportServer" };
+                    _listenThread = new Thread(ListenLoop) { IsBackground = true, Name = "TriviBIM.TcpTransportServer" };
                     _listenThread.Start();
                 }
                 catch
@@ -87,7 +87,7 @@ namespace HCMcp.Plugin
 
         internal static bool IsLanBindAllowed()
         {
-            var value = Environment.GetEnvironmentVariable("HCMCP_ALLOW_LAN_BIND");
+            var value = Environment.GetEnvironmentVariable("TRIVIBIM_ALLOW_LAN_BIND");
             if (string.IsNullOrWhiteSpace(value)) return false;
             value = value.Trim();
             return value == "1"

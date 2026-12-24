@@ -6,7 +6,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class TagAllAreasHandler : IRevitCommand
     {
@@ -133,7 +133,7 @@ namespace HCMcp.Plugin.Handlers
             var createdTagIds = new List<long>();
             var itemsList = new List<object>();
 
-            using (var tx = new Transaction(doc, "HCMcp: Tag All Areas"))
+            using (var tx = new Transaction(doc, "TriviBIM: Tag All Areas"))
             {
                 tx.Start();
                 try

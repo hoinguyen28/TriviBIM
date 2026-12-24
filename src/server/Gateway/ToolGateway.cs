@@ -2,14 +2,14 @@ using System;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using HCMcp.Targeting;
-using HCMcp.Plugin; // HCMcpConfig
-using HCMcp.Server.Bake;
+using TriviBIM.Targeting;
+using TriviBIM.Plugin; // TriviBIMConfig
+using TriviBIM.Server.Bake;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using HCMcp.Scripting;
+using TriviBIM.Scripting;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     /// <summary>
     /// Shared plugin-connection plumbing used by every toolset class. Owns the socket/

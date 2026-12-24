@@ -4,7 +4,7 @@ using System.IO;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Reports.Model
+namespace TriviBIM.Plugin.Reports.Model
 {
     public enum ReportJsonReadStatus { Success, Corrupt, UnsupportedSchema }
 

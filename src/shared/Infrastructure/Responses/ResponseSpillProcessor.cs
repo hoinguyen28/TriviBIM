@@ -2,9 +2,9 @@
 using System;
 using System.Text;
 using Newtonsoft.Json.Linq;
-using HCMcp.Plugin.Views.Toast;
+using TriviBIM.Plugin.Views.Toast;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     public sealed class ResponseSpillOutcome
     {

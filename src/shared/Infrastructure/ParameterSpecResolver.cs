@@ -1,7 +1,7 @@
 using System;
 using Autodesk.Revit.DB;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     /// <summary>
     /// Resolves a Revit Parameter's ForgeTypeId into one of six canonical spec kinds using

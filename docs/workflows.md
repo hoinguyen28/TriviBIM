@@ -1,10 +1,10 @@
 # Recommended Workflows and MCP Prompts
 
-`hcmcp` includes seven built-in MCP prompts and a set of typed workflows for safe auditing, coordination, and modeling in Autodesk Revit 2022-2027.
+`trivibim` includes seven built-in MCP prompts and a set of typed workflows for safe auditing, coordination, and modeling in Autodesk Revit 2022-2027.
 
 ## Built-in MCP Prompts
 
-Select `/mcp__hcmcp__revit_<name>` in Claude Code or open the prompts menu in your MCP client. If a prompt's required toolsets are not enabled, it responds with the exact `--toolsets` flag needed instead of running half-configured. Prompts are structured instructions for the agent, not server-enforced workflow locks.
+Select `/mcp__trivibim__revit_<name>` in Claude Code or open the prompts menu in your MCP client. If a prompt's required toolsets are not enabled, it responds with the exact `--toolsets` flag needed instead of running half-configured. Prompts are structured instructions for the agent, not server-enforced workflow locks.
 
 | Prompt | Required toolsets | What it does |
 |---|---|---|
@@ -35,7 +35,7 @@ Select `/mcp__hcmcp__revit_<name>` in Claude Code or open the prompts menu in yo
 
 ## Quick Smoke Checklist
 
-1. Start Revit 2022-2027, open a disposable model, and confirm **Add-Ins -> HCMcp** is **ON**.
+1. Start Revit 2022-2027, open a disposable model, and confirm **Add-Ins -> TriviBIM** is **ON**.
 2. Call `revit_list_available_targets` and confirm your Revit PID appears.
 3. Call `revit_health()` and verify `host_connected: true` and aligned gateway/plugin versions.
 4. Call `revit_get_current_view_info` and confirm the active view name and type match Revit.

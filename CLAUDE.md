@@ -1,4 +1,4 @@
-﻿# hcmcp
+﻿# trivibim
 
 Open-source (Apache-2.0) MCP gateway that lets Claude Code (and any MCP-capable client) drive Autodesk Revit 2022–2027.
 
@@ -11,10 +11,10 @@ MCP client (Claude Code / Cursor / Cline / …) → stdio → C# MCP Server (.NE
 ```
 
 Two processes:
-- **HCMcp.Server.exe** — MCP Server, runs as separate process, stdio transport (ModelContextProtocol NuGet)
-- **HCMcp.Plugin.dll** — Revit addin, loads inside Revit.exe, TCP listener (Revit 2022–2024) or Named Pipe (Revit 2025–2027) + ExternalEvent marshalling. Each Revit version gets its own shell DLL compiled from the same `src/shared/` source glob.
+- **TriviBIM.Server.exe** — MCP Server, runs as separate process, stdio transport (ModelContextProtocol NuGet)
+- **TriviBIM.Plugin.dll** — Revit addin, loads inside Revit.exe, TCP listener (Revit 2022–2024) or Named Pipe (Revit 2025–2027) + ExternalEvent marshalling. Each Revit version gets its own shell DLL compiled from the same `src/shared/` source glob.
 
-Communication: newline-delimited JSON (NDJSON). Discovery files written per Revit instance in `%LOCALAPPDATA%\HC\HCMcp\`:
+Communication: newline-delimited JSON (NDJSON). Discovery files written per Revit instance in `%LOCALAPPDATA%\Hoi\TriviBIM\`:
 - `revit-<year>-<pid>.json` — per-instance descriptor (schema 3) for every instance, plus the legacy `revit-<year>.json` for older servers
 - `revit-2022.json` / `revit-2023.json` / `revit-2024.json` — legacy per-year files: TCP transport (port OS-assigned) + auth token + PID
 - `revit-2025.json` / `revit-2026.json` / `revit-2027.json` — legacy per-year files: Named Pipe transport + auth token + PID
@@ -47,16 +47,16 @@ Other per-user data under the same root:
 
 ```
 src/
-├── HCMcp.sln         # Solution (Server + 6 plugin shells)
+├── TriviBIM.sln         # Solution (Server + 6 plugin shells)
 │
 ├── server/                   # MCP Server (Console App, .NET 10)
-│   ├── HCMcp.Server.csproj
+│   ├── TriviBIM.Server.csproj
 │   ├── Program*.cs           # Host startup, server options/instructions, toolset registration (partial class)
 │   ├── ToolGateway*.cs       # SendToRevit / CallAsync + transport client to plugin shells
 │   └── Tools/                # One file per toolset class (QueryTools, CreateTools, MetaTools, …)
 │
 ├── shared/                   # Source shared by all plugin shells (glob-included)
-│   ├── Handlers/             # Command files grouped by domain; namespaces remain HCMcp.Plugin.Handlers
+│   ├── Handlers/             # Command files grouped by domain; namespaces remain TriviBIM.Plugin.Handlers
 │   ├── Commands/             # Ribbon button commands
 │   ├── Config/               # Configuration loaders
 │   ├── Infrastructure/       # shared Revit/schema/file/permission helpers
@@ -94,18 +94,18 @@ src/
 ```bash
 # Build everything (Server + all 6 plugin shells).
 # Revit MUST be closed first — the build auto-deploys plugin DLLs into
-# %APPDATA%\Autodesk\Revit\Addins\20XX\HCMcp\ which Revit would otherwise lock.
-dotnet build src/HCMcp.sln -c Debug
+# %APPDATA%\Autodesk\Revit\Addins\20XX\TriviBIM\ which Revit would otherwise lock.
+dotnet build src/TriviBIM.sln -c Debug
 
-# If HCMcp.Server.exe is locked by an active MCP client session,
+# If TriviBIM.Server.exe is locked by an active MCP client session,
 # disconnect the client first — do NOT taskkill it blindly.
 
 # Build one shell without deploying (Revit may stay open). In Git Bash use -p:, not /p:.
-dotnet build src/plugin-r24/HCMcp.Plugin.R24.csproj -c Release -p:HCMcpSkipDeploy=true
+dotnet build src/plugin-r24/TriviBIM.Plugin.R24.csproj -c Release -p:TriviBIMSkipDeploy=true
 ```
 
-Each shell auto-deploys to `%APPDATA%\Autodesk\Revit\Addins\<year>\HCMcp\` for its target year, plus a matching `HCMcp.R<nn>.addin` manifest at the parent level.
-MCP Server runs from `src/server/bin/Debug/net10.0/HCMcp.Server.exe`.
+Each shell auto-deploys to `%APPDATA%\Autodesk\Revit\Addins\<year>\TriviBIM\` for its target year, plus a matching `TriviBIM.R<nn>.addin` manifest at the parent level.
+MCP Server runs from `src/server/bin/Debug/net10.0/TriviBIM.Server.exe`.
 
 ## Key Patterns
 
@@ -114,18 +114,18 @@ MCP Server runs from `src/server/bin/Debug/net10.0/HCMcp.Server.exe`.
 - ConcurrentQueue<PendingRequest> with per-request TaskCompletionSource
 - ExternalEvent.Raise() marshals to Revit UI thread
 - One live command per ExternalEvent (re-Raise if the queue still has work); skip completed TCS (timeout/cancel)
-- Wire responses: agent-visible warning from 64 KiB, strong warning above 256 KiB; past the ~700 KiB enforcement budget (compact bytes; headroom below the 1 MiB delivered ceiling) reads reject with command-specific scope hints and completed mutations return compact `success=true` summaries. Eight approved bulk tools support `output=inline|file` to `%LOCALAPPDATA%\HC\HCMcp\spill\`; `send_code` and oversized `run_baked_tool` output auto-spill. Spill files are local same-machine artifacts, kept 36h by default (`--spill-retention-hours`, `HCMCP_SPILL_RETENTION_HOURS`, `spillRetentionHours`; an invalid value uses 36). Age is the only reason to delete one: no file-count cap removes a file younger than the retention time.
+- Wire responses: agent-visible warning from 64 KiB, strong warning above 256 KiB; past the ~700 KiB enforcement budget (compact bytes; headroom below the 1 MiB delivered ceiling) reads reject with command-specific scope hints and completed mutations return compact `success=true` summaries. Eight approved bulk tools support `output=inline|file` to `%LOCALAPPDATA%\Hoi\TriviBIM\spill\`; `send_code` and oversized `run_baked_tool` output auto-spill. Spill files are local same-machine artifacts, kept 36h by default (`--spill-retention-hours`, `TRIVIBIM_SPILL_RETENTION_HOURS`, `spillRetentionHours`; an invalid value uses 36). Age is the only reason to delete one: no file-count cap removes a file younger than the retention time.
 - Shutdown: cancel all pending TCS, stop transport, dispose ExternalEvent
 
 ### Commands
 - IRevitCommand interface: Name, Description, Execute(UIApplication, paramsJson) → CommandResult
 - Explicit dictionary registration in CommandDispatcher (`Register(new …Handler())`), not reflection
-- Each handler = 1 file in `Handlers/<Domain>/`; keep namespace `HCMcp.Plugin.Handlers`. The solution-level `Shared source` folder displays the same physical source files.
+- Each handler = 1 file in `Handlers/<Domain>/`; keep namespace `TriviBIM.Plugin.Handlers`. The solution-level `Shared source` folder displays the same physical source files.
 - All return DTOs (anonymous objects) — NEVER serialize Revit API objects directly
 - Unit conversion: Revit internal (feet) → mm using SpecTypeId/ForgeTypeId
 
 ### MCP Tools
-- The bare binary registers the default toolsets (`query,create,view,meta`); `--toolsets all` gives the full surface, including the bake suggestion tools (adaptive bake only turns on their opt-in usage recording). `install.ps1` seeds `hcmcp.config.json` with `toolsets=all` so installed machines get the full surface. Tool counts are not repeated here: the source of truth is `tests/HCMcp.Tests/Golden/tools-list*.json`, and the README and CHANGELOG quote them (checked by `ToolCountDocumentationTests`). ALL MCP-facing names prefixed `revit_` (e.g. `revit_create_grid`). Server↔plugin wire command names stay unprefixed and unchanged.
+- The bare binary registers the default toolsets (`query,create,view,meta`); `--toolsets all` gives the full surface, including the bake suggestion tools (adaptive bake only turns on their opt-in usage recording). `install.ps1` seeds `trivibim.config.json` with `toolsets=all` so installed machines get the full surface. Tool counts are not repeated here: the source of truth is `tests/TriviBIM.Tests/Golden/tools-list*.json`, and the README and CHANGELOG quote them (checked by `ToolCountDocumentationTests`). ALL MCP-facing names prefixed `revit_` (e.g. `revit_create_grid`). Server↔plugin wire command names stay unprefixed and unchanged.
 - Tools live in `[McpServerToolType, Toolset("<name>")]` classes grouped by domain (query, create, modify, delete, view, export, annotation, mep, schedule, sheets, materials, geometry, rooms, links, structural, lint, toolbaker, meta, documents, families, graphics, organization, parameters, workflows), one file each in `src/server/Tools/`. Each tool = `[McpServerTool]` static method with param docs + examples. A shell whose arguments are plain values is `=> await ToolGateway.CallAsync("<wire_command>", new { ... })`; a shell that parses or normalizes input uses `ToolGateway.CallWithParamsAsync("<wire_command>", () => { ...; return new { ... }; })` so the parsing runs inside the helper's `try` and bad input still returns `Error: ...` text. Read-only and timeout guards stay as statements before the call. New classes must also be added to `Program.ResolveRegisteredToolTypes` (`Program.ToolRegistration.cs`).
 - Progressive disclosure (A3): default toolsets are `query,create,view,meta`. `--toolsets all` (or an explicit CSV) and `--read-only` gate the rest. `structural` is write-capable and **off** unless requested. `--read-only` filters individual tools by their document/file effects, including read tools within otherwise write-capable toolsets, and removes arbitrary code and baked-tool execution.
 - Tool Search: the server `instructions` field is populated at startup (keyword-dense) so MCP clients can discover the surface.

@@ -3,9 +3,9 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
-namespace HCMcp.Plugin.Views
+namespace TriviBIM.Plugin.Views
 {
-    /// <summary>Original HCMcp vector artwork shared by Reports chrome and ribbon commands.</summary>
+    /// <summary>Original TriviBIM vector artwork shared by Reports chrome and ribbon commands.</summary>
     internal static class ReportAssets
     {
         public static readonly SolidColorBrush Navy = Brush("#0C3F76");

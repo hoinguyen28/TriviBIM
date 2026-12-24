@@ -1,7 +1,7 @@
 using System.Threading.Tasks;
 using ModelContextProtocol.Server;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     [McpServerToolType, Toolset("parameters")]
     public class ParametersTools
@@ -11,7 +11,7 @@ namespace HCMcp.Server
             => await ToolGateway.CallAsync("list_shared_parameters", new { sharedParameterFilePath, groupName, includeBindings, limit });
 
         [McpServerTool(Name = "revit_create_shared_parameter", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false), System.ComponentModel.Description("Create a shared parameter definition in the shared parameter file.")]
-        public static async Task<string> CreateSharedParameter(string name, string dataTypeId, string groupName = "HCMcp", string guid = "", string sharedParameterFilePath = "", bool createFileIfMissing = true, string description = "", bool visible = true, bool userModifiable = true, bool hideWhenNoValue = false)
+        public static async Task<string> CreateSharedParameter(string name, string dataTypeId, string groupName = "TriviBIM", string guid = "", string sharedParameterFilePath = "", bool createFileIfMissing = true, string description = "", bool visible = true, bool userModifiable = true, bool hideWhenNoValue = false)
             => await ToolGateway.CallAsync("create_shared_parameter", new { name, dataTypeId, groupName, guid, sharedParameterFilePath, createFileIfMissing, description, visible, userModifiable, hideWhenNoValue });
 
         [McpServerTool(Name = "revit_bind_shared_parameter", ReadOnly = false, Destructive = true, Idempotent = false, OpenWorld = false), System.ComponentModel.Description("Add or replace parameter bindings; restore document changes with Revit Undo. Bind a shared parameter from the shared parameter file to categories in the project.")]

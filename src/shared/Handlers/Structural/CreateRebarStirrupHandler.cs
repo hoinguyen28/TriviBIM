@@ -5,7 +5,7 @@ using Autodesk.Revit.DB.Structure;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class CreateRebarStirrupHandler : IRevitCommand
     {
@@ -58,7 +58,7 @@ namespace HCMcp.Plugin.Handlers
             if (xVec.IsAlmostEqualTo(yVec) || xVec.CrossProduct(yVec).GetLength() < 1e-6)
                 return CommandResult.Fail("x_vec and y_vec must be linearly independent (non-parallel) directions.");
 
-            using (var tx = new Transaction(doc, "HCMcp: Create rebar stirrup"))
+            using (var tx = new Transaction(doc, "TriviBIM: Create rebar stirrup"))
             {
                 tx.Start();
                 try

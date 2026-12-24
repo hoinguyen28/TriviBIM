@@ -4,9 +4,9 @@ using System.IO;
 using System.Linq;
 using Microsoft.Data.Sqlite;
 using Newtonsoft.Json.Linq;
-using HCMcp.Plugin;
+using TriviBIM.Plugin;
 
-namespace HCMcp.Server.Memory
+namespace TriviBIM.Server.Memory
 {
     // Logical links only: model databases and their call/reason ownership never move.
     internal sealed class HistoryIdentityCatalog

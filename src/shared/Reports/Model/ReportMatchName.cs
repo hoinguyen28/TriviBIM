@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 
-namespace HCMcp.Plugin.Reports.Model
+namespace TriviBIM.Plugin.Reports.Model
 {
     /// <summary>
     /// The model name an imported report is matched by (BW-REPORT-001 RC-MAT-01). Host-free: the Revit side passes in

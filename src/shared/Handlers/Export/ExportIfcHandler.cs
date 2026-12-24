@@ -5,7 +5,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     /// <summary>
     /// Exports the active model to an IFC (Industry Foundation Classes) file using
@@ -121,7 +121,7 @@ namespace HCMcp.Plugin.Handlers
 
             try
             {
-                ExportTransaction.Run(doc, "HCMcp: export IFC", () => doc.Export(outputFolder, fileName, opts));
+                ExportTransaction.Run(doc, "TriviBIM: export IFC", () => doc.Export(outputFolder, fileName, opts));
             }
             catch (Exception ex)
             {

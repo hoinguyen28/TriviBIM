@@ -14,7 +14,7 @@
 param(
     [Parameter(Mandatory = $true)][string]$Setup,
     [string]$Stage, # default: the stage folder beside the .exe
-    [string]$AppId = 'HC.hcmcp'
+    [string]$AppId = 'Hoi.trivibim'
 )
 $ErrorActionPreference = 'Stop'
 $Setup = (Resolve-Path -LiteralPath $Setup).ProviderPath
@@ -22,7 +22,7 @@ if (-not $Stage) { $Stage = Join-Path (Split-Path -Parent $Setup) 'stage' }
 $Stage = (Resolve-Path -LiteralPath $Stage).ProviderPath
 $manifest = [IO.File]::ReadAllText((Join-Path $Stage 'manifest.json')) | ConvertFrom-Json
 $entry = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\${AppId}_is1"
-if (Test-Path -LiteralPath $entry) { throw 'hcmcp is installed with the Windows Setup on this account. Run this check on another account or machine.' }
+if (Test-Path -LiteralPath $entry) { throw 'trivibim is installed with the Windows Setup on this account. Run this check on another account or machine.' }
 if (@(Get-Process -Name Revit -ErrorAction SilentlyContinue).Count) { throw 'Close Revit first.' }
 
 function Assert($Condition, [string]$Message) { if (-not $Condition) { throw $Message } }
@@ -42,7 +42,7 @@ try {
         New-Item -ItemType Directory -Path $folder -Force | Out-Null
         [Environment]::SetEnvironmentVariable($pair[0], $folder)
     }
-    $product = Join-Path $env:LOCALAPPDATA 'HC\HCMcp'
+    $product = Join-Path $env:LOCALAPPDATA 'Hoi\TriviBIM'
     $years = @($manifest.packedYears)
 
     $sidecar = [IO.File]::ReadAllText("$Setup.sha256")
@@ -52,17 +52,17 @@ try {
     $watch = [Diagnostics.Stopwatch]::StartNew()
     Invoke-Silent $Setup @("/YEARS=$($years -join ',')")
     $seconds = [int]$watch.Elapsed.TotalSeconds
-    $server = $manifest.files | Where-Object { $_.path -eq 'server/hcmcp.exe' }
-    Assert ((Get-FileHash -LiteralPath (Join-Path $product 'server\current\hcmcp.exe')).Hash -eq $server.sha256) 'The installed server is not the packaged one'
+    $server = $manifest.files | Where-Object { $_.path -eq 'server/trivibim.exe' }
+    Assert ((Get-FileHash -LiteralPath (Join-Path $product 'server\current\trivibim.exe')).Hash -eq $server.sha256) 'The installed server is not the packaged one'
     $receipt = [IO.File]::ReadAllText((Join-Path $product 'server\current\manifest.json')) | ConvertFrom-Json
     Assert ($receipt.version -eq $manifest.version -and $receipt.commit -eq $manifest.commit) "Installed $($receipt.version) $($receipt.commit)"
-    foreach ($year in $years) { Assert (Test-Path -LiteralPath (Join-Path $env:APPDATA "Autodesk\Revit\Addins\$year\HCMcp\HCMcp.Plugin.dll")) "No add-in for Revit $year" }
+    foreach ($year in $years) { Assert (Test-Path -LiteralPath (Join-Path $env:APPDATA "Autodesk\Revit\Addins\$year\TriviBIM\TriviBIM.Plugin.dll")) "No add-in for Revit $year" }
     Assert ((Get-ItemProperty -LiteralPath $entry).DisplayVersion -eq ([string]$manifest.version).TrimStart('v')) 'Wrong version in Installed apps'
 
     Invoke-Silent (Join-Path $product 'setup\unins000.exe') @('/PURGE')
     for ($i = 0; $i -lt 100 -and (Test-Path -LiteralPath $product); $i++) { Start-Sleep -Milliseconds 100 }
     Assert (-not (Test-Path -LiteralPath $product) -and -not (Test-Path -LiteralPath $entry)) 'The uninstaller left something behind'
-    foreach ($year in $years) { Assert (-not (Test-Path -LiteralPath (Join-Path $env:APPDATA "Autodesk\Revit\Addins\$year\HCMcp"))) "Add-in for Revit $year left behind" }
+    foreach ($year in $years) { Assert (-not (Test-Path -LiteralPath (Join-Path $env:APPDATA "Autodesk\Revit\Addins\$year\TriviBIM"))) "Add-in for Revit $year left behind" }
     Write-Host ("Windows Setup {0} verified: installed in {1} s for Revit {2}, then removed." -f $manifest.version, $seconds, ($years -join ', '))
 } finally {
     foreach ($name in $saved.Keys) { [Environment]::SetEnvironmentVariable($name, $saved[$name]) }

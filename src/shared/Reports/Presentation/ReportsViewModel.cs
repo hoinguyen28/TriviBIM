@@ -4,11 +4,11 @@ using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using HCMcp.Plugin.Localization;
-using HCMcp.Plugin.Presentation;
-using HCMcp.Plugin.Reports.Model;
+using TriviBIM.Plugin.Localization;
+using TriviBIM.Plugin.Presentation;
+using TriviBIM.Plugin.Reports.Model;
 
-namespace HCMcp.Plugin.Reports.Presentation
+namespace TriviBIM.Plugin.Reports.Presentation
 {
     public enum ReportFilter { ActiveModel, All }
     public enum DisplayMode { Wide, Compact }

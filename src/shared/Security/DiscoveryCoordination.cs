@@ -4,7 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     internal static class DiscoveryCoordination
     {
@@ -14,7 +14,7 @@ namespace HCMcp.Plugin
             var windows = Path.DirectorySeparatorChar == '\\';
             if (windows) path = path.ToUpperInvariant();
             using (var sha = SHA256.Create())
-                return (windows ? @"Local\" : "") + "HCMcp.Discovery." +
+                return (windows ? @"Local\" : "") + "TriviBIM.Discovery." +
                     BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(path))).Replace("-", "");
         }
 

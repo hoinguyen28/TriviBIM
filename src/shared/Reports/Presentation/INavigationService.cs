@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using HCMcp.Plugin.Reports.Model;
+using TriviBIM.Plugin.Reports.Model;
 
-namespace HCMcp.Plugin.Reports.Presentation
+namespace TriviBIM.Plugin.Reports.Presentation
 {
     public interface INavigationService
     {

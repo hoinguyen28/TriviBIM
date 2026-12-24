@@ -5,16 +5,16 @@ using System.Threading.Tasks;
 using ModelContextProtocol.Server;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using HCMcp.Plugin;
-using HCMcp.Scripting;
-using HCMcp.Server.Bake;
+using TriviBIM.Plugin;
+using TriviBIM.Scripting;
+using TriviBIM.Server.Bake;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     internal static class CodeModuleToolRegistration
     {
         internal static readonly Type[] Definitions = {typeof(CodeModuleReadTools), typeof(CodeModuleWriteTools)};
-        internal static IEnumerable<Type> Resolve(HashSet<string> enabled, HCMcpConfig config, bool ready)
+        internal static IEnumerable<Type> Resolve(HashSet<string> enabled, TriviBIMConfig config, bool ready)
         {
             if (!ready || !(enabled.Contains("meta") || enabled.Contains("toolbaker"))) yield break;
             yield return typeof(CodeModuleReadTools);

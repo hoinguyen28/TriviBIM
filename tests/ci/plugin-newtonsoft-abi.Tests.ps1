@@ -17,7 +17,7 @@ function Assert-True([bool]$Condition, [string]$Message) {
     if (-not $Condition) { throw "ASSERTION FAILED: $Message" }
 }
 
-$tmp = Join-Path ([System.IO.Path]::GetTempPath()) ("hcmcp-newtonsoft-abi-test-" + [guid]::NewGuid().ToString('N'))
+$tmp = Join-Path ([System.IO.Path]::GetTempPath()) ("trivibim-newtonsoft-abi-test-" + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $tmp -Force | Out-Null
 
 try {

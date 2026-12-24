@@ -2,11 +2,11 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using Newtonsoft.Json;
-using HCMcp.Plugin.Reports.Changes;
-using HCMcp.Plugin.Reports.Model;
-using HCMcp.Plugin.Reports.Storage;
+using TriviBIM.Plugin.Reports.Changes;
+using TriviBIM.Plugin.Reports.Model;
+using TriviBIM.Plugin.Reports.Storage;
 
-namespace HCMcp.Plugin.Reports.Binding
+namespace TriviBIM.Plugin.Reports.Binding
 {
     public sealed class ReportBuildResult
     {

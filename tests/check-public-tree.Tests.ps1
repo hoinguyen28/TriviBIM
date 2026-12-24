@@ -40,7 +40,7 @@ try {
     }
     Test 'Source, prompt assets and approved product documentation are allowed' {
         $repo = New-GitFixture
-        foreach ($path in @('README.md','docs/install.md','docs/mcp-client-wiring.md','docs/tools.md','docs/configuration.md','docs/safety.md','docs/host-ui.md','docs/workflows.md','docs/readme-contract.json','docs/controlled-failures.md','docs/schedules.md','src/server/Program.cs','src/server/Prompts/change.md','tests/HCMcp.Tests/Golden/response-size-scoped-commands.txt')) { Add-FixtureFile $repo $path }
+        foreach ($path in @('README.md','docs/install.md','docs/mcp-client-wiring.md','docs/tools.md','docs/configuration.md','docs/safety.md','docs/host-ui.md','docs/workflows.md','docs/readme-contract.json','docs/controlled-failures.md','docs/schedules.md','src/server/Program.cs','src/server/Prompts/change.md','tests/TriviBIM.Tests/Golden/response-size-scoped-commands.txt')) { Add-FixtureFile $repo $path }
         & $checker -RepoRoot $repo
     }
     Test 'Sanitized public benchmark and testing records are allowed' {
@@ -51,12 +51,12 @@ try {
     Test 'Reviewed architecture assets and synthetic script fixtures are allowed' {
         $repo = New-GitFixture
         foreach ($path in @(
-            'docs/images/hcmcp-architecture-simple.png', 'docs/images/hcmcp-architecture.drawio',
-            'docs/images/hcmcp-architecture.png', 'docs/images/agent-reports-demo.gif',
+            'docs/images/trivibim-architecture-simple.png', 'docs/images/trivibim-architecture.drawio',
+            'docs/images/trivibim-architecture.png', 'docs/images/agent-reports-demo.gif',
             'docs/images/agent-reports-wide.png', 'docs/images/agent-reports-compact.png',
-            'tests/HCMcp.Tests/fixtures/ScriptBaseline/README.txt',
-            'tests/HCMcp.Tests/fixtures/ScriptBaseline/legacy-command.txt',
-            'tests/HCMcp.Tests/fixtures/ScriptIdentity/README.txt'
+            'tests/TriviBIM.Tests/fixtures/ScriptBaseline/README.txt',
+            'tests/TriviBIM.Tests/fixtures/ScriptBaseline/legacy-command.txt',
+            'tests/TriviBIM.Tests/fixtures/ScriptIdentity/README.txt'
         )) { Add-FixtureFile $repo $path }
         & $checker -RepoRoot $repo
     }
@@ -69,8 +69,8 @@ try {
     }
     Test 'Unreviewed root notes and docs are rejected' {
         foreach ($path in @('release-plan.md','docs/handoff.md','docs/raw.json','docs/images/unreviewed.png',
-            'docs/images/hcmcp-architecture-simple.prompt.txt','docs/images/hcmcp-architecture.prompt.txt',
-            'tests/HCMcp.Tests/fixtures/unreviewed.txt')) {
+            'docs/images/trivibim-architecture-simple.prompt.txt','docs/images/trivibim-architecture.prompt.txt',
+            'tests/TriviBIM.Tests/fixtures/unreviewed.txt')) {
             $repo = New-GitFixture
             Add-FixtureFile $repo $path
             Expect-Rejection $repo $path

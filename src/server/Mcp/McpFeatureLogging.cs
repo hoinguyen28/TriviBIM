@@ -6,13 +6,13 @@ using System.Text.Json.Nodes;
 using Microsoft.Extensions.DependencyInjection;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
-using HCMcp.Failures;
-using HCMcp.Plugin;
+using TriviBIM.Failures;
+using TriviBIM.Plugin;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     /// <summary>
-    /// Deduplicates session/client capability observations per server instance so <c>hcmcp.log</c>
+    /// Deduplicates session/client capability observations per server instance so <c>trivibim.log</c>
     /// captures protocol version, client identity, transport, and advertised MCP capabilities
     /// without spamming repeated tool calls or leaking memory on stateless HTTP.
     /// </summary>

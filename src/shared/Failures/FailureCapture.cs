@@ -6,7 +6,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Failures
+namespace TriviBIM.Failures
 {
     public static class FailureCapture
     {
@@ -15,7 +15,7 @@ namespace HCMcp.Failures
         private static readonly Regex Paths = new Regex(@"(?i)(?:[a-z]:[\\/]|\\\\)[^\s\r\n\""<>|]*", RegexOptions.Compiled);
         public static string SafeText(string value, int max = MaxText)
         {
-            var text = HCMcp.Plugin.SecretMasker.Mask(value ?? "");
+            var text = TriviBIM.Plugin.SecretMasker.Mask(value ?? "");
             text = Paths.Replace(text, "[local path]");
             return text.Length <= max ? text : text.Substring(0, Math.Max(0, max - 12)) + " [truncated]";
         }
@@ -169,7 +169,7 @@ namespace HCMcp.Failures
                     {
                         var reason = elementIndex.LimitExceeded && elementIndex.ElementCount.HasValue
                             ? "The host document has " + elementIndex.ElementCount.Value + " elements, exceeding the configured failureElementIndexLimit ("
-                              + elementIndex.Limit + "). Raise failureElementIndexLimit (or HCMCP_FAILURE_ELEMENT_INDEX_LIMIT / --failure-element-index-limit) and rerun to build a fresh baseline without restarting Revit. "
+                              + elementIndex.Limit + "). Raise failureElementIndexLimit (or TRIVIBIM_FAILURE_ELEMENT_INDEX_LIMIT / --failure-element-index-limit) and rerun to build a fresh baseline without restarting Revit. "
                             : "The existing-element index for this document is incomplete and needs a fresh baseline before warning evidence can be classified. ";
                         return reason + "Inspect the model with read tools and report the capture limit to the user. " + admission + review;
                     }

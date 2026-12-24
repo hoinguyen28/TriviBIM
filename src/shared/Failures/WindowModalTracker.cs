@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace HCMcp.Failures
+namespace TriviBIM.Failures
 {
     /// <summary>One top-level window of the Revit process, as seen by one probe tick. No native handle leaves the probe.</summary>
     public sealed class WindowSighting

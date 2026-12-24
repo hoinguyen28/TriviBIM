@@ -5,9 +5,9 @@ using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using HCMcp.Scripting;
+using TriviBIM.Scripting;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     internal sealed class ScriptCompileDiagnostic
     {
@@ -31,7 +31,7 @@ namespace HCMcp.Plugin
         public string Repair { get; set; }
         public byte[] AssemblyBytes { get; set; }
         public Dictionary<string, string[]> ModuleSignatures { get; set; } = new Dictionary<string, string[]>(StringComparer.Ordinal);
-        public const string EntryType = "__HCMcpSendCodeEntry";
+        public const string EntryType = "__TriviBIMSendCodeEntry";
     }
 
     /// <summary>Prepare/compile/metadata validation only. Never loads an assembly or invokes user code.</summary>

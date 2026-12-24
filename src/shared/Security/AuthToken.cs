@@ -3,7 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Security.Cryptography;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     public static class AuthToken
     {
@@ -33,7 +33,7 @@ namespace HCMcp.Plugin
             {
                 var publisher = new DiscoveryPublisher(directory ?? DiscoveryDir(), RevitVersion ?? "2022",
                     process.Id, process.StartTime.ToUniversalTime(), restrictAcl: RestrictAcl,
-                    log: message => Debug.WriteLine("[HCMcp] " + message),
+                    log: message => Debug.WriteLine("[TriviBIM] " + message),
                     revitBuild: RevitBuild, revitLanguage: RevitLanguage);
                 if (!publisher.Publish(transport, port, pipeName, _token))
                 {
@@ -54,7 +54,7 @@ namespace HCMcp.Plugin
         }
 
         public static string DiscoveryDir() => Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HC", "HCMcp");
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Hoi", "TriviBIM");
 
         public static string DiscoveryFileName(string year) => "revit-" + year + "-" + CachedPid + ".json";
 

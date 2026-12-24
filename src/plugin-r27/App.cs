@@ -1,11 +1,11 @@
 using System;
 using Autodesk.Revit.UI;
 using Autodesk.Revit.UI.Events;
-using HCMcp.Plugin.Views;
-using HCMcp.Plugin.Views.Toast;
-using HCMcp.Plugin.Views.Settings;
+using TriviBIM.Plugin.Views;
+using TriviBIM.Plugin.Views.Toast;
+using TriviBIM.Plugin.Views.Settings;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     public class App : IExternalApplication
     {
@@ -17,7 +17,7 @@ namespace HCMcp.Plugin
         public CommandDispatcher CommandDispatcher => _dispatcher;
         public ToolBaker.BakedToolRegistry BakedToolRegistry { get; private set; }
         public ToolBaker.BakedToolRuntimeCache BakedToolRuntimeCache { get; private set; }
-        public HCMcpConfig Config { get; private set; }
+        public TriviBIMConfig Config { get; private set; }
         public McpEventHandler EventHandler => _handler;
         public ExternalEvent ExternalEvent => _externalEvent;
         private bool _toastEnabled;
@@ -60,7 +60,7 @@ namespace HCMcp.Plugin
             if (!LegacyDataMigration.TryMigrateOnce(DebugLog)) return Result.Failed;
             DiagnosticLog.MaintainLegacyLogs();
             SessionLog = new McpSessionLog();
-            Config = HCMcpConfig.Load(args: null);
+            Config = TriviBIMConfig.Load(args: null);
             if (Config.IsConfigCorrupt)
                 DebugLog("OnStartup: " + Config.ConfigLoadError);
             Localization.LocalizationHost.InitializePlugin(
@@ -76,7 +76,7 @@ namespace HCMcp.Plugin
             BakedToolRegistry = new ToolBaker.BakedToolRegistry(loadLegacyJson: loadBakedAtStartup);
             if (_dispatcher.LoadBakedToolsIfAllowed(BakedToolRegistry, Config, DebugLog))
                 DebugLog("OnStartup: BakedToolRegistry loaded");
-            var toastHost = new McpToastHost(() => Config?.ToastIdleSecondsOrDefault ?? HCMcpConfig.DefaultToastIdleSeconds);
+            var toastHost = new McpToastHost(() => Config?.ToastIdleSecondsOrDefault ?? TriviBIMConfig.DefaultToastIdleSeconds);
             toastHost.SetShowBranding(Config.ShowBrandingOrDefault);
             toastHost.SetGlassOpacity(Config.ToastOpacityOrDefault);
             toastHost.SetToastTheme(Config.ToastThemeOrDefault);
@@ -166,7 +166,7 @@ namespace HCMcp.Plugin
                     CommandName = request.Value<string>("command"),
                     ParamsJson = request["params"]?.ToString() ?? "{}",
                     ScriptMetadata = request["script"] as Newtonsoft.Json.Linq.JObject,
-                    RuntimeOptions = request["runtime"]?.ToObject<HCMcpConfig>(),
+                    RuntimeOptions = request["runtime"]?.ToObject<TriviBIMConfig>(),
                     History = request["history"]?.ToObject<ChangeHistoryRequest>(),
                     ReportContext = request["report_context"]?.ToObject<ReportCallContext>(),
                     FromMcp = true,

@@ -1,6 +1,6 @@
 #Requires -Version 5.1
 # Shared installer contract helpers (BW-INSTALL-001 v1.4). Keep this file
-# byte-identical in hcmcp, dwg-mcp, nwd-mcp and ipt-mcp.
+# byte-identical in trivibim, dwg-mcp, nwd-mcp and ipt-mcp.
 #
 # install.ps1 and uninstall-all.ps1 build one result object while they run and
 # write it to -ResultPath as ASCII JSON when they finish. Exit codes:
@@ -16,7 +16,7 @@ $script:BwExitCodes = @{
 
 function New-BwInstallResult([string]$Product, [string]$Mode) {
     return [ordered]@{
-        schema           = 'hc.install/v1'
+        schema           = 'hoi.install/v1'
         mode             = $Mode
         product          = $Product
         package          = $null

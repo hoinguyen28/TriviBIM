@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     public static class CaptureOutputPath
     {
@@ -21,10 +21,10 @@ namespace HCMcp.Plugin
             return outputPath;
         }
 
-        /// <summary>Folders the owner added with captureRoots / HCMCP_CAPTURE_ROOTS; empty when unset or unreadable.</summary>
+        /// <summary>Folders the owner added with captureRoots / TRIVIBIM_CAPTURE_ROOTS; empty when unset or unreadable.</summary>
         public static IReadOnlyList<string> ConfiguredRoots()
         {
-            try { return HCMcpConfig.LoadReadOnly().CaptureRootsOrEmpty; }
+            try { return TriviBIMConfig.LoadReadOnly().CaptureRootsOrEmpty; }
             catch { return new string[0]; }
         }
 
@@ -40,7 +40,7 @@ namespace HCMcp.Plugin
         /// <paramref name="days"/> go, then the oldest until the rest fits <paramref name="budget"/>. Only files
         /// with a generated name directly in <paramref name="directory"/> are touched; a file the caller named
         /// is never deleted. Never throws: a capture must not fail because an old one is locked.
-        /// <c>HCMCP_KEEP_ALL_LOGS</c> keeps every capture.
+        /// <c>TRIVIBIM_KEEP_ALL_LOGS</c> keeps every capture.
         /// </summary>
         public static int PruneGenerated(string directory, string keep, DateTime utcNow, int days = RetentionDays, long budget = RetentionBytes)
         {
@@ -92,7 +92,7 @@ namespace HCMcp.Plugin
                 var captures = PathAllowlist.CapturesDirectory;
                 return $"output_path contains unexpanded environment variables like %TEMP% or %LOCALAPPDATA%. " +
                        $"You must expand these to their absolute folder paths before calling this tool. " +
-                       $"Resolved allowlist roots: %TEMP% is '{temp}', and %LOCALAPPDATA%\\HC\\HCMcp\\captures\\ is '{captures}'.";
+                       $"Resolved allowlist roots: %TEMP% is '{temp}', and %LOCALAPPDATA%\\Hoi\\TriviBIM\\captures\\ is '{captures}'.";
             }
 
             if (path.StartsWith(@"\\", StringComparison.Ordinal) || path.StartsWith("//", StringComparison.Ordinal)) return "UNC paths are not allowed.";
@@ -114,13 +114,13 @@ namespace HCMcp.Plugin
                 foreach (var root in extraRoots)
                     if (PathAllowlist.IsUnderRoot(full, root)) return null;
 
-                var allowed = $"output_path must be inside %TEMP% ({temp}) or %LOCALAPPDATA%\\HC\\HCMcp\\captures\\ ({captures})";
+                var allowed = $"output_path must be inside %TEMP% ({temp}) or %LOCALAPPDATA%\\Hoi\\TriviBIM\\captures\\ ({captures})";
                 foreach (var root in extraRoots) allowed += $" or {root}";
                 // Paths in an error text are masked on the way out, so the response also carries them as allowed_roots.
                 // What the agent can do itself comes first; the setting is the owner's to change.
                 return allowed + "; allowed_roots lists the full paths. Omit output_path (the response returns saved_path) or use one of these folders, " +
                        "then copy the file where it is needed. To allow another folder, the user adds it to captureRoots in " +
-                       $"hcmcp.config.json or to {HCMcpConfig.EnvCaptureRoots} (';' separated) in the Revit process environment.";
+                       $"trivibim.config.json or to {TriviBIMConfig.EnvCaptureRoots} (';' separated) in the Revit process environment.";
             }
             catch (Exception ex)
             {

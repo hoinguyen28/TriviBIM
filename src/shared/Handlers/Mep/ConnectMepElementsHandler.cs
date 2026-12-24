@@ -4,7 +4,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     /// <summary>
     /// connect_mep_elements — Connect the nearest open connectors of two MEP elements
@@ -171,7 +171,7 @@ namespace HCMcp.Plugin.Handlers
             }
 
             if (!alreadyConnected)
-            using (var tx = new Transaction(doc, "HCMcp: connect MEP elements"))
+            using (var tx = new Transaction(doc, "TriviBIM: connect MEP elements"))
             {
                 tx.Start();
                 try

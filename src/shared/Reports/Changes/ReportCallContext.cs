@@ -4,7 +4,7 @@ using System.Linq;
 using Newtonsoft.Json.Linq;
 using Newtonsoft.Json;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     /// <summary>Authenticated gateway metadata, not an agent-supplied tool parameter.</summary>
     public sealed class ReportCallContext

@@ -7,7 +7,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     /// <summary>
     /// set_element_phase — sets the Phase Created and/or Phase Demolished of one or more elements.
@@ -87,7 +87,7 @@ namespace HCMcp.Plugin.Handlers
             var succeeded = 0;
             var failed = new List<object>();
 
-            using (var tx = new Transaction(doc, "HCMcp: set element phase"))
+            using (var tx = new Transaction(doc, "TriviBIM: set element phase"))
             {
                 try
                 {

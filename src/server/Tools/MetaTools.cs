@@ -4,14 +4,14 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
-using HCMcp.Targeting;
+using TriviBIM.Targeting;
 using ModelContextProtocol.Server;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using HCMcp.Plugin;
-using HCMcp.Plugin.Handlers;
+using TriviBIM.Plugin;
+using TriviBIM.Plugin.Handlers;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     [McpServerToolType, Toolset("meta")]
     public class MetaTools
@@ -202,7 +202,7 @@ namespace HCMcp.Server
                     targets,
                     note = targets.Length == 0
                         ? sandbox.Detected ? ClientSandboxGuidance.Message
-                        : "No revit-*.json descriptors found. Start Revit and ensure the hcmcp plugin is loaded (Add-Ins ribbon)."
+                        : "No revit-*.json descriptors found. Start Revit and ensure the trivibim plugin is loaded (Add-Ins ribbon)."
                         : ServerState.IsReadOnly ? ServerState.ReadOnlyTargetGuidance
                         : "Pin an instance with revit_switch_target — 'version' accepts a 4-digit year, 'pid:<n>' or 'id:<target_id>'. When several instances share a year, always pin with pid:<n>.",
                     update_available = UpdateStatus.ForStatusResult()
@@ -489,7 +489,7 @@ namespace HCMcp.Server
 
         private static string ValidateBatchSubcommands(JArray parsed)
         {
-            var effectiveConfig = ServerState.Config ?? new HCMcpConfig();
+            var effectiveConfig = ServerState.Config ?? new TriviBIMConfig();
             var activeTools = ResolveActiveBatchToolNames(effectiveConfig);
 
             for (var i = 0; i < parsed.Count; i++)
@@ -538,7 +538,7 @@ namespace HCMcp.Server
             return null;
         }
 
-        private static HashSet<string> ResolveActiveBatchToolNames(HCMcpConfig config)
+        private static HashSet<string> ResolveActiveBatchToolNames(TriviBIMConfig config)
         {
             var enabled = ToolsetFilter.Resolve(config);
             return new HashSet<string>(

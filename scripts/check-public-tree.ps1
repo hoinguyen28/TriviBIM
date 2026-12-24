@@ -16,17 +16,17 @@ $publicDocs = @(
     'docs/mcp-client-wiring.md', 'docs/mcp-config-claude-clients.md',
     'docs/mcp-config-codex.md', 'docs/mcp-config-opencode-kilo.md',
     'docs/placement-and-mep-contracts.md', 'docs/readme-contract.json', 'docs/safety.md', 'docs/schedules.md', 'docs/send-code.md', 'docs/stairs-workflow.md', 'docs/tools.md', 'docs/workflows.md',
-    'docs/images/hcmcp-architecture-simple.png', 'docs/images/hcmcp-architecture.drawio',
-    'docs/images/hcmcp-architecture.png', 'docs/images/agent-reports-demo.gif',
+    'docs/images/trivibim-architecture-simple.png', 'docs/images/trivibim-architecture.drawio',
+    'docs/images/trivibim-architecture.png', 'docs/images/agent-reports-demo.gif',
     'docs/images/agent-reports-wide.png', 'docs/images/agent-reports-compact.png',
     'src/server/Prompts/change.md', 'src/server/Prompts/drawing_layout.md',
     'src/server/Prompts/getting_started.md', 'src/server/Prompts/model_audit.md',
     'src/server/Prompts/pre_issue_check.md', 'src/server/Prompts/rebind_shared_report.md', 'src/server/Prompts/stairs.md',
-    'tests/HCMcp.Tests/README.md', 'tests/HCMcp.Settings.Tests/README.md',
-    'tests/HCMcp.Toast.Tests/README.md', 'tests/HCMcp.Reports.Tests/README.md', 'tests/HCMcp.Tests/Golden/response-size-scoped-commands.txt',
-    'tests/HCMcp.Tests/fixtures/ScriptBaseline/README.txt',
-    'tests/HCMcp.Tests/fixtures/ScriptBaseline/legacy-command.txt',
-    'tests/HCMcp.Tests/fixtures/ScriptIdentity/README.txt'
+    'tests/TriviBIM.Tests/README.md', 'tests/TriviBIM.Settings.Tests/README.md',
+    'tests/TriviBIM.Toast.Tests/README.md', 'tests/TriviBIM.Reports.Tests/README.md', 'tests/TriviBIM.Tests/Golden/response-size-scoped-commands.txt',
+    'tests/TriviBIM.Tests/fixtures/ScriptBaseline/README.txt',
+    'tests/TriviBIM.Tests/fixtures/ScriptBaseline/legacy-command.txt',
+    'tests/TriviBIM.Tests/fixtures/ScriptIdentity/README.txt'
 )
 $privatePath = '(^|/)(\.(artifacts[^/]*|worktrees|claude|cursor|kilo|agents|openclaude)|internal-docs|analysis|artifacts|runs|spikes)(/|$)|^docs/(superpowers|design|reviews|research-archive|archive)/|(^|/)codemap\.md$'
 $docExtension = '\.(md|mdx|markdown|rst|txt|canvas|docx?|pdf)$'

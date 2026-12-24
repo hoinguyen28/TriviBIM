@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using HCMcp.Plugin; // HCMcpConfig
-using HCMcp.Server.Prompts;
+using TriviBIM.Plugin; // TriviBIMConfig
+using TriviBIM.Server.Prompts;
 using Microsoft.Extensions.DependencyInjection;
 using ModelContextProtocol.Server;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     // =====================================================================
     // Toolset classes — one per aspect #3 §A3 group, in src/server/Tools/.
@@ -32,11 +32,11 @@ namespace HCMcp.Server
         };
 
         private static IMcpServerBuilder RegisterMcpSurface(
-            IMcpServerBuilder mcp, HashSet<string> enabled, HCMcpConfig config)
+            IMcpServerBuilder mcp, HashSet<string> enabled, TriviBIMConfig config)
             => RegisterMcpSurfaceWithTransport(mcp, enabled, config, "stdio");
 
         internal static IMcpServerBuilder RegisterMcpSurfaceWithTransport(
-            IMcpServerBuilder mcp, HashSet<string> enabled, HCMcpConfig config, string transport)
+            IMcpServerBuilder mcp, HashSet<string> enabled, TriviBIMConfig config, string transport)
         {
             var sessionObserver = new McpSessionObserver(transport);
             mcp = McpFeatureLogging.Register(mcp, sessionObserver);
@@ -52,14 +52,14 @@ namespace HCMcp.Server
             return mcp;
         }
 
-        internal static bool IncludeSendCode(HashSet<string> enabled, HCMcpConfig config)
+        internal static bool IncludeSendCode(HashSet<string> enabled, TriviBIMConfig config)
         {
             var sendCodeOn = config == null || config.EnableSendCodeOrDefault;
             return sendCodeOn
                 && (enabled.Contains("meta") || enabled.Contains("toolbaker"));
         }
 
-        internal static IEnumerable<MethodInfo> ResolveRegisteredToolMethods(HashSet<string> enabled, HCMcpConfig config)
+        internal static IEnumerable<MethodInfo> ResolveRegisteredToolMethods(HashSet<string> enabled, TriviBIMConfig config)
         {
             return ResolveRegisteredToolTypes(enabled, config)
                 .SelectMany(type => type.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly))
@@ -73,15 +73,15 @@ namespace HCMcp.Server
 
         /// <summary>
         /// Experimental tools stay unlisted unless their switch is on, whatever the toolsets say
-        /// (revit_preview_changes: --enable-preview-changes, HCMCP_ENABLE_PREVIEW_CHANGES, "enablePreviewChanges").
+        /// (revit_preview_changes: --enable-preview-changes, TRIVIBIM_ENABLE_PREVIEW_CHANGES, "enablePreviewChanges").
         /// </summary>
-        internal static bool IncludeExperimentalTool(string toolName, HCMcpConfig config)
+        internal static bool IncludeExperimentalTool(string toolName, TriviBIMConfig config)
             => toolName != PreviewChangesToolName || config?.EnablePreviewChangesOrDefault == true;
 
-        internal static IMcpServerBuilder RegisterToolsets(IMcpServerBuilder mcp, HashSet<string> enabled, HCMcpConfig config)
+        internal static IMcpServerBuilder RegisterToolsets(IMcpServerBuilder mcp, HashSet<string> enabled, TriviBIMConfig config)
             => mcp.WithTools(CreateRegisteredTools(enabled, config));
 
-        internal static McpServerTool[] CreateRegisteredTools(HashSet<string> enabled, HCMcpConfig config)
+        internal static McpServerTool[] CreateRegisteredTools(HashSet<string> enabled, TriviBIMConfig config)
         {
             return ResolveRegisteredToolMethods(enabled, config)
                 .Select(method =>
@@ -112,10 +112,10 @@ namespace HCMcp.Server
                 }).ToArray();
         }
 
-        internal static Type[] ResolveRegisteredToolTypes(HashSet<string> enabled, HCMcpConfig config)
+        internal static Type[] ResolveRegisteredToolTypes(HashSet<string> enabled, TriviBIMConfig config)
         {
             var types = new List<Type>();
-            types.AddRange(CodeModuleToolRegistration.Resolve(enabled, config, HCMcp.Scripting.ScriptProtocol.IsReady));
+            types.AddRange(CodeModuleToolRegistration.Resolve(enabled, config, TriviBIM.Scripting.ScriptProtocol.IsReady));
             if (enabled.Contains("query"))      types.Add(typeof(QueryTools));
             if (enabled.Contains("create"))     types.Add(typeof(CreateTools));
             if (enabled.Contains("modify"))     types.Add(typeof(ModifyTools));

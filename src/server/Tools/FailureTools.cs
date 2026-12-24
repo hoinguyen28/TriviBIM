@@ -5,14 +5,14 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Threading.Tasks;
-using HCMcp.Targeting;
+using TriviBIM.Targeting;
 using ModelContextProtocol.Server;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using HCMcp.Failures;
-using HCMcp.Plugin;
+using TriviBIM.Failures;
+using TriviBIM.Plugin;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     [McpServerToolType, Toolset("meta")]
     public class FailureTools
@@ -213,7 +213,7 @@ namespace HCMcp.Server
             var snap = RevitTargetBinding.Snapshot();
             if (snap.State == BindingState.Bound && snap.Record != null)
             {
-                var descriptor = HCMcp.Server.AuthToken.ReadDescriptorFor(snap.Record.Pid, snap.Record.HostYear);
+                var descriptor = TriviBIM.Server.AuthToken.ReadDescriptorFor(snap.Record.Pid, snap.Record.HostYear);
                 if (descriptor != null && descriptor.TargetId == snap.Record.TargetId)
                     return new CatalogTarget(snap.Record.HostYear, descriptor.RevitBuild, descriptor.RevitLanguage);
                 return new CatalogTarget(snap.Record.HostYear);

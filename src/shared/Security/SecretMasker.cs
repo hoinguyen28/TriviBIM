@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     public static class SecretMasker
     {

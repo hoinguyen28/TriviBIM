@@ -5,7 +5,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class AcquireCoordinatesFromLinkHandler : IRevitCommand
     {
@@ -110,7 +110,7 @@ namespace HCMcp.Plugin.Handlers
 
             var warnings = new List<string>();
 
-            using (var tx = new Transaction(doc, "HCMcp: Acquire Coordinates From Link"))
+            using (var tx = new Transaction(doc, "TriviBIM: Acquire Coordinates From Link"))
             {
                 tx.Start();
                 try

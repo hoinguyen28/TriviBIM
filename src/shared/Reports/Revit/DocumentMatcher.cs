@@ -1,7 +1,7 @@
 using Autodesk.Revit.DB;
-using HCMcp.Plugin.Reports.Presentation;
+using TriviBIM.Plugin.Reports.Presentation;
 
-namespace HCMcp.Plugin.Reports.Revit
+namespace TriviBIM.Plugin.Reports.Revit
 {
     /// <summary>
     /// Identity of an open document, computed the way a report records it (session token and model key),

@@ -1,8 +1,8 @@
 using System.Windows;
 using System.Windows.Controls;
-using HCMcp.Plugin.Localization;
+using TriviBIM.Plugin.Localization;
 
-namespace HCMcp.Plugin.Views
+namespace TriviBIM.Plugin.Views
 {
     // The user's acknowledgment covers agent work outside MCP; the store separately guards running MCP scopes.
     internal sealed class FailureResetDialog : Window

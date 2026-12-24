@@ -4,10 +4,10 @@ using System.Globalization;
 using System.Threading;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
-using HCMcp.Plugin.Reports.Navigation;
-using HCMcp.Plugin.Reports.Presentation;
+using TriviBIM.Plugin.Reports.Navigation;
+using TriviBIM.Plugin.Reports.Presentation;
 
-namespace HCMcp.Plugin.Reports.Revit
+namespace TriviBIM.Plugin.Reports.Revit
 {
     /// <summary>
     /// Link clicks and Quick Preview toggles reach Revit through the module's own ExternalEvent, never the MCP
@@ -142,7 +142,7 @@ namespace HCMcp.Plugin.Reports.Revit
             QuickPreviewChanged?.Invoke(this, result);
         }
 
-        public string GetName() => "HC Reports navigation";
+        public string GetName() => "Hoi Reports navigation";
 
         public void Dispose()
         {

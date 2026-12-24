@@ -1,4 +1,4 @@
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     /// <summary>
     /// How many members an MEP system reports. Piping and HVAC keep the flow

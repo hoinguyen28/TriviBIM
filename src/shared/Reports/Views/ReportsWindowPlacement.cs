@@ -1,7 +1,7 @@
 using System;
-using HCMcp.Plugin.Views.Toast;
+using TriviBIM.Plugin.Views.Toast;
 
-namespace HCMcp.Plugin.Reports.Views
+namespace TriviBIM.Plugin.Reports.Views
 {
     /// <summary>Pure placement geometry for the Reports window, in DIPs; no WPF or screen access.</summary>
     public static class ReportsWindowPlacement

@@ -2,9 +2,9 @@ using System;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
-using HCMcp.Plugin.Views.Toast;
+using TriviBIM.Plugin.Views.Toast;
 
-namespace HCMcp.Plugin.Reports.Views
+namespace TriviBIM.Plugin.Reports.Views
 {
     /// <summary>Screen geometry for placing the Reports window, in DIPs.</summary>
     public interface IReportsScreen

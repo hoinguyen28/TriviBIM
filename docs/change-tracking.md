@@ -54,10 +54,10 @@ evidence that nothing changed.
 
 ## Local model history and reasons
 
-The server stores SQLite history under `%LOCALAPPDATA%\HC\HCMcp\projects`.
+The server stores SQLite history under `%LOCALAPPDATA%\Hoi\TriviBIM\projects`.
 This is independent of the call log: `enableCallLog=false` does not turn it off.
-To disable recording, set `enableChangeHistory=false` in `hcmcp.config.json`, set
-`HCMCP_ENABLE_CHANGE_HISTORY=false`, or pass `--disable-change-history`.
+To disable recording, set `enableChangeHistory=false` in `trivibim.config.json`, set
+`TRIVIBIM_ENABLE_CHANGE_HISTORY=false`, or pass `--disable-change-history`.
 `--enable-change-history` enables it; CLI overrides environment, which overrides JSON.
 Existing history remains queryable when recording is off. Disabling does not delete it.
 

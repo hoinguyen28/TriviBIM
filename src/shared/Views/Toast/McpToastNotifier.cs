@@ -1,8 +1,8 @@
 using System;
 using System.Runtime.InteropServices;
-using HCMcp.Plugin.Localization;
+using TriviBIM.Plugin.Localization;
 
-namespace HCMcp.Plugin.Views.Toast
+namespace TriviBIM.Plugin.Views.Toast
 {
     /// <summary>
     /// Adapts normalized MCP outcomes and lifecycle events to the pure activity

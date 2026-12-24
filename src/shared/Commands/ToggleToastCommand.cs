@@ -2,7 +2,7 @@ using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 
-namespace HCMcp.Plugin.Commands
+namespace TriviBIM.Plugin.Commands
 {
     [Transaction(TransactionMode.Manual)]
     public class ToggleToastCommand : IExternalCommand
@@ -24,7 +24,7 @@ namespace HCMcp.Plugin.Commands
                 App.Instance.Config.EnableToast = App.Instance.ToastEnabled;
 
             string saveError;
-            var persisted = HCMcpConfig.TrySaveEnableToast(
+            var persisted = TriviBIMConfig.TrySaveEnableToast(
                 App.Instance.ToastEnabled, out saveError);
             if (App.Instance.ToastEnabled && !Views.Toast.ToastSnooze.ResumeIfPaused(out var resumeError))
             {

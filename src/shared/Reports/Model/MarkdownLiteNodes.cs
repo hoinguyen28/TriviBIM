@@ -2,7 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 
-namespace HCMcp.Plugin.Reports.Model
+namespace TriviBIM.Plugin.Reports.Model
 {
     public enum MarkdownBlockKind { Paragraph, Heading, List, CodeFence, HorizontalRule, Table }
     public enum MarkdownInlineKind { Text, Strong, Emphasis, Code, Link, LineBreak }

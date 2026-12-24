@@ -5,7 +5,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     /// <summary>
     /// Exports the active document's energy analytical data to a gbXML
@@ -92,7 +92,7 @@ namespace HCMcp.Plugin.Handlers
                 using (var opts = new GBXMLExportOptions())
                 {
 #if REVIT2026 || REVIT2027_OR_GREATER
-                    using (var tx = new Transaction(doc, "HCMcp: Export gbXML"))
+                    using (var tx = new Transaction(doc, "TriviBIM: Export gbXML"))
                     {
                         tx.Start();
                         exported = doc.Export(outputFolder, bareName, opts);

@@ -1,7 +1,7 @@
 using System;
 using System.Threading.Tasks;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     public interface ITransportServer : IDisposable
     {

@@ -3,10 +3,10 @@ using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using HCMcp.Plugin.Update;
-using HCMcp.Plugin.Views.Settings;
+using TriviBIM.Plugin.Update;
+using TriviBIM.Plugin.Views.Settings;
 
-namespace HCMcp.Plugin.Views.Update
+namespace TriviBIM.Plugin.Views.Update
 {
     /// <summary>
     /// Small modeless "update available" card shown in the bottom-right corner of
@@ -23,7 +23,7 @@ namespace HCMcp.Plugin.Views.Update
             _info = info ?? throw new ArgumentNullException(nameof(info));
             _prompt = UpdateNoticeText.BuildAgentPrompt(info);
 
-            Title = T("update.title", "HCMcp update available");
+            Title = T("update.title", "TriviBIM update available");
             Width = 480;
             SizeToContent = SizeToContent.Height;
             ResizeMode = ResizeMode.NoResize;
@@ -100,7 +100,7 @@ namespace HCMcp.Plugin.Views.Update
             root.Children.Add(new TextBlock
             {
                 Text = T("update.message",
-                    "A new version of HCMcp is available ({latest}). Copy the prompt below and paste it to your AI agent to update.",
+                    "A new version of TriviBIM is available ({latest}). Copy the prompt below and paste it to your AI agent to update.",
                     ("latest", info.LatestVersion)),
                 TextWrapping = TextWrapping.Wrap,
                 FontWeight = FontWeights.SemiBold,

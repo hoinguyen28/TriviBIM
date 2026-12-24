@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    Remove hcmcp from this machine: same as uninstall-all.ps1 (BW-INSTALL-001).
+    Remove trivibim from this machine: same as uninstall-all.ps1 (BW-INSTALL-001).
     Without -Yes it reports the plan and changes nothing. Arguments are passed on.
 #>
 [CmdletBinding(SupportsShouldProcess = $true)]

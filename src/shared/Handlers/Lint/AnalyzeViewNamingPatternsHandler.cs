@@ -3,9 +3,9 @@ using System.Linq;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
-using HCMcp.Plugin.Lint;
+using TriviBIM.Plugin.Lint;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class AnalyzeViewNamingPatternsHandler : IRevitCommand
     {

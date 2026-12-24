@@ -4,7 +4,7 @@ using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     /// <summary>Shared by SetViewStyleHandler, SetViewOrientationHandler and CreateCameraViewHandler.</summary>
     internal static class ViewPresentationSupport

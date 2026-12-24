@@ -3,14 +3,14 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using HCMcp.Targeting;
+using TriviBIM.Targeting;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     /// <summary>
     /// Snapshot of a Revit plugin advertising itself via a discovery file in
-    /// %LOCALAPPDATA%\HC\HCMcp\revit-YYYY.json.
+    /// %LOCALAPPDATA%\Hoi\TriviBIM\revit-YYYY.json.
     /// </summary>
     internal sealed class DiscoveredRevit
     {
@@ -42,7 +42,7 @@ namespace HCMcp.Server
         {
             return DiscoveryDirOverride ?? Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "HC", "HCMcp");
+                "Hoi", "TriviBIM");
         }
 
         public static string DiscoveryFileName(string year)
@@ -87,7 +87,7 @@ namespace HCMcp.Server
             {
                 try
                 {
-                    HCMcp.Plugin.DiscoveryCoordination.Run(HCMcp.Plugin.DiscoveryCoordination.Name(dir,
+                    TriviBIM.Plugin.DiscoveryCoordination.Run(TriviBIM.Plugin.DiscoveryCoordination.Name(dir,
                         dead.HostYear.ToString(System.Globalization.CultureInfo.InvariantCulture)), () =>
                     {
                         var path = Path.Combine(dir, dead.FileName);

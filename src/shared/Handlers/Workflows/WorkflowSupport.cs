@@ -7,7 +7,7 @@ using Autodesk.Revit.DB;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     internal static class WorkflowSupport
     {
@@ -247,7 +247,7 @@ namespace HCMcp.Plugin.Handlers
                 }
             }
 
-            var baseName = string.IsNullOrWhiteSpace(requestedBase) ? "HCMcp Workflow" : requestedBase.Trim();
+            var baseName = string.IsNullOrWhiteSpace(requestedBase) ? "TriviBIM Workflow" : requestedBase.Trim();
             var candidate = baseName;
             var index = 1;
             while (existing.Contains(candidate))

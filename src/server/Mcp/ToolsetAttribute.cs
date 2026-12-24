@@ -1,6 +1,6 @@
 using System;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     /// <summary>
     /// Documentation marker for which toolset a tool class belongs to. The active gate

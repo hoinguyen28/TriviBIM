@@ -6,7 +6,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class SaveSelectionHandler : IRevitCommand
     {
@@ -130,7 +130,7 @@ namespace HCMcp.Plugin.Handlers
 
             SelectionFilterElement filterElement = null;
 
-            using (var tx = new Transaction(doc, "HCMcp: save selection"))
+            using (var tx = new Transaction(doc, "TriviBIM: save selection"))
             {
                 tx.Start();
                 try

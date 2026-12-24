@@ -5,7 +5,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     /// <summary>The image files of a preview: reads the two exports, writes their diff and describes all three for the response.</summary>
     internal static class PreviewImages

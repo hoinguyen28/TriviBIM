@@ -5,11 +5,11 @@
 
 .DESCRIPTION
   Run scripts/package-client-setup.ps1 first. This script compiles
-  scripts/windows-setup/HCMcp.Setup.iss over that same stage folder, so the
+  scripts/windows-setup/TriviBIM.Setup.iss over that same stage folder, so the
   .exe and the ZIP of one release carry identical files. It needs Inno Setup
   6.5.2 or a later 6.x (https://jrsoftware.org/isinfo.php) and does not install it.
 
-  Output: HCMcp.Setup-v<version>-win-x64.exe and its .sha256.
+  Output: TriviBIM.Setup-v<version>-win-x64.exe and its .sha256.
 
 .EXAMPLE
   pwsh scripts/package-client-setup.ps1
@@ -21,7 +21,7 @@ param(
     [string]$OutputDir,  # default: the folder that holds $Stage
     [string]$Compiler,   # ISCC.exe; default: the installed Inno Setup 6
     # Identity in Installed apps. Tests pass their own, so they never touch a real installation.
-    [string]$AppId = 'HC.hcmcp'
+    [string]$AppId = 'Hoi.trivibim'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -62,13 +62,13 @@ foreach ($file in $manifest.files) {
 $version = ([string]$manifest.version).TrimStart('v')
 if ($version -notmatch '^(\d+\.\d+\.\d+)(?:[-+][A-Za-z0-9.-]+)?$') { throw "Invalid version in manifest.json: $version" }
 $numericVersion = $Matches[1] + '.0'
-$name = "HCMcp.Setup-v$version-win-x64"
+$name = "TriviBIM.Setup-v$version-win-x64"
 
 Write-Host '=== package-windows-setup.ps1 ==='
 Write-Host ("Stage    : {0}" -f $Stage)
 Write-Host ("Version  : {0}" -f $version)
 Write-Host ("Compiler : {0}" -f $Compiler)
-& $Compiler /Qp "/DStage=$Stage" "/DVersion=$version" "/DNumericVersion=$numericVersion" "/DAppId=$AppId" "/DOutputDir=$OutputDir" "/DOutputName=$name" (Join-Path $PSScriptRoot 'windows-setup\HCMcp.Setup.iss')
+& $Compiler /Qp "/DStage=$Stage" "/DVersion=$version" "/DNumericVersion=$numericVersion" "/DAppId=$AppId" "/DOutputDir=$OutputDir" "/DOutputName=$name" (Join-Path $PSScriptRoot 'windows-setup\TriviBIM.Setup.iss')
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
 
 $exe = Join-Path $OutputDir "$name.exe"

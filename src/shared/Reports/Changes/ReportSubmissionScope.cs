@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace HCMcp.Plugin.Reports.Changes
+namespace TriviBIM.Plugin.Reports.Changes
 {
     public sealed class ReportSubmissionScope
     {

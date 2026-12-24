@@ -1,41 +1,41 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-  Install, update or uninstall the HCMcp Revit add-ins and MCP server.
+  Install, update or uninstall the TriviBIM Revit add-ins and MCP server.
 
 .DESCRIPTION
   In a client setup ZIP, this script installs:
     - the matching per-Revit add-in from plugins/ for every installed Revit
       2022-2027 (a year counts when its Revit.exe exists)
     - the self-contained MCP server from server/ at the fixed path
-      %LOCALAPPDATA%\HC\HCMcp\server\current\hcmcp.exe
-    - a default %LOCALAPPDATA%\HC\HCMcp\hcmcp.config.json with
+      %LOCALAPPDATA%\Hoi\TriviBIM\server\current\trivibim.exe
+    - a default %LOCALAPPDATA%\Hoi\TriviBIM\trivibim.config.json with
       toolsets=["all"] (skipped when the file already sets toolsets)
 
-  An existing %LOCALAPPDATA%\HCMcp\ data folder is moved whole to
-  %LOCALAPPDATA%\HC\HCMcp\ before anything else is written (Revit and
-  MCP clients using hcmcp must be closed); when both folders exist the
+  An existing %LOCALAPPDATA%\TriviBIM\ data folder is moved whole to
+  %LOCALAPPDATA%\Hoi\TriviBIM\ before anything else is written (Revit and
+  MCP clients using trivibim must be closed); when both folders exist the
   install stops so nothing is merged silently.
 
   It changes MCP client configs only for the clients named with -Client
   (BW-INSTALL-001): without -Client it reports the detected clients and the
   server path to configure. Config edits are minimal text edits (JSONC comments
   survive) with a <config>.bak backup first; custom launchers and legacy
-  hc-rvt* entries are reported but never replaced. Updating keeps the
+  hoi-rvt* entries are reported but never replaced. Updating keeps the
   server path, so configured clients only need a restart.
 
   -Inspect reports the machine state and the install plan without changing
-  anything. -ResultPath writes a JSON result (schema hc.install/v1);
+  anything. -ResultPath writes a JSON result (schema hoi.install/v1);
   the exit code says what happened: 0 ok, 1 error, 2 invalid arguments,
   10 Revit running, 11 blocked, 20 package invalid, 30 no compatible Revit
   year, 40 partial, 50 failed and rolled back, 60 needs repair.
 
   Every replacement is recorded and rolled back on error. Other add-in
-  manifests carrying HCMcp's AddInId (HC-era copies) are removed; a
+  manifests carrying TriviBIM's AddInId (Hoi-era copies) are removed; a
   machine-wide copy blocks the install. With -Years only those Revit years
-  change: another year that already has hcmcp keeps its add-in, with a warning
+  change: another year that already has trivibim keeps its add-in, with a warning
   when it does not match the new server. Without -Years every year that has
-  hcmcp is updated, or dropped with a warning when the package lacks it. The installed
+  trivibim is updated, or dropped with a warning when the package lacks it. The installed
   add-ins are verified against the package and the server is started once with
   --help.
 
@@ -50,11 +50,11 @@
 .PARAMETER Years
   Revit years to install or update, as a comma list (2022-2027). Other years are
   left as they are. Omitted: every detected Revit and every year that already
-  has hcmcp.
+  has trivibim.
 
 .PARAMETER Uninstall
-  Remove the HCMcp add-ins for every Revit year 2022-2027 (or -Years),
-  including other manifests carrying HCMcp's AddInId. The server and user data
+  Remove the TriviBIM add-ins for every Revit year 2022-2027 (or -Years),
+  including other manifests carrying TriviBIM's AddInId. The server and user data
   stay; use uninstall-all.ps1 for a full removal.
 
 .PARAMETER Client
@@ -63,7 +63,7 @@
   every detected client. Omitted or 'none': no client config is changed.
   Claude Desktop uses the .mcpb extension instead. Every edit is previewed
   under -WhatIf and backed up to <config>.bak first. With -Uninstall, removes
-  the hcmcp entry from the named clients.
+  the trivibim entry from the named clients.
 
 .PARAMETER WireClient
   Deprecated alias of -Client; merged into the client list if passed.
@@ -77,11 +77,11 @@
   Report the machine state and the install plan; change nothing.
 
 .PARAMETER ResultPath
-  Write the result as JSON (schema hc.install/v1) to this file, outside
+  Write the result as JSON (schema hoi.install/v1) to this file, outside
   the setup folder.
 
 .EXAMPLE
-  pwsh .\install.ps1 -Inspect -ResultPath $env:TEMP\hcmcp-plan.json
+  pwsh .\install.ps1 -Inspect -ResultPath $env:TEMP\trivibim-plan.json
   pwsh .\install.ps1 -WhatIf
   pwsh .\install.ps1                        # add-ins and server; no client config change
   pwsh .\install.ps1 -Client cursor,claude  # also configure specific clients
@@ -104,7 +104,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'install-contract.ps1')
-$script:bwResult = New-BwInstallResult 'hcmcp' $(if ($Inspect) { 'inspect' } elseif ($Uninstall) { 'uninstall' } else { 'install' })
+$script:bwResult = New-BwInstallResult 'trivibim' $(if ($Inspect) { 'inspect' } elseif ($Uninstall) { 'uninstall' } else { 'install' })
 # Every terminating error ends here: record it, write -ResultPath, exit with its code.
 trap { Complete-BwInstallFailure $_ $ResultPath }
 Assert-BwResultPathOutside $PSScriptRoot
@@ -155,7 +155,7 @@ if ($setupVersion -notmatch '^v?\d+\.\d+\.\d+(?:[-+][A-Za-z0-9.-]+)?$' -and $set
 # Fixed path for every version: MCP clients are configured once and an update
 # only replaces the files behind it.
 if (-not $ServerInstallRoot) {
-    $ServerInstallRoot = Join-Path $env:LOCALAPPDATA 'HC\HCMcp\server\current'
+    $ServerInstallRoot = Join-Path $env:LOCALAPPDATA 'Hoi\TriviBIM\server\current'
 }
 
 # A year counts only when Revit.exe exists: registry keys survive uninstalls.
@@ -205,9 +205,9 @@ function Read-AddinManifest([string]$Path) {
     return [pscustomobject]@{ Ids = $ids; Assemblies = $assemblies }
 }
 
-function Find-HCMcpManifests([string]$Folder, [int]$Year) {
+function Find-TriviBIMManifests([string]$Folder, [int]$Year) {
     if (-not $Folder -or -not (Test-Path -LiteralPath $Folder -PathType Container)) { return @() }
-    $id = Get-HCMcpAddinId $Year
+    $id = Get-TriviBIMAddinId $Year
     $found = @()
     foreach ($file in Get-ChildItem -LiteralPath $Folder -Filter '*.addin' -File -ErrorAction SilentlyContinue) {
         $manifest = Read-AddinManifest $file.FullName
@@ -216,14 +216,14 @@ function Find-HCMcpManifests([string]$Folder, [int]$Year) {
     return $found
 }
 
-# Other manifests in the year folder that carry HCMcp's AddInId (HC-era
+# Other manifests in the year folder that carry TriviBIM's AddInId (Hoi-era
 # copies, stray duplicates), plus assembly folders directly under the year
 # folder that only those manifests use. Revit loads one manifest per AddInId,
 # so a leftover could silently shadow the add-in being installed.
 function Get-DuplicateAddinItems([int]$Year, [string]$AddinsRoot, [string]$KeepManifest) {
     if (-not (Test-Path -LiteralPath $AddinsRoot -PathType Container)) { return @() }
     $keep = [IO.Path]::GetFullPath($KeepManifest)
-    $dupes = @(Find-HCMcpManifests -Folder $AddinsRoot -Year $Year | Where-Object { $_ -ne $keep })
+    $dupes = @(Find-TriviBIMManifests -Folder $AddinsRoot -Year $Year | Where-Object { $_ -ne $keep })
     if ($dupes.Count -eq 0) { return @() }
     $root = [IO.Path]::GetFullPath($AddinsRoot).TrimEnd('\')
     $stillUsed = @()
@@ -237,7 +237,7 @@ function Get-DuplicateAddinItems([int]$Year, [string]$AddinsRoot, [string]$KeepM
         $items += $dupe
         foreach ($asm in (Read-AddinManifest $dupe).Assemblies) {
             $dir = Split-Path -Parent $asm
-            if ((Split-Path -Parent $dir) -ne $root -or (Split-Path -Leaf $dir) -eq 'HCMcp') { continue }
+            if ((Split-Path -Parent $dir) -ne $root -or (Split-Path -Leaf $dir) -eq 'TriviBIM') { continue }
             if (@($stillUsed | Where-Object { $_.StartsWith($dir + '\', [StringComparison]::OrdinalIgnoreCase) }).Count) { continue }
             if ((Test-Path -LiteralPath $dir -PathType Container) -and $items -notcontains $dir) { $items += $dir }
         }
@@ -248,24 +248,24 @@ function Get-DuplicateAddinItems([int]$Year, [string]$AddinsRoot, [string]$KeepM
 function Find-ServerSourceExe {
     param([string]$ServerDir)
     if (-not $ServerDir) { return $null }
-    $preferred = Join-Path $ServerDir 'hcmcp.exe'
+    $preferred = Join-Path $ServerDir 'trivibim.exe'
     if (Test-Path $preferred) { return $preferred }
-    $fallback = Join-Path $ServerDir 'HCMcp.Server.exe'
+    $fallback = Join-Path $ServerDir 'TriviBIM.Server.exe'
     if (Test-Path $fallback) { return $fallback }
     return $null
 }
 
-function Get-HCMcpAddinId([int]$Year) {
-    # Product identity, unchanged since v0.1.0: HC-era manifests carry the same IDs.
+function Get-TriviBIMAddinId([int]$Year) {
+    # Product identity, unchanged since v0.1.0: Hoi-era manifests carry the same IDs.
     $ids = @{
-        2022 = 'bf524562-c075-42b9-8ce3-5189d60464d7'
-        2023 = '6fb12a20-cf6c-4e71-8819-4abea993e2f0'
-        2024 = '6791d558-1065-4189-9e67-2be9880bd064'
-        2025 = '1aa03cb0-2f07-4d6b-9f87-64d993623dc8'
-        2026 = '5034aeb2-0ef8-4f1a-9ac2-197c0430172c'
-        2027 = '31443900-0bf7-4047-a55f-bfbb3c34913c'
+        2022 = '1633c465-4607-4986-bc47-56de4f74452e'
+        2023 = '4d553f5e-3f6d-4ae8-8b07-128154b68027'
+        2024 = '3339a6d7-5bb1-4dd7-bb12-7f59a2923a04'
+        2025 = '0c701085-31be-4f90-8a3e-f19344005155'
+        2026 = '2d1fb301-fb53-466e-9468-711a9b804c50'
+        2027 = '6fdeab41-6e73-4567-aad3-b59db9247c35'
     }
-    if (-not $ids.ContainsKey($Year)) { throw "No HCMcp AddInId for Revit $Year." }
+    if (-not $ids.ContainsKey($Year)) { throw "No TriviBIM AddInId for Revit $Year." }
     return $ids[$Year]
 }
 
@@ -347,7 +347,7 @@ function Set-InstallPath([string]$Source, [string]$Destination) {
     $backup = $null
     $inPlace = $false
     if (Test-Path -LiteralPath $full) {
-        $backup = $full + '.hcmcp-rollback-' + [guid]::NewGuid().ToString('N')
+        $backup = $full + '.trivibim-rollback-' + [guid]::NewGuid().ToString('N')
         try { Move-Item -LiteralPath $full -Destination $backup -ErrorAction Stop }
         catch {
             # A client that starts the server with server\current as its working
@@ -385,7 +385,7 @@ function Register-InstallFile([string]$Path) {
     $backup = $null; $hash = $null; $attributes = $null
     if (Test-Path -LiteralPath $full) {
         if (-not [IO.File]::Exists($full)) { throw "Expected a config file: $full" }
-        $backup = $full + '.hcmcp-rollback-' + [guid]::NewGuid().ToString('N')
+        $backup = $full + '.trivibim-rollback-' + [guid]::NewGuid().ToString('N')
         Copy-Item -LiteralPath $full -Destination $backup
         $hash = Get-FileSha256 $backup
         $attributes = [IO.File]::GetAttributes($full)
@@ -422,7 +422,7 @@ function Write-InstallText([string]$Path, [string]$Text) {
 function Move-ToRollback([string]$Path) {
     $full = [IO.Path]::GetFullPath($Path)
     Assert-SetupPlainPath $full
-    $backup = $full + '.hcmcp-rollback-' + [guid]::NewGuid().ToString('N')
+    $backup = $full + '.trivibim-rollback-' + [guid]::NewGuid().ToString('N')
     Move-Item -LiteralPath $full -Destination $backup
     $script:installChanges.Add([pscustomobject]@{Path=$full;Backup=$backup;InPlace=$false})
 }
@@ -445,12 +445,12 @@ function Test-RvtExecutableRunning([string]$Path) {
     return $false
 }
 
-# Executables of hcmcp servers running from a folder under $Root. Such a
+# Executables of trivibim servers running from a folder under $Root. Such a
 # server keeps the folder from being moved, and would keep writing its data
 # there while it moves (IC-HST-03).
 function Get-ServerProcessPathsUnder([string]$Root) {
     $prefix = [IO.Path]::GetFullPath($Root).TrimEnd('\') + '\'
-    @(foreach ($process in @(Get-Process -Name 'hcmcp', 'HCMcp.Server' -ErrorAction SilentlyContinue)) {
+    @(foreach ($process in @(Get-Process -Name 'trivibim', 'TriviBIM.Server' -ErrorAction SilentlyContinue)) {
         $path = Get-RvtProcessImagePath $process
         if ($path -and ([IO.Path]::GetFullPath($path)).StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase)) { $path }
     }) | Sort-Object -Unique
@@ -458,15 +458,15 @@ function Get-ServerProcessPathsUnder([string]$Root) {
 
 function Complete-LegacyMigration {
     if (-not $script:legacyRootRelocated) { return }
-    $marker = Join-Path $env:LOCALAPPDATA 'HC\HCMcp\.migrated-from-hcmcp-v2'
+    $marker = Join-Path $env:LOCALAPPDATA 'Hoi\TriviBIM\.migrated-from-trivibim-v2'
     if (-not (Test-Path -LiteralPath $marker)) {
         Write-InstallText $marker ([DateTime]::UtcNow.ToString('o'))
     }
 }
 
-# Pre-rename installs kept every per-user file under %LOCALAPPDATA%\HCMcp\,
+# Pre-rename installs kept every per-user file under %LOCALAPPDATA%\TriviBIM\,
 # server copies nested as rvt\server\<name>. The product root is now
-# %LOCALAPPDATA%\HC\HCMcp\. The old tree is moved whole - a rename,
+# %LOCALAPPDATA%\Hoi\TriviBIM\. The old tree is moved whole - a rename,
 # never a copy - so data stays byte-identical, then the nested rvt\server is
 # flattened to server\. Each rename is recorded as a Relocate entry so a failed
 # install restores the old folder exactly; Remove-InstallPath never sees these
@@ -474,14 +474,14 @@ function Complete-LegacyMigration {
 function Move-LegacyProductRoot {
     [CmdletBinding(SupportsShouldProcess = $true)]
     param([string]$LocalAppData = $env:LOCALAPPDATA)
-    $oldRoot = Join-Path $LocalAppData 'HCMcp'
-    $newRoot = Join-Path $LocalAppData 'HC\HCMcp'
+    $oldRoot = Join-Path $LocalAppData 'TriviBIM'
+    $newRoot = Join-Path $LocalAppData 'Hoi\TriviBIM'
     Assert-SetupPlainPath $oldRoot
     Assert-SetupPlainPath $newRoot
     if (-not (Test-Path -LiteralPath $oldRoot -PathType Container)) { return }
     if (Test-Path -LiteralPath $newRoot) {
         # Runtime migration copies user data and retains the source as recovery data.
-        if (Test-Path -LiteralPath (Join-Path $newRoot '.migrated-from-hcmcp-v2') -PathType Leaf) {
+        if (Test-Path -LiteralPath (Join-Path $newRoot '.migrated-from-trivibim-v2') -PathType Leaf) {
             Write-Host "[migrate] completed migration marker found; keeping current data and legacy recovery files."
             return
         }
@@ -494,18 +494,18 @@ function Move-LegacyProductRoot {
     }
     $running = @(Get-ServerProcessPathsUnder $oldRoot)
     if ($running.Count) {
-        Add-BwNextStep 'RESTART_CLIENT' "Close the MCP clients that run hcmcp from $oldRoot, then run the installer again."
+        Add-BwNextStep 'RESTART_CLIENT' "Close the MCP clients that run trivibim from $oldRoot, then run the installer again."
         if ($WhatIfPreference) {
-            Write-Warning "[migration] blocked: an hcmcp server is running from $oldRoot ($($running -join ', ')). Close MCP clients using hcmcp before running the real install."
-            Add-BwWarning 'LEGACY_ROOT_IN_USE' ("An hcmcp server is running from {0}; an install would stop with exit code 11 until the MCP clients that use it are closed." -f $oldRoot)
+            Write-Warning "[migration] blocked: an trivibim server is running from $oldRoot ($($running -join ', ')). Close MCP clients using trivibim before running the real install."
+            Add-BwWarning 'LEGACY_ROOT_IN_USE' ("An trivibim server is running from {0}; an install would stop with exit code 11 until the MCP clients that use it are closed." -f $oldRoot)
             return
         }
-        throw (New-BwInstallError 'blocked' 'LEGACY_ROOT_IN_USE' ("An hcmcp server is running from {0} ({1}), so that folder cannot be moved to {2}. Close the MCP clients that use hcmcp, then run the installer again - nothing was changed." -f $oldRoot, ($running -join ', '), $newRoot))
+        throw (New-BwInstallError 'blocked' 'LEGACY_ROOT_IN_USE' ("An trivibim server is running from {0} ({1}), so that folder cannot be moved to {2}. Close the MCP clients that use trivibim, then run the installer again - nothing was changed." -f $oldRoot, ($running -join ', '), $newRoot))
     }
     $nestedServer = Join-Path $newRoot 'rvt\server'
     $flatServer = Join-Path $newRoot 'server'
-    $closeHint = 'Close Revit and any MCP clients using hcmcp, then run the installer again.'
-    if (-not $PSCmdlet.ShouldProcess("$oldRoot -> $newRoot", 'Relocate legacy hcmcp data folder')) {
+    $closeHint = 'Close Revit and any MCP clients using trivibim, then run the installer again.'
+    if (-not $PSCmdlet.ShouldProcess("$oldRoot -> $newRoot", 'Relocate legacy trivibim data folder')) {
         Write-Host ("[migrate] preview move {0} -> {1}" -f $oldRoot, $newRoot)
         if ((Test-Path -LiteralPath (Join-Path $oldRoot 'rvt\server') -PathType Container)) {
             Write-Host ("[migrate] preview move {0} -> {1}" -f (Join-Path $oldRoot 'rvt\server'), $flatServer)
@@ -605,10 +605,10 @@ function Assert-PluginArchive([string]$Zip, [string]$AddinFile, [int]$Year) {
             if ($entry.FullName -match '(^[\\/]|:|(^|[\\/])\.\.([\\/]|$))') { throw "Unsafe ZIP entry: $($entry.FullName)" }
         }
         if (@($archive.Entries | Where-Object { $_.FullName -eq $AddinFile }).Count -ne 1 -or
-            @($archive.Entries | Where-Object { $_.FullName -eq 'HCMcp.Plugin.dll' }).Count -ne 1) {
-            throw "Invalid plugin ZIP $Zip : expected root $AddinFile and HCMcp.Plugin.dll."
+            @($archive.Entries | Where-Object { $_.FullName -eq 'TriviBIM.Plugin.dll' }).Count -ne 1) {
+            throw "Invalid plugin ZIP $Zip : expected root $AddinFile and TriviBIM.Plugin.dll."
         }
-        # The manifest must carry this year's HCMcp AddInId and point at the
+        # The manifest must carry this year's TriviBIM AddInId and point at the
         # plugin folder the installer creates.
         $entry = @($archive.Entries | Where-Object { $_.FullName -eq $AddinFile })[0]
         $reader = New-Object IO.StreamReader($entry.Open())
@@ -618,8 +618,8 @@ function Assert-PluginArchive([string]$Zip, [string]$AddinFile, [int]$Year) {
             [xml]$xml = $text
             $nodes = @($xml.SelectNodes('//AddIn'))
             $valid = $nodes.Count -eq 1 -and
-                $nodes[0].SelectSingleNode('AddInId').InnerText.Trim().Trim('{', '}').ToLowerInvariant() -eq (Get-HCMcpAddinId $Year) -and
-                $nodes[0].SelectSingleNode('Assembly').InnerText.Trim() -eq 'HCMcp\HCMcp.Plugin.dll'
+                $nodes[0].SelectSingleNode('AddInId').InnerText.Trim().Trim('{', '}').ToLowerInvariant() -eq (Get-TriviBIMAddinId $Year) -and
+                $nodes[0].SelectSingleNode('Assembly').InnerText.Trim() -eq 'TriviBIM\TriviBIM.Plugin.dll'
         } catch { $valid = $false }
         if (-not $valid) { throw "Plugin ZIP for Revit $Year has an unexpected add-in manifest: $Zip" }
     } finally { $archive.Dispose() }
@@ -673,13 +673,13 @@ function Get-FileSha256([string]$Path) {
 }
 
 # The installed add-in must be exactly what the package holds, and it must be
-# the only manifest carrying HCMcp's AddInId for that Revit year.
+# the only manifest carrying TriviBIM's AddInId for that Revit year.
 function Assert-InstalledPlugin([int]$Year, [string]$Zip, [string]$AddinPath, [string]$PluginDir) {
     $prefix = "Add-in verification failed for Revit ${Year}:"
     $addinFull = [IO.Path]::GetFullPath($AddinPath)
-    $manifests = @(Find-HCMcpManifests -Folder (Split-Path -Parent $addinFull) -Year $Year) + @(Find-HCMcpManifests -Folder (Get-MachineAddinsRoot $Year) -Year $Year)
+    $manifests = @(Find-TriviBIMManifests -Folder (Split-Path -Parent $addinFull) -Year $Year) + @(Find-TriviBIMManifests -Folder (Get-MachineAddinsRoot $Year) -Year $Year)
     if ($manifests.Count -ne 1 -or $manifests[0] -ne $addinFull) {
-        throw "$prefix expected exactly one manifest with HCMcp's AddInId at $addinFull, found: $($manifests -join ', ')"
+        throw "$prefix expected exactly one manifest with TriviBIM's AddInId at $addinFull, found: $($manifests -join ', ')"
     }
     foreach ($asm in (Read-AddinManifest $addinFull).Assemblies) {
         if (-not (Test-Path -LiteralPath $asm -PathType Leaf)) { throw "$prefix assembly not found: $asm" }
@@ -700,7 +700,7 @@ function Assert-InstalledPlugin([int]$Year, [string]$Zip, [string]$AddinPath, [s
     } finally { $archive.Dispose() }
 }
 
-function Install-HCMcpServer {
+function Install-TriviBIMServer {
     [CmdletBinding(SupportsShouldProcess = $true)]
     param(
         [string]$ServerDir,
@@ -710,7 +710,7 @@ function Install-HCMcpServer {
     if (-not $sourceExe) { return $null }
 
     $plannedExe = Join-Path $InstallRoot (Split-Path -Leaf $sourceExe)
-    if ($PSCmdlet.ShouldProcess($InstallRoot, 'Install self-contained HCMcp RVT server')) {
+    if ($PSCmdlet.ShouldProcess($InstallRoot, 'Install self-contained TriviBIM RVT server')) {
         Set-InstallPath -Source $ServerDir -Destination $InstallRoot
         Write-Host ("[server] installed -> {0}" -f $plannedExe)
     } else {
@@ -752,13 +752,13 @@ function Get-OtherServerVersions([string]$InstallRoot) {
 }
 
 function Test-ServerCopy([string]$Dir) {
-    return (Test-Path -LiteralPath (Join-Path $Dir 'hcmcp.exe')) -or (Test-Path -LiteralPath (Join-Path $Dir 'HCMcp.Server.exe'))
+    return (Test-Path -LiteralPath (Join-Path $Dir 'trivibim.exe')) -or (Test-Path -LiteralPath (Join-Path $Dir 'TriviBIM.Server.exe'))
 }
 
 # A running server's exe cannot be deleted. Probe it first so a copy that an
 # MCP client still runs is kept whole instead of half-deleted.
 function Remove-ServerCopy([string]$Dir) {
-    foreach ($name in 'hcmcp.exe', 'HCMcp.Server.exe') {
+    foreach ($name in 'trivibim.exe', 'TriviBIM.Server.exe') {
         $exe = Join-Path $Dir $name
         if (Test-Path -LiteralPath $exe) {
             try { Remove-Item -LiteralPath $exe -Force -ErrorAction Stop } catch { return $false }
@@ -768,10 +768,10 @@ function Remove-ServerCopy([string]$Dir) {
     catch { Write-Warning ("Could not fully remove {0}: {1}" -f $Dir, $_.Exception.Message); return $false }
 }
 
-# Only names this installer creates: <name>.hcmcp-rollback-<32 hex>.
+# Only names this installer creates: <name>.trivibim-rollback-<32 hex>.
 function Get-LeftoverServerCopies([string]$ServerParent) {
     if (-not (Test-Path -LiteralPath $ServerParent -PathType Container)) { return @() }
-    return @(Get-ChildItem -LiteralPath $ServerParent -Directory | Where-Object { $_.Name -match '^.+\.hcmcp-rollback-[0-9a-f]{32}$' })
+    return @(Get-ChildItem -LiteralPath $ServerParent -Directory | Where-Object { $_.Name -match '^.+\.trivibim-rollback-[0-9a-f]{32}$' })
 }
 
 # Legacy version directories (from installers before server\current) are kept
@@ -791,14 +791,14 @@ function Remove-StaleServerVersions {
         $normDir = ConvertTo-RvtNormalizedPath $dir.FullName
         $refs = @()
         if ($normDir -and $refsByCopy.ContainsKey($normDir)) { $refs = @($refsByCopy[$normDir].ToArray()) }
-        $isRunning = (Test-RvtExecutableRunning (Join-Path $dir.FullName 'hcmcp.exe')) -or
-            (Test-RvtExecutableRunning (Join-Path $dir.FullName 'HCMcp.Server.exe'))
+        $isRunning = (Test-RvtExecutableRunning (Join-Path $dir.FullName 'trivibim.exe')) -or
+            (Test-RvtExecutableRunning (Join-Path $dir.FullName 'TriviBIM.Server.exe'))
         if ($refs.Count -or $isRunning) {
             Write-Warning ("[server] kept {0}: {1}" -f $dir.FullName, $(if ($refs.Count) { "still used by $($refs -join ', ')" } else { 'running' }))
             continue
         }
         if ($PSCmdlet.ShouldProcess($dir.FullName, 'Remove stale server version')) {
-            $backup = "$($dir.FullName).hcmcp-rollback-$([guid]::NewGuid().ToString('N'))"
+            $backup = "$($dir.FullName).trivibim-rollback-$([guid]::NewGuid().ToString('N'))"
             try {
                 Move-Item -LiteralPath $dir.FullName -Destination $backup
                 $script:installChanges.Add([pscustomobject]@{Path=$dir.FullName;Backup=$backup;InPlace=$false})
@@ -818,7 +818,7 @@ function Remove-StaleServerVersions {
 # so JSONC comments and key order survive - with a <path>.bak backup and a
 # parse-check that restores the backup on failure. CLI clients go through
 # their own `mcp add`. Nothing is touched unless -Client names it.
-# The config entry key is always the literal 'hcmcp'.
+# The config entry key is always the literal 'trivibim'.
 
 # Per-client spec. Kind: cli (own `mcp` command), file (edit config),
 # deeplink (no safe file path - hand the user a cherrystudio:// URL).
@@ -858,7 +858,7 @@ function Get-McpClientSpecs {
     )
 }
 
-# The hcmcp entry literal per client shape (path escaped for JSON).
+# The trivibim entry literal per client shape (path escaped for JSON).
 function Get-McpEntryText([string]$EntryKind, [string]$Exe) {
     $e = $Exe.Replace('\', '\\')
     switch ($EntryKind) {
@@ -1058,7 +1058,7 @@ function Save-ClientConfigText([string]$Path, [string]$NewText, [string]$OldText
     Write-InstallText $Path $NewText
 }
 
-# True when the config's top-level <RootKey> object has an hcmcp member.
+# True when the config's top-level <RootKey> object has an trivibim member.
 # Text scan only, so a file ConvertFrom-Json rejects is still inspected.
 function Test-McpConfigHasEntry([string]$Path, [string]$RootKey) {
     $text = [IO.File]::ReadAllText($Path)
@@ -1066,10 +1066,10 @@ function Test-McpConfigHasEntry([string]$Path, [string]$RootKey) {
     if ($rootOpen -ge $text.Length -or $text[$rootOpen] -ne '{') { return $false }
     $keySpan = Get-JsonMemberSpan $text $rootOpen $RootKey
     if ($null -eq $keySpan -or $text[$keySpan.ValueStart] -ne '{') { return $false }
-    return $null -ne (Get-JsonMemberSpan $text $keySpan.ValueStart 'hcmcp')
+    return $null -ne (Get-JsonMemberSpan $text $keySpan.ValueStart 'trivibim')
 }
 
-# Minimal-edit add/remove of the hcmcp entry in a file config.
+# Minimal-edit add/remove of the trivibim entry in a file config.
 # Returns a status word: created|added|repointed|already|custom|removed|absent|previewed.
 function Set-McpConfigEntry {
     [CmdletBinding(SupportsShouldProcess = $true)]
@@ -1082,15 +1082,15 @@ function Set-McpConfigEntry {
     $entryText = if ($Exe) { Get-McpEntryText $EntryKind $Exe } else { $null }
     # Spans the whole JSON string value (quote to quote), so a repoint replaces
     # the full path rather than splicing the new one after the old prefix.
-    # Repoint entries whose command is under the old %LOCALAPPDATA%\HCMcp root
+    # Repoint entries whose command is under the old %LOCALAPPDATA%\TriviBIM root
     # (any server folder, including its own current\) or at a versioned copy
-    # under the new %LOCALAPPDATA%\HC\HCMcp root (never its current\).
-    $legacyRx = '(?i)(?<=")(?:[^"]*?hcmcp(?:\\{2}|\\)+rvt(?:\\{2}|\\)+server(?:\\{2}|\\)+[^"\\]+(?:\\{2}|\\)+hcmcp\.exe|[^"]*?hcmcp(?:\\{2}|\\)+server(?:\\{2}|\\)+(?!current(?:\\{2}|\\)+)[^"\\]+(?:\\{2}|\\)+hcmcp\.exe)(?=")'
+    # under the new %LOCALAPPDATA%\Hoi\TriviBIM root (never its current\).
+    $legacyRx = '(?i)(?<=")(?:[^"]*?trivibim(?:\\{2}|\\)+rvt(?:\\{2}|\\)+server(?:\\{2}|\\)+[^"\\]+(?:\\{2}|\\)+trivibim\.exe|[^"]*?trivibim(?:\\{2}|\\)+server(?:\\{2}|\\)+(?!current(?:\\{2}|\\)+)[^"\\]+(?:\\{2}|\\)+trivibim\.exe)(?=")'
 
     if (-not (Test-Path -LiteralPath $full)) {
         if ($Remove) { return 'absent' }
-        $body = '{ "' + $RootKey + '": { "hcmcp": ' + $entryText + ' } }'
-        if ($PSCmdlet.ShouldProcess($full, 'Wire hcmcp into client config')) {
+        $body = '{ "' + $RootKey + '": { "trivibim": ' + $entryText + ' } }'
+        if ($PSCmdlet.ShouldProcess($full, 'Wire trivibim into client config')) {
             Write-InstallText $full $body
             return 'created'
         }
@@ -1101,8 +1101,8 @@ function Set-McpConfigEntry {
     if ($text -notmatch '\S') {
         # Empty file (windsurf ships one) - write the full skeleton.
         if ($Remove) { return 'absent' }
-        $body = '{ "' + $RootKey + '": { "hcmcp": ' + $entryText + ' } }'
-        if (-not $PSCmdlet.ShouldProcess($full, 'Wire hcmcp into client config')) { return 'previewed' }
+        $body = '{ "' + $RootKey + '": { "trivibim": ' + $entryText + ' } }'
+        if (-not $PSCmdlet.ShouldProcess($full, 'Wire trivibim into client config')) { return 'previewed' }
         Save-McpConfigText $full $body $text
         return 'created'
     }
@@ -1120,7 +1120,7 @@ function Set-McpConfigEntry {
     $keySpan = Get-JsonMemberSpan $text $rootOpen $RootKey
     # Legacy pre-rename entries are reported, never removed silently.
     if ($null -ne $keySpan -and $text[$keySpan.ValueStart] -eq '{') {
-        $legacy = @(Get-JsonObjectMemberNames $text $keySpan.ValueStart | Where-Object { $_ -like 'hc-rvt*' })
+        $legacy = @(Get-JsonObjectMemberNames $text $keySpan.ValueStart | Where-Object { $_ -like 'hoi-rvt*' })
         if ($legacy.Count) {
             Write-Warning "[client] $full has legacy entries ($($legacy -join ', ')) - left in place; remove them in the client if unwanted."
         }
@@ -1128,7 +1128,7 @@ function Set-McpConfigEntry {
 
     if ($Remove) {
         if ($null -eq $keySpan -or $text[$keySpan.ValueStart] -ne '{') { return 'absent' }
-        $entrySpan = Get-JsonMemberSpan $text $keySpan.ValueStart 'hcmcp'
+        $entrySpan = Get-JsonMemberSpan $text $keySpan.ValueStart 'trivibim'
         if ($null -eq $entrySpan) { return 'absent' }
         # Cut the member plus one adjacent comma (trailing preferred).
         $after = Skip-JsonSpace $text $entrySpan.MemberEnd
@@ -1139,29 +1139,29 @@ function Set-McpConfigEntry {
             $before = Skip-JsonSpaceBack $text ($entrySpan.MemberStart - 1)
             if ($before -ge 0 -and $text[$before] -eq ',') { $from = $before }
         }
-        if (-not $PSCmdlet.ShouldProcess($full, 'Remove hcmcp from client config')) { return 'previewed' }
+        if (-not $PSCmdlet.ShouldProcess($full, 'Remove trivibim from client config')) { return 'previewed' }
         Save-McpConfigText $full ($text.Substring(0, $from) + $text.Substring($to)) $text
         return 'removed'
     }
 
     if ($null -eq $keySpan -or $text[$keySpan.ValueStart] -ne '{') {
-        # Insert "<RootKey>": { "hcmcp": <entry> } as the first root member.
-        $inner = '"' + $RootKey + '": { "hcmcp": ' + $entryText + ' }'
+        # Insert "<RootKey>": { "trivibim": <entry> } as the first root member.
+        $inner = '"' + $RootKey + '": { "trivibim": ' + $entryText + ' }'
         $next = Skip-JsonSpace $text ($rootOpen + 1)
         if ($next -lt $text.Length -and $text[$next] -ne '}') { $inner += ',' }
         $newText = $text.Insert($rootOpen + 1, "`n    " + $inner + "`n")
-        if (-not $PSCmdlet.ShouldProcess($full, 'Wire hcmcp into client config')) { return 'previewed' }
+        if (-not $PSCmdlet.ShouldProcess($full, 'Wire trivibim into client config')) { return 'previewed' }
         Save-McpConfigText $full $newText $text
         return 'added'
     }
 
-    $entrySpan = Get-JsonMemberSpan $text $keySpan.ValueStart 'hcmcp'
+    $entrySpan = Get-JsonMemberSpan $text $keySpan.ValueStart 'trivibim'
     if ($null -eq $entrySpan) {
         $next = Skip-JsonSpace $text ($keySpan.ValueStart + 1)
-        $inner = '"hcmcp": ' + $entryText
+        $inner = '"trivibim": ' + $entryText
         if ($next -lt $text.Length -and $text[$next] -ne '}') { $inner += ',' }
         $newText = $text.Insert($keySpan.ValueStart + 1, "`n        " + $inner + "`n    ")
-        if (-not $PSCmdlet.ShouldProcess($full, 'Wire hcmcp into client config')) { return 'previewed' }
+        if (-not $PSCmdlet.ShouldProcess($full, 'Wire trivibim into client config')) { return 'previewed' }
         Save-McpConfigText $full $newText $text
         return 'added'
     }
@@ -1176,7 +1176,7 @@ function Set-McpConfigEntry {
         # metachar reinterpretation of the replacement string.
         $newMember = [regex]::Replace($memberText, $legacyRx, { param($m) $escapedExe })
         $newText = $text.Substring(0, $entrySpan.MemberStart) + $newMember + $text.Substring($entrySpan.MemberEnd)
-        if (-not $PSCmdlet.ShouldProcess($full, 'Repoint hcmcp to the current server')) { return 'previewed' }
+        if (-not $PSCmdlet.ShouldProcess($full, 'Repoint trivibim to the current server')) { return 'previewed' }
         Save-McpConfigText $full $newText $text
         return 'repointed'
     }
@@ -1218,11 +1218,11 @@ function Resolve-McpConfigPath($spec) {
 }
 
 # codex `mcp add` replaces the whole entry - pull args forward from the
-# existing [mcp_servers.hcmcp] table so a repoint doesn't drop them.
+# existing [mcp_servers.trivibim] table so a repoint doesn't drop them.
 function Read-CodexEntryArgs([string]$TomlPath) {
     if (-not (Test-Path -LiteralPath $TomlPath)) { return @() }
     $text = [IO.File]::ReadAllText($TomlPath)
-    $m = [regex]::Match($text, '(?ms)^\[mcp_servers\.hcmcp\]\s*$(.*?)(?=^\[|\z)')
+    $m = [regex]::Match($text, '(?ms)^\[mcp_servers\.trivibim\]\s*$(.*?)(?=^\[|\z)')
     if (-not $m.Success) { return @() }
     $a = [regex]::Match($m.Groups[1].Value, 'args\s*=\s*\[(.*?)\]')
     if (-not $a.Success) { return @() }
@@ -1234,11 +1234,11 @@ function Set-CodexConfigCommand {
     param([string]$Path, [string]$Exe)
     if (-not [IO.File]::Exists($Path)) { return $null }
     $text = [IO.File]::ReadAllText($Path)
-    $table = [regex]::Match($text, '(?ms)^\[mcp_servers\.hcmcp\][ \t]*\r?$\r?\n(?<body>.*?)(?=^\[|\z)')
+    $table = [regex]::Match($text, '(?ms)^\[mcp_servers\.trivibim\][ \t]*\r?$\r?\n(?<body>.*?)(?=^\[|\z)')
     if (-not $table.Success) {
         # Quoted/inline TOML tables need a parser; never replace a possible
         # existing entry via `mcp add` just because this minimal edit cannot read it.
-        if ($text -match 'hcmcp') { return 'custom' }
+        if ($text -match 'trivibim') { return 'custom' }
         return $null
     }
     $commands = [regex]::Matches($table.Groups['body'].Value, '(?m)^[ \t]*command[ \t]*=[ \t]*(?<value>"(?:[^"\\]|\\.)*"|''[^'']*'')[ \t]*(?:#.*)?\r?$')
@@ -1246,14 +1246,14 @@ function Set-CodexConfigCommand {
     $value = $commands[0].Groups['value']
     $command = try { if ($value.Value.StartsWith('"')) { $value.Value | ConvertFrom-Json } else { $value.Value.Substring(1, $value.Value.Length - 2) } } catch { return 'custom' }
     if (Test-SamePath $command $Exe) { return 'already' }
-    if ($command -notmatch '(?i)(?:[\\/]HCMcp[\\/]rvt|[\\/]HC[\\/]hcmcp)[\\/]server[\\/][^\\/]+[\\/]hcmcp\.exe$') { return 'custom' }
-    if (-not $PSCmdlet.ShouldProcess($Path, 'Repoint only the Codex hcmcp command; keep args/env/other tables')) { return 'previewed' }
+    if ($command -notmatch '(?i)(?:[\\/]TriviBIM[\\/]rvt|[\\/]Hoi[\\/]trivibim)[\\/]server[\\/][^\\/]+[\\/]trivibim\.exe$') { return 'custom' }
+    if (-not $PSCmdlet.ShouldProcess($Path, 'Repoint only the Codex trivibim command; keep args/env/other tables')) { return 'previewed' }
     $offset = $table.Groups['body'].Index + $value.Index
     Save-ClientConfigText $Path ($text.Remove($offset, $value.Length).Insert($offset, ($Exe | ConvertTo-Json -Compress))) $text
     return 'repointed'
 }
 
-# Cut the [mcp_servers.hcmcp] table and its sub-tables out of a TOML config
+# Cut the [mcp_servers.trivibim] table and its sub-tables out of a TOML config
 # (codex, grok) when the client CLI cannot remove it (IC-CLI-07). Comment lines
 # right before the next table stay with that table.
 function Remove-TomlMcpTable {
@@ -1261,9 +1261,9 @@ function Remove-TomlMcpTable {
     param([string]$Path)
     if (-not [IO.File]::Exists($Path)) { return 'absent' }
     $text = [IO.File]::ReadAllText($Path)
-    $tables = [regex]::Matches($text, '(?ms)^[ \t]*\[mcp_servers\.(?:"hcmcp"|hcmcp)(?:\.[^\]\r\n]+)?\][ \t]*(?:\r?\n|\z).*?(?=^(?:[ \t]*#[^\r\n]*\r?\n)*[ \t]*\[|\z)')
+    $tables = [regex]::Matches($text, '(?ms)^[ \t]*\[mcp_servers\.(?:"trivibim"|trivibim)(?:\.[^\]\r\n]+)?\][ \t]*(?:\r?\n|\z).*?(?=^(?:[ \t]*#[^\r\n]*\r?\n)*[ \t]*\[|\z)')
     if ($tables.Count -eq 0) { return 'absent' }
-    if (-not $PSCmdlet.ShouldProcess($Path, 'Remove the hcmcp table from the client config')) { return 'previewed' }
+    if (-not $PSCmdlet.ShouldProcess($Path, 'Remove the trivibim table from the client config')) { return 'previewed' }
     $newText = $text
     for ($i = $tables.Count - 1; $i -ge 0; $i--) { $newText = $newText.Remove($tables[$i].Index, $tables[$i].Length) }
     Save-ClientConfigText $Path $newText $text
@@ -1314,9 +1314,9 @@ function Get-JsonConfigProblem([string]$Path) {
 }
 
 # Fresh installs default the server to the full tool surface: seed
-# hcmcp.config.json with toolsets=["all"]. An existing toolsets key is the
+# trivibim.config.json with toolsets=["all"]. An existing toolsets key is the
 # user's explicit choice and is kept; --toolsets/--read-only args and
-# HCMCP_* env vars still outrank the file. The write rides the install
+# TRIVIBIM_* env vars still outrank the file. The write rides the install
 # transaction, so a failed install restores the previous config.
 function Set-DefaultToolsetsConfig {
     [CmdletBinding(SupportsShouldProcess = $true)]
@@ -1332,7 +1332,7 @@ function Set-DefaultToolsetsConfig {
         }
         if ($null -ne $root -and $root.PSObject.Properties.Match('toolsets').Count) { return 'kept' }
     }
-    if (-not $PSCmdlet.ShouldProcess($full, 'Seed default toolsets=all in hcmcp.config.json')) {
+    if (-not $PSCmdlet.ShouldProcess($full, 'Seed default toolsets=all in trivibim.config.json')) {
         Write-Host ("[config] preview seed toolsets=all -> {0}" -f $full)
         return 'previewed'
     }
@@ -1379,7 +1379,7 @@ function Invoke-ClientCli {
     if ($LASTEXITCODE -ne 0 -and -not $AllowFailure -and $null -ne $script:installChanges) { throw "Client CLI $Cli failed (exit $LASTEXITCODE)." }
 }
 
-# Remove the user-scope hcmcp entry of a CLI client (IC-CLI-07). The CLI goes
+# Remove the user-scope trivibim entry of a CLI client (IC-CLI-07). The CLI goes
 # first; the config file is then read back, because a missing CLI or a failed
 # `mcp remove` must not read as removed. An entry still there is cut out of
 # the file directly (JSON for claude, TOML for codex/grok); if it survives
@@ -1389,11 +1389,11 @@ function Remove-CliClientEntry {
     param($Spec, $Cli, $Report)
     $before = Get-RvtClientEntry $Spec
     if ($before.HasEntry -eq $false) {
-        $Report.Add("$($Spec.Name): no hcmcp entry")
-        Add-BwClientResult $Spec.Name 'unchanged' $before.Path 'no hcmcp entry'
+        $Report.Add("$($Spec.Name): no trivibim entry")
+        Add-BwClientResult $Spec.Name 'unchanged' $before.Path 'no trivibim entry'
         return
     }
-    $preview = -not $PSCmdlet.ShouldProcess($Spec.Name, 'remove hcmcp from the client')
+    $preview = -not $PSCmdlet.ShouldProcess($Spec.Name, 'remove trivibim from the client')
     # A config that cannot be read fails the run below; a preview reports it the same way.
     if ($preview -and $null -ne $before.HasEntry) {
         $Report.Add("$($Spec.Name): previewed")
@@ -1402,9 +1402,9 @@ function Remove-CliClientEntry {
     }
     if ($Cli -and -not $preview) {
         switch ($Spec.Name) {
-            'claude' { $null = Invoke-ClientCli claude @('mcp', 'remove', 'hcmcp', '-s', 'user') -AllowFailure }
-            'codex'  { $null = Invoke-ClientCli codex @('mcp', 'remove', 'hcmcp') -AllowFailure }
-            'grok'   { $null = Invoke-ClientCli grok @('mcp', 'remove', '--scope', 'user', 'hcmcp') -AllowFailure }
+            'claude' { $null = Invoke-ClientCli claude @('mcp', 'remove', 'trivibim', '-s', 'user') -AllowFailure }
+            'codex'  { $null = Invoke-ClientCli codex @('mcp', 'remove', 'trivibim') -AllowFailure }
+            'grok'   { $null = Invoke-ClientCli grok @('mcp', 'remove', '--scope', 'user', 'trivibim') -AllowFailure }
         }
     }
     $after = Get-RvtClientEntry $Spec
@@ -1418,8 +1418,8 @@ function Remove-CliClientEntry {
         $Report.Add("$($Spec.Name): removed")
         Add-BwClientResult $Spec.Name 'removed' $after.Path $null
     } else {
-        $reason = if ($null -eq $after.HasEntry -or $fileStatus -eq 'skipped') { 'config file could not be read; cannot confirm the hcmcp entry is removed' }
-            elseif ($Cli) { "$($Spec.Cli) mcp remove left the hcmcp entry in place" } else { "$($Spec.Cli) CLI not on PATH and the entry could not be removed from the file" }
+        $reason = if ($null -eq $after.HasEntry -or $fileStatus -eq 'skipped') { 'config file could not be read; cannot confirm the trivibim entry is removed' }
+            elseif ($Cli) { "$($Spec.Cli) mcp remove left the trivibim entry in place" } else { "$($Spec.Cli) CLI not on PATH and the entry could not be removed from the file" }
         $Report.Add("$($Spec.Name): failed - $reason")
         Add-BwClientResult $Spec.Name 'failed' $after.Path $reason
     }
@@ -1477,7 +1477,7 @@ function Invoke-McpClientWiring {
                                 continue
                             }
                         }
-                        if (-not $PSCmdlet.ShouldProcess($spec.Name, 'wire hcmcp via client CLI')) {
+                        if (-not $PSCmdlet.ShouldProcess($spec.Name, 'wire trivibim via client CLI')) {
                             $report.Add("$($spec.Name): previewed")
                             Add-BwClientResult $spec.Name 'skipped' $spec.Paths[0] 'dry_run'
                             continue
@@ -1488,34 +1488,34 @@ function Invoke-McpClientWiring {
                             'claude' {
                                 # User scope only (IC-CLI-04). A project/local entry is the
                                 # user's own and is reported below, never removed.
-                                $out = Invoke-ClientCli claude @('mcp', 'add', '-s', 'user', 'hcmcp', '--', $Exe)
-                                $verify = Invoke-ClientCli claude @('mcp', 'get', 'hcmcp')
+                                $out = Invoke-ClientCli claude @('mcp', 'add', '-s', 'user', 'trivibim', '--', $Exe)
+                                $verify = Invoke-ClientCli claude @('mcp', 'get', 'trivibim')
                             }
                             'codex' {
                                 $toml = Join-Path ($(if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $env:USERPROFILE '.codex' })) 'config.toml'
                                 $oldArgs = Read-CodexEntryArgs $toml
-                                $out = Invoke-ClientCli codex (@('mcp', 'add', 'hcmcp', '--', $Exe) + @($oldArgs))
-                                $verify = Invoke-ClientCli codex @('mcp', 'get', 'hcmcp', '--json')
+                                $out = Invoke-ClientCli codex (@('mcp', 'add', 'trivibim', '--', $Exe) + @($oldArgs))
+                                $verify = Invoke-ClientCli codex @('mcp', 'get', 'trivibim', '--json')
                             }
                             'grok' {
-                                $out = Invoke-ClientCli grok @('mcp', 'add', '--scope', 'user', '--transport', 'stdio', 'hcmcp', $Exe)
+                                $out = Invoke-ClientCli grok @('mcp', 'add', '--scope', 'user', '--transport', 'stdio', 'trivibim', $Exe)
                                 $verify = Invoke-ClientCli grok @('mcp', 'list')
                             }
                         }
                         # A refused add leaves the old entry in place; `get`
-                        # still finds hcmcp, so it must not read as wired.
+                        # still finds trivibim, so it must not read as wired.
                         if (($out | Out-String) -match 'already exists') {
-                            $report.Add("$($spec.Name): existing hcmcp entry left unchanged - inspect it with $($spec.Cli) mcp list")
+                            $report.Add("$($spec.Name): existing trivibim entry left unchanged - inspect it with $($spec.Cli) mcp list")
                             Add-BwClientResult $spec.Name 'unchanged' $spec.Paths[0] 'existing entry left unchanged'
                             continue
                         }
-                        $verified = ($verify | Out-String) -match 'hcmcp'
+                        $verified = ($verify | Out-String) -match 'trivibim'
                         $report.Add("$($spec.Name): " + $(if ($verified) { 'wired' } else { 'wired (verify inconclusive - check the client)' }))
                         Add-BwClientResult $spec.Name 'added' $spec.Paths[0] $(if ($verified) { $null } else { 'verify inconclusive' })
                         if (($spec.Name -eq 'grok' -and ($verify | Out-String) -match '\(project\)') -or
                             ($spec.Name -eq 'claude' -and ($verify | Out-String) -match '(?i)scope:\s*(local|project)')) {
                             $report.Add("$($spec.Name): a project-scope entry may shadow the user one - check $($spec.Cli) mcp list from the project folder")
-                            Add-BwWarning 'PROJECT_ENTRY_SHADOWS' "$($spec.Name): a project or local hcmcp entry may shadow the user entry; it was left unchanged."
+                            Add-BwWarning 'PROJECT_ENTRY_SHADOWS' "$($spec.Name): a project or local trivibim entry may shadow the user entry; it was left unchanged."
                         }
                     }
                 }
@@ -1535,7 +1535,7 @@ function Invoke-McpClientWiring {
                     $report.Add("$($spec.Name): $status -> $path")
                     if ($Mode -eq 'Remove' -and $status -eq 'skipped') {
                         # IC-CLI-07: an unreadable config cannot confirm the entry is gone; -WhatIf predicts the same.
-                        Add-BwClientResult $spec.Name 'failed' $path 'config file could not be read; cannot confirm the hcmcp entry is removed'
+                        Add-BwClientResult $spec.Name 'failed' $path 'config file could not be read; cannot confirm the trivibim entry is removed'
                     } else {
                         Add-BwClientResult $spec.Name (ConvertTo-BwClientAction $status) $path $(if ($status -eq 'custom') { 'custom entry left unchanged' } elseif ($status -eq 'skipped') { 'config is not valid JSON' } else { $null })
                     }
@@ -1552,11 +1552,11 @@ function Invoke-McpClientWiring {
                 }
                 'deeplink' {
                     if ($Mode -eq 'Remove') {
-                        $report.Add('cherry-studio: remove hcmcp in Settings -> MCP Servers')
-                        Add-BwClientResult 'cherry-studio' 'handoff' $null 'remove hcmcp in Settings -> MCP Servers'
+                        $report.Add('cherry-studio: remove trivibim in Settings -> MCP Servers')
+                        Add-BwClientResult 'cherry-studio' 'handoff' $null 'remove trivibim in Settings -> MCP Servers'
                         continue
                     }
-                    $json = '{"mcpServers":{"hcmcp":{"command":"' + $Exe.Replace('\', '\\') + '","args":[]}}}'
+                    $json = '{"mcpServers":{"trivibim":{"command":"' + $Exe.Replace('\', '\\') + '","args":[]}}}'
                     $url = 'cherrystudio://mcp/install?servers=' + [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($json))
                     $report.Add('cherry-studio: open this URL to install: ' + $url)
                     Add-BwClientResult 'cherry-studio' 'handoff' $null ('open this URL to install: ' + $url)
@@ -1606,8 +1606,8 @@ function Resolve-ClientArgument([object[]]$Values) {
 function Add-BwClientResult([string]$Id, [string]$Action, [string]$Path, [string]$Reason) {
     $spec = @(Get-McpClientSpecs | Where-Object { $_.Name -eq $Id }) | Select-Object -First 1
     $entry = if ($spec) { Get-RvtClientEntry $spec } else { $null }
-    $root = if ($ServerInstallRoot) { $ServerInstallRoot } else { Join-Path $env:LOCALAPPDATA 'HC\HCMcp\server\current' }
-    $exe = Join-Path $root 'hcmcp.exe'
+    $root = if ($ServerInstallRoot) { $ServerInstallRoot } else { Join-Path $env:LOCALAPPDATA 'Hoi\TriviBIM\server\current' }
+    $exe = Join-Path $root 'trivibim.exe'
     $hasEntry = if ($entry) { $entry.HasEntry } else { $null }
     $command = if ($entry) { $entry.Command } else { $null }
     Add-BwResultItem 'clients' ([ordered]@{
@@ -1635,12 +1635,12 @@ function ConvertTo-BwClientAction([string]$Status) {
     }
 }
 
-# Revit years this package ships (plugins\HCMcp.Plugin.R<YY>.zip).
+# Revit years this package ships (plugins\TriviBIM.Plugin.R<YY>.zip).
 function Get-PackageYears {
     if (-not $pluginSourceDir -or -not (Test-Path -LiteralPath $pluginSourceDir -PathType Container)) { return @() }
     $years = @()
-    foreach ($zip in @(Get-ChildItem -LiteralPath $pluginSourceDir -Filter 'HCMcp.Plugin.R*.zip' -File -ErrorAction SilentlyContinue)) {
-        if ($zip.BaseName -match '^HCMcp\.Plugin\.R(\d{2})$') {
+    foreach ($zip in @(Get-ChildItem -LiteralPath $pluginSourceDir -Filter 'TriviBIM.Plugin.R*.zip' -File -ErrorAction SilentlyContinue)) {
+        if ($zip.BaseName -match '^TriviBIM\.Plugin\.R(\d{2})$') {
             $y = 2000 + [int]$Matches[1]
             if ($y -ge 2022 -and $y -le 2027) { $years += $y }
         }
@@ -1648,16 +1648,16 @@ function Get-PackageYears {
     return @($years | Sort-Object -Unique)
 }
 
-# Revit years currently managed by hcmcp under per-user Addins\<year>\.
+# Revit years currently managed by trivibim under per-user Addins\<year>\.
 function Get-ManagedYears {
     $managed = @()
     foreach ($year in 2022..2027) {
         $root = Get-AddinsRoot $year
         if (-not (Test-Path -LiteralPath $root -PathType Container)) { continue }
         $yy = '{0:D2}' -f ($year - 2000)
-        $hasManifest = (Test-Path -LiteralPath (Join-Path $root "HCMcp.R$yy.addin") -PathType Leaf) -or
-            (@(Find-HCMcpManifests -Folder $root -Year $year).Count -gt 0)
-        $hasPayload = Test-Path -LiteralPath (Join-Path $root 'HCMcp') -PathType Container
+        $hasManifest = (Test-Path -LiteralPath (Join-Path $root "TriviBIM.R$yy.addin") -PathType Leaf) -or
+            (@(Find-TriviBIMManifests -Folder $root -Year $year).Count -gt 0)
+        $hasPayload = Test-Path -LiteralPath (Join-Path $root 'TriviBIM') -PathType Container
         if ($hasManifest -or $hasPayload) { $managed += $year }
     }
     return $managed
@@ -1697,7 +1697,7 @@ function Test-RvtPathInFolder([string]$Path, [string]$Folder, [switch]$AllowEqua
 function Test-RvtServerExeCommand([string]$Command) {
     if ([string]::IsNullOrWhiteSpace($Command)) { return $false }
     try { $leaf = [IO.Path]::GetFileName($Command.Trim().Replace('/', '\')) } catch { return $false }
-    return ($leaf -in @('hcmcp.exe', 'HCMcp.Server.exe'))
+    return ($leaf -in @('trivibim.exe', 'TriviBIM.Server.exe'))
 }
 
 function Get-RvtCandidateArgPaths([string[]]$EntryArgs) {
@@ -1759,17 +1759,17 @@ function ConvertTo-StringArray($Value) {
 
 function Read-RvtJsonEntryObject($EntryObj, [string]$EntryKind) {
     if (-not (Test-JsonObject $EntryObj)) {
-        return [pscustomobject]@{ Command = $null; Args = @(); UnreadableReason = 'hcmcp entry is not a JSON object' }
+        return [pscustomobject]@{ Command = $null; Args = @(); UnreadableReason = 'trivibim entry is not a JSON object' }
     }
     $cmdProp = Get-JsonProperty $EntryObj 'command'
     if (-not $cmdProp.Found) {
-        return [pscustomobject]@{ Command = $null; Args = @(); UnreadableReason = 'hcmcp entry has no command' }
+        return [pscustomobject]@{ Command = $null; Args = @(); UnreadableReason = 'trivibim entry has no command' }
     }
     switch ($EntryKind) {
         'opencode' {
             $arr = ConvertTo-StringArray $cmdProp.Value
             if (-not $arr.Valid -or $arr.Items.Count -eq 0 -or [string]::IsNullOrWhiteSpace($arr.Items[0])) {
-                return [pscustomobject]@{ Command = $null; Args = @(); UnreadableReason = 'hcmcp entry command is not a non-empty string array' }
+                return [pscustomobject]@{ Command = $null; Args = @(); UnreadableReason = 'trivibim entry command is not a non-empty string array' }
             }
             $entryArgs = @()
             if ($arr.Items.Count -gt 1) { $entryArgs = @($arr.Items[1..($arr.Items.Count - 1)]) }
@@ -1779,14 +1779,14 @@ function Read-RvtJsonEntryObject($EntryObj, [string]$EntryKind) {
             if (Test-JsonObject $cmdProp.Value) {
                 $pathProp = Get-JsonProperty $cmdProp.Value 'path'
                 if (-not $pathProp.Found -or -not ($pathProp.Value -is [string]) -or [string]::IsNullOrWhiteSpace($pathProp.Value)) {
-                    return [pscustomobject]@{ Command = $null; Args = @(); UnreadableReason = 'hcmcp entry command object has no string path' }
+                    return [pscustomobject]@{ Command = $null; Args = @(); UnreadableReason = 'trivibim entry command object has no string path' }
                 }
                 $argsProp = Get-JsonProperty $cmdProp.Value 'args'
                 $entryArgs = @()
                 if ($argsProp.Found -and $null -ne $argsProp.Value) {
                     $arr = ConvertTo-StringArray $argsProp.Value
                     if (-not $arr.Valid) {
-                        return [pscustomobject]@{ Command = $null; Args = @(); UnreadableReason = 'hcmcp entry command.args is not a string array' }
+                        return [pscustomobject]@{ Command = $null; Args = @(); UnreadableReason = 'trivibim entry command.args is not a string array' }
                     }
                     $entryArgs = $arr.Items
                 }
@@ -1798,24 +1798,24 @@ function Read-RvtJsonEntryObject($EntryObj, [string]$EntryKind) {
                 if ($argsProp.Found -and $null -ne $argsProp.Value) {
                     $arr = ConvertTo-StringArray $argsProp.Value
                     if (-not $arr.Valid) {
-                        return [pscustomobject]@{ Command = $null; Args = @(); UnreadableReason = 'hcmcp entry args is not a string array' }
+                        return [pscustomobject]@{ Command = $null; Args = @(); UnreadableReason = 'trivibim entry args is not a string array' }
                     }
                     $entryArgs = $arr.Items
                 }
                 return [pscustomobject]@{ Command = $cmdProp.Value; Args = $entryArgs; UnreadableReason = $null }
             }
-            return [pscustomobject]@{ Command = $null; Args = @(); UnreadableReason = 'hcmcp entry command is not a string or path object' }
+            return [pscustomobject]@{ Command = $null; Args = @(); UnreadableReason = 'trivibim entry command is not a string or path object' }
         }
         default {
             if (-not ($cmdProp.Value -is [string]) -or [string]::IsNullOrWhiteSpace($cmdProp.Value)) {
-                return [pscustomobject]@{ Command = $null; Args = @(); UnreadableReason = 'hcmcp entry has no string command' }
+                return [pscustomobject]@{ Command = $null; Args = @(); UnreadableReason = 'trivibim entry has no string command' }
             }
             $argsProp = Get-JsonProperty $EntryObj 'args'
             $entryArgs = @()
             if ($argsProp.Found -and $null -ne $argsProp.Value) {
                 $arr = ConvertTo-StringArray $argsProp.Value
                 if (-not $arr.Valid) {
-                    return [pscustomobject]@{ Command = $null; Args = @(); UnreadableReason = 'hcmcp entry args is not a string array' }
+                    return [pscustomobject]@{ Command = $null; Args = @(); UnreadableReason = 'trivibim entry args is not a string array' }
                 }
                 $entryArgs = $arr.Items
             }
@@ -1847,12 +1847,12 @@ function Read-RvtJsonClientEntry([string]$Text, [string]$Path, $Spec) {
     }
     $keySpan = Get-JsonMemberSpan $Text $rootOpen $rootKey
     if ($null -ne $keySpan -and $keySpan.ValueStart -lt $Text.Length -and $Text[$keySpan.ValueStart] -eq '{') {
-        $entrySpan = Get-JsonMemberSpan $Text $keySpan.ValueStart 'hcmcp'
+        $entrySpan = Get-JsonMemberSpan $Text $keySpan.ValueStart 'trivibim'
         if ($null -ne $entrySpan) {
             $member = $Text.Substring($entrySpan.ValueStart, $entrySpan.MemberEnd - $entrySpan.ValueStart)
             try { $parsed = ConvertFrom-JsoncText $member }
             catch {
-                return [pscustomobject]@{ Id = $Spec.Name; Path = $Path; HasEntry = $true; Command = $null; Args = @(); UnreadableReason = 'could not parse hcmcp entry' }
+                return [pscustomobject]@{ Id = $Spec.Name; Path = $Path; HasEntry = $true; Command = $null; Args = @(); UnreadableReason = 'could not parse trivibim entry' }
             }
             $read = Read-RvtJsonEntryObject $parsed $entryKind
             return [pscustomobject]@{ Id = $Spec.Name; Path = $Path; HasEntry = $true; Command = $read.Command; Args = @($read.Args); UnreadableReason = $read.UnreadableReason }
@@ -1864,7 +1864,7 @@ function Read-RvtJsonClientEntry([string]$Text, [string]$Path, $Spec) {
     }
     $rootProp = Get-JsonProperty $doc $rootKey
     if ($rootProp.Found -and (Test-JsonObject $rootProp.Value)) {
-        $entryProp = Get-JsonProperty $rootProp.Value 'hcmcp'
+        $entryProp = Get-JsonProperty $rootProp.Value 'trivibim'
         if ($entryProp.Found) {
             $read = Read-RvtJsonEntryObject $entryProp.Value $entryKind
             return [pscustomobject]@{ Id = $Spec.Name; Path = $Path; HasEntry = $true; Command = $read.Command; Args = @($read.Args); UnreadableReason = $read.UnreadableReason }
@@ -1934,38 +1934,38 @@ function Test-TomlLineEnd([string]$Text, [int]$Index) {
 }
 
 function Read-RvtTomlClientEntry([string]$Text, [string]$Path, [string]$ClientId) {
-    $tables = [regex]::Matches($Text, '(?ms)^[ \t]*\[mcp_servers\.(?:"hcmcp"|''hcmcp''|hcmcp)\][ \t]*(?:#[^\r\n]*)?\r?$(?<body>.*?)(?=^[ \t]*\[|\z)')
+    $tables = [regex]::Matches($Text, '(?ms)^[ \t]*\[mcp_servers\.(?:"trivibim"|''trivibim''|trivibim)\][ \t]*(?:#[^\r\n]*)?\r?$(?<body>.*?)(?=^[ \t]*\[|\z)')
     if ($tables.Count -eq 0) {
-        if ($Text -match '(?m)^[ \t]*(?:\[mcp_servers\.(?:"hcmcp"|''hcmcp''|hcmcp)(?![A-Za-z0-9_-])|(?:mcp_servers\.)?(?:"hcmcp"|''hcmcp''|hcmcp)(?:\.[A-Za-z0-9_-]+)*[ \t]*=)') {
-            return [pscustomobject]@{ Id = $ClientId; Path = $Path; HasEntry = $true; Command = $null; Args = @(); UnreadableReason = 'could not parse TOML hcmcp entry' }
+        if ($Text -match '(?m)^[ \t]*(?:\[mcp_servers\.(?:"trivibim"|''trivibim''|trivibim)(?![A-Za-z0-9_-])|(?:mcp_servers\.)?(?:"trivibim"|''trivibim''|trivibim)(?:\.[A-Za-z0-9_-]+)*[ \t]*=)') {
+            return [pscustomobject]@{ Id = $ClientId; Path = $Path; HasEntry = $true; Command = $null; Args = @(); UnreadableReason = 'could not parse TOML trivibim entry' }
         }
         return [pscustomobject]@{ Id = $ClientId; Path = $Path; HasEntry = $false; Command = $null; Args = @(); UnreadableReason = $null }
     }
     if ($tables.Count -gt 1) {
-        return [pscustomobject]@{ Id = $ClientId; Path = $Path; HasEntry = $true; Command = $null; Args = @(); UnreadableReason = 'multiple TOML hcmcp tables' }
+        return [pscustomobject]@{ Id = $ClientId; Path = $Path; HasEntry = $true; Command = $null; Args = @(); UnreadableReason = 'multiple TOML trivibim tables' }
     }
     $body = $tables[0].Groups['body'].Value
     $cmdMatches = [regex]::Matches($body, '(?m)^[ \t]*command[ \t]*=[ \t]*')
     if ($cmdMatches.Count -eq 0) {
-        return [pscustomobject]@{ Id = $ClientId; Path = $Path; HasEntry = $true; Command = $null; Args = @(); UnreadableReason = 'TOML hcmcp entry has no command' }
+        return [pscustomobject]@{ Id = $ClientId; Path = $Path; HasEntry = $true; Command = $null; Args = @(); UnreadableReason = 'TOML trivibim entry has no command' }
     }
     if ($cmdMatches.Count -gt 1) {
-        return [pscustomobject]@{ Id = $ClientId; Path = $Path; HasEntry = $true; Command = $null; Args = @(); UnreadableReason = 'TOML hcmcp entry has multiple command keys' }
+        return [pscustomobject]@{ Id = $ClientId; Path = $Path; HasEntry = $true; Command = $null; Args = @(); UnreadableReason = 'TOML trivibim entry has multiple command keys' }
     }
     $cmdTok = Read-TomlStringToken $body ($cmdMatches[0].Index + $cmdMatches[0].Length)
     if ($null -eq $cmdTok -or -not (Test-TomlLineEnd $body $cmdTok.NextIndex) -or [string]::IsNullOrWhiteSpace($cmdTok.Value)) {
-        return [pscustomobject]@{ Id = $ClientId; Path = $Path; HasEntry = $true; Command = $null; Args = @(); UnreadableReason = 'TOML hcmcp entry has no valid string command' }
+        return [pscustomobject]@{ Id = $ClientId; Path = $Path; HasEntry = $true; Command = $null; Args = @(); UnreadableReason = 'TOML trivibim entry has no valid string command' }
     }
 
     $entryArgs = New-Object System.Collections.Generic.List[string]
     $argsMatches = [regex]::Matches($body, '(?m)^[ \t]*args[ \t]*=[ \t]*')
     if ($argsMatches.Count -gt 1) {
-        return [pscustomobject]@{ Id = $ClientId; Path = $Path; HasEntry = $true; Command = $null; Args = @(); UnreadableReason = 'TOML hcmcp entry has multiple args keys' }
+        return [pscustomobject]@{ Id = $ClientId; Path = $Path; HasEntry = $true; Command = $null; Args = @(); UnreadableReason = 'TOML trivibim entry has multiple args keys' }
     }
     if ($argsMatches.Count -eq 1) {
         $pos = $argsMatches[0].Index + $argsMatches[0].Length
         if ($pos -ge $body.Length -or $body[$pos] -ne '[') {
-            return [pscustomobject]@{ Id = $ClientId; Path = $Path; HasEntry = $true; Command = $null; Args = @(); UnreadableReason = 'TOML hcmcp args is not an array' }
+            return [pscustomobject]@{ Id = $ClientId; Path = $Path; HasEntry = $true; Command = $null; Args = @(); UnreadableReason = 'TOML trivibim args is not an array' }
         }
         $pos++
         $closed = $false
@@ -1975,29 +1975,29 @@ function Read-RvtTomlClientEntry([string]$Text, [string]$Path, [string]$ClientId
             if ($body[$pos] -eq ']') {
                 $pos++
                 if (-not (Test-TomlLineEnd $body $pos)) {
-                    return [pscustomobject]@{ Id = $ClientId; Path = $Path; HasEntry = $true; Command = $null; Args = @(); UnreadableReason = 'TOML hcmcp args has unexpected trailing content' }
+                    return [pscustomobject]@{ Id = $ClientId; Path = $Path; HasEntry = $true; Command = $null; Args = @(); UnreadableReason = 'TOML trivibim args has unexpected trailing content' }
                 }
                 $closed = $true
                 break
             }
             $argTok = Read-TomlStringToken $body $pos
             if ($null -eq $argTok) {
-                return [pscustomobject]@{ Id = $ClientId; Path = $Path; HasEntry = $true; Command = $null; Args = @(); UnreadableReason = 'TOML hcmcp args contains an invalid element' }
+                return [pscustomobject]@{ Id = $ClientId; Path = $Path; HasEntry = $true; Command = $null; Args = @(); UnreadableReason = 'TOML trivibim args contains an invalid element' }
             }
             $entryArgs.Add($argTok.Value)
             $pos = Skip-TomlArraySpace $body $argTok.NextIndex
             if ($pos -lt $body.Length -and $body[$pos] -eq ',') { $pos++; continue }
             if ($pos -lt $body.Length -and $body[$pos] -eq ']') { continue }
-            return [pscustomobject]@{ Id = $ClientId; Path = $Path; HasEntry = $true; Command = $null; Args = @(); UnreadableReason = 'TOML hcmcp args array is malformed' }
+            return [pscustomobject]@{ Id = $ClientId; Path = $Path; HasEntry = $true; Command = $null; Args = @(); UnreadableReason = 'TOML trivibim args array is malformed' }
         }
         if (-not $closed) {
-            return [pscustomobject]@{ Id = $ClientId; Path = $Path; HasEntry = $true; Command = $null; Args = @(); UnreadableReason = 'TOML hcmcp args array is unterminated' }
+            return [pscustomobject]@{ Id = $ClientId; Path = $Path; HasEntry = $true; Command = $null; Args = @(); UnreadableReason = 'TOML trivibim args array is unterminated' }
         }
     }
     return [pscustomobject]@{ Id = $ClientId; Path = $Path; HasEntry = $true; Command = $cmdTok.Value; Args = @($entryArgs.ToArray()); UnreadableReason = $null }
 }
 
-# The hcmcp entry a client has now: config path, whether it exists, command
+# The trivibim entry a client has now: config path, whether it exists, command
 # and args read by the client's shape (never env or other members), and any
 # reason the entry could not be read.
 function Get-RvtClientEntry($Spec) {
@@ -2090,7 +2090,7 @@ function Get-RvtOldServerReferences([string]$InstallRoot, [string[]]$CopyDirs, $
     return $refsByCopy
 }
 
-# Detected clients and clients that already have an hcmcp entry.
+# Detected clients and clients that already have an trivibim entry.
 function Get-RvtClientStates([string]$Exe) {
     foreach ($spec in @(Get-McpClientSpecs)) {
         $detected = [bool](Test-McpClientDetected $spec)
@@ -2118,17 +2118,17 @@ function Get-RvtOldServerCopies([string]$InstallRoot, $ClientStates, [string[]]$
         $normDir = ConvertTo-RvtNormalizedPath $dir.FullName
         $refs = @()
         if ($normDir -and $refsByCopy.ContainsKey($normDir)) { $refs = @($refsByCopy[$normDir].ToArray()) }
-        $running = (Test-RvtExecutableRunning (Join-Path $dir.FullName 'hcmcp.exe')) -or
-            (Test-RvtExecutableRunning (Join-Path $dir.FullName 'HCMcp.Server.exe')) -or
+        $running = (Test-RvtExecutableRunning (Join-Path $dir.FullName 'trivibim.exe')) -or
+            (Test-RvtExecutableRunning (Join-Path $dir.FullName 'TriviBIM.Server.exe')) -or
             (@($InUseDirs | Where-Object { Test-SamePath $_ $dir.FullName }).Count -gt 0)
         [ordered]@{ path = $dir.FullName; running = $running; referenced_by = $refs }
     }
 }
 
 function Get-RvtLegacyRootState([string]$LocalAppData = $env:LOCALAPPDATA) {
-    $old = Join-Path $LocalAppData 'HCMcp'
-    $new = Join-Path $LocalAppData 'HC\HCMcp'
-    $hasMarker = Test-Path -LiteralPath (Join-Path $new '.migrated-from-hcmcp-v2') -PathType Leaf
+    $old = Join-Path $LocalAppData 'TriviBIM'
+    $new = Join-Path $LocalAppData 'Hoi\TriviBIM'
+    $hasMarker = Test-Path -LiteralPath (Join-Path $new '.migrated-from-trivibim-v2') -PathType Leaf
     $status = if (-not (Test-Path -LiteralPath $old)) {
         if ($hasMarker) { 'migrated' } else { 'absent' }
     } elseif (-not (Test-Path -LiteralPath $new)) {
@@ -2162,7 +2162,7 @@ function Get-RvtYearPlan([int[]]$Requested, [int[]]$Packed, [int[]]$Detected, [i
 
 # Version of an installed add-in, for example 2.5.3+bf47ce05...; empty when unreadable.
 function Get-RvtAddinVersion([int]$Year) {
-    $dll = Join-Path (Get-AddinsRoot $Year) 'HCMcp\HCMcp.Plugin.dll'
+    $dll = Join-Path (Get-AddinsRoot $Year) 'TriviBIM\TriviBIM.Plugin.dll'
     if (-not [IO.File]::Exists($dll)) { return '' }
     return ([string][Diagnostics.FileVersionInfo]::GetVersionInfo($dll).ProductVersion).Trim()
 }
@@ -2175,8 +2175,8 @@ function Set-RvtResultState([int[]]$Packed, [int[]]$Selected, [int[]]$Managed) {
     Set-BwResultField 'host' ([ordered]@{ app = 'Revit'; process = 'Revit'; running = [bool]@(Get-Process -Name Revit -ErrorAction SilentlyContinue).Count
         years_detected = @(Get-InstalledRevitYears); years_selected = @($Selected) })
     Set-BwResultField 'installed_before' ([ordered]@{ version = $(if ($receipt) { [string]$receipt.version } else { $null }); source = $(if ($receipt) { 'receipt' } else { 'unknown' }); plugin_years = @($Managed) })
-    Set-BwResultField 'mcp_entry' ([ordered]@{ command = (Join-Path $ServerInstallRoot 'hcmcp.exe'); args = @() })
-    Set-BwResultField 'data' ([ordered]@{ root = (Join-Path $env:LOCALAPPDATA 'HC\HCMcp'); action = 'kept'; remaining = @() })
+    Set-BwResultField 'mcp_entry' ([ordered]@{ command = (Join-Path $ServerInstallRoot 'trivibim.exe'); args = @() })
+    Set-BwResultField 'data' ([ordered]@{ root = (Join-Path $env:LOCALAPPDATA 'Hoi\TriviBIM'); action = 'kept'; remaining = @() })
     $script:bwResult.legacy_roots.Clear()
     Add-BwResultItem 'legacy_roots' (Get-RvtLegacyRootState)
     if ($script:bwResult.host.running) { Add-BwNextStep 'CLOSE_HOST' 'Close every Revit window, then run the installer again.' }
@@ -2185,36 +2185,36 @@ function Set-RvtResultState([int[]]$Packed, [int[]]$Selected, [int[]]$Managed) {
 function Add-RvtPluginResults([int[]]$Selected, [int[]]$Refresh, [int[]]$Drop, [int[]]$Managed, [int[]]$Packed, [int[]]$Keep = @()) {
     foreach ($year in $Selected) {
         $missing = $Packed.Count -and $Packed -notcontains $year
-        Add-BwResultItem 'plugins' ([ordered]@{ year = $year; path = (Join-Path (Get-AddinsRoot $year) 'HCMcp')
+        Add-BwResultItem 'plugins' ([ordered]@{ year = $year; path = (Join-Path (Get-AddinsRoot $year) 'TriviBIM')
             action = $(if ($missing) { 'blocked' } elseif ($Managed -contains $year) { 'updated' } else { 'installed' })
             reason = $(if ($missing) { 'not in this package' } else { $null }) })
     }
     foreach ($year in $Refresh) {
-        Add-BwResultItem 'plugins' ([ordered]@{ year = $year; path = (Join-Path (Get-AddinsRoot $year) 'HCMcp'); action = 'refreshed'; reason = 'already installed; replaced from this package' })
+        Add-BwResultItem 'plugins' ([ordered]@{ year = $year; path = (Join-Path (Get-AddinsRoot $year) 'TriviBIM'); action = 'refreshed'; reason = 'already installed; replaced from this package' })
     }
     foreach ($year in $Drop) {
-        Add-BwResultItem 'plugins' ([ordered]@{ year = $year; path = (Join-Path (Get-AddinsRoot $year) 'HCMcp'); action = 'dropped'; reason = 'not in this package' })
+        Add-BwResultItem 'plugins' ([ordered]@{ year = $year; path = (Join-Path (Get-AddinsRoot $year) 'TriviBIM'); action = 'dropped'; reason = 'not in this package' })
         Add-BwWarning 'MANAGED_YEAR_DROPPED' "Revit ${year}: this package has no add-in for it, so the installed one is removed. Keep an older release for that year or use another Revit year."
     }
     foreach ($year in $Keep) {
-        Add-BwResultItem 'plugins' ([ordered]@{ year = $year; path = (Join-Path (Get-AddinsRoot $year) 'HCMcp'); action = 'unchanged'; reason = 'not selected' })
+        Add-BwResultItem 'plugins' ([ordered]@{ year = $year; path = (Join-Path (Get-AddinsRoot $year) 'TriviBIM'); action = 'unchanged'; reason = 'not selected' })
         $version = Get-RvtAddinVersion $year
         $release = $setupVersion.TrimStart('v')
         if ($version -eq ('{0}+{1}' -f $release, $(if ($manifest) { $manifest.commit }))) { continue }
-        Add-BwWarning 'MANAGED_YEAR_KEPT' ("Revit {0} was not selected, so it keeps its hcmcp add-in ({1}) while the server becomes {2}. Some tools may not work in that Revit until you run the installer again and select it." -f $year, $(if ($version) { $version.Split('+')[0] } else { 'unknown version' }), $release)
+        Add-BwWarning 'MANAGED_YEAR_KEPT' ("Revit {0} was not selected, so it keeps its trivibim add-in ({1}) while the server becomes {2}. Some tools may not work in that Revit until you run the installer again and select it." -f $year, $(if ($version) { $version.Split('+')[0] } else { 'unknown version' }), $release)
     }
 }
 
 function Add-RvtClientNextSteps($States, [string]$Exe) {
     $stale = @($States | Where-Object { $_.has_entry -and $_.points_to_current -eq $false -and (Test-RvtServerExeCommand $_.command) })
     if ($stale.Count) {
-        $detail = "{0} still start an older hcmcp server; point them at {1}" -f (($stale | ForEach-Object { $_.id }) -join ', '), $Exe
+        $detail = "{0} still start an older trivibim server; point them at {1}" -f (($stale | ForEach-Object { $_.id }) -join ', '), $Exe
         if (@($stale | Where-Object { $_.id -ne 'claude-desktop' }).Count) { $detail += ' (or run install.ps1 -Client <name>)' }
-        if (@($stale | Where-Object { $_.id -eq 'claude-desktop' }).Count) { $detail += '; for Claude Desktop install the hcmcp .mcpb from the release again' }
+        if (@($stale | Where-Object { $_.id -eq 'claude-desktop' }).Count) { $detail += '; for Claude Desktop install the trivibim .mcpb from the release again' }
         Add-BwNextStep 'REPOINT_CLIENT' ($detail + '.')
     }
     if (-not @($States | Where-Object { $_.has_entry -and $_.points_to_current }).Count) {
-        Add-BwNextStep 'CONFIGURE_CLIENT' "Add an MCP server named hcmcp with command $Exe to your MCP client, or run install.ps1 -Client <name>."
+        Add-BwNextStep 'CONFIGURE_CLIENT' "Add an MCP server named trivibim with command $Exe to your MCP client, or run install.ps1 -Client <name>."
     }
 }
 
@@ -2229,10 +2229,10 @@ function Get-WindowsSetupEntries([string]$SetupDir) {
 }
 
 # A machine installed with the Windows Setup (.exe) keeps its uninstaller under
-# setup\. When this script updates hcmcp, the removal scripts there and the
+# setup\. When this script updates trivibim, the removal scripts there and the
 # version that Installed apps shows move to this release as well.
 function Update-WindowsSetup {
-    $setupDir = Join-Path $env:LOCALAPPDATA 'HC\HCMcp\setup'
+    $setupDir = Join-Path $env:LOCALAPPDATA 'Hoi\TriviBIM\setup'
     $entries = @(Get-WindowsSetupEntries $setupDir)
     if (-not $entries.Count -or -not (Test-Path -LiteralPath $setupDir -PathType Container)) { return }
     try {
@@ -2241,7 +2241,7 @@ function Update-WindowsSetup {
         }
         foreach ($entry in $entries) { Set-ItemProperty -LiteralPath $entry -Name 'DisplayVersion' -Value $setupVersion.TrimStart('v') }
     } catch {
-        Write-Warning ("Installed apps still shows the previous hcmcp version: {0}" -f $_.Exception.Message)
+        Write-Warning ("Installed apps still shows the previous trivibim version: {0}" -f $_.Exception.Message)
     }
 }
 
@@ -2254,7 +2254,7 @@ if ($WireClient) {
 $resolvedYears = @(Resolve-YearsArgument $Years)
 $Client = @(Resolve-ClientArgument $Client)
 if (-not $Uninstall -and $Client -contains 'claude-desktop') {
-    throw (New-BwInstallError 'invalid_arguments' 'CLIENT_USE_MCPB' 'Claude Desktop is configured with the hcmcp .mcpb extension from the GitHub release, not by install.ps1. Remove claude-desktop from -Client.')
+    throw (New-BwInstallError 'invalid_arguments' 'CLIENT_USE_MCPB' 'Claude Desktop is configured with the trivibim .mcpb extension from the GitHub release, not by install.ps1. Remove claude-desktop from -Client.')
 }
 
 $packedYears = @(Get-PackageYears)
@@ -2275,13 +2275,13 @@ if ($Inspect) {
     Set-RvtResultState $packedYears $selected $script:managedBefore
     $legacy = Get-RvtLegacyRootState
     if ($legacy.status -eq 'pending' -and @(Get-ServerProcessPathsUnder $legacy.path).Count) {
-        Add-BwWarning 'LEGACY_ROOT_IN_USE' ("An hcmcp server is running from {0}; an install would stop with exit code 11 until the MCP clients that use it are closed." -f $legacy.path)
-        Add-BwNextStep 'RESTART_CLIENT' "Close the MCP clients that run hcmcp from $($legacy.path), then run the installer again."
+        Add-BwWarning 'LEGACY_ROOT_IN_USE' ("An trivibim server is running from {0}; an install would stop with exit code 11 until the MCP clients that use it are closed." -f $legacy.path)
+        Add-BwNextStep 'RESTART_CLIENT' "Close the MCP clients that run trivibim from $($legacy.path), then run the installer again."
     } elseif ($legacy.status -eq 'conflict') {
-        Add-BwWarning 'LEGACY_ROOT_CONFLICT' ("Both {0} and {1} exist without a completed migration marker; an install would stop with exit code 11." -f $legacy.path, (Join-Path $env:LOCALAPPDATA 'HC\HCMcp'))
+        Add-BwWarning 'LEGACY_ROOT_CONFLICT' ("Both {0} and {1} exist without a completed migration marker; an install would stop with exit code 11." -f $legacy.path, (Join-Path $env:LOCALAPPDATA 'Hoi\TriviBIM'))
     }
     Add-RvtPluginResults $selected $refresh $drop $script:managedBefore $(if ($hasPackage) { $packedYears } else { @() }) $keep
-    $exe = Join-Path $ServerInstallRoot 'hcmcp.exe'
+    $exe = Join-Path $ServerInstallRoot 'trivibim.exe'
     $states = @(Get-RvtClientStates $exe)
     Set-BwResultField 'server' ([ordered]@{
         path       = $exe
@@ -2361,9 +2361,9 @@ try {
         }
         foreach ($year in $targetYears) {
             $yearTwo = "{0:D2}" -f ($year - 2000)
-            $zip = Join-Path $pluginSourceDir "HCMcp.Plugin.R$yearTwo.zip"
+            $zip = Join-Path $pluginSourceDir "TriviBIM.Plugin.R$yearTwo.zip"
             if (-not (Test-Path -LiteralPath $zip)) { throw (New-BwInstallError 'package_invalid' 'PACKAGE_INVALID' "Missing plugin ZIP for Revit ${year}: $zip") }
-            try { Assert-PluginArchive -Zip $zip -AddinFile "HCMcp.R$yearTwo.addin" -Year $year }
+            try { Assert-PluginArchive -Zip $zip -AddinFile "TriviBIM.R$yearTwo.addin" -Year $year }
             catch { throw (New-BwInstallError 'package_invalid' 'PACKAGE_INVALID' $_.Exception.Message) }
         }
         if ($serverSourceDir -and -not (Find-ServerSourceExe $serverSourceDir)) {
@@ -2373,19 +2373,19 @@ try {
     # A machine-wide manifest with the same AddInId would shadow or be shadowed
     # by the per-user one, and a per-user installer cannot remove it.
     foreach ($year in $targetYears) {
-        $machine = @(Find-HCMcpManifests -Folder (Get-MachineAddinsRoot $year) -Year $year)
+        $machine = @(Find-TriviBIMManifests -Folder (Get-MachineAddinsRoot $year) -Year $year)
         if ($machine.Count) {
-            $message = "A machine-wide HCMcp add-in for Revit $year exists at $($machine -join ', ') (same AddInId). Remove it with administrator rights"
+            $message = "A machine-wide TriviBIM add-in for Revit $year exists at $($machine -join ', ') (same AddInId). Remove it with administrator rights"
             if ($Uninstall) { Write-Warning "$message; it was left in place." }
             else { throw (New-BwInstallError 'blocked' 'MACHINE_WIDE_COPY' "$message, then run the installer again. Nothing was changed.") }
         }
     }
     if (-not $Uninstall) {
         if (-not $WhatIfPreference) {
-            $script:installStage = [IO.Path]::GetFullPath((Join-Path ([IO.Path]::GetTempPath()) ('hcmcp-install-' + [guid]::NewGuid().ToString('N'))))
+            $script:installStage = [IO.Path]::GetFullPath((Join-Path ([IO.Path]::GetTempPath()) ('trivibim-install-' + [guid]::NewGuid().ToString('N'))))
             New-Item -ItemType Directory -Path $script:installStage | Out-Null
             foreach ($year in $targetYears) {
-                $zip = Join-Path $pluginSourceDir ("HCMcp.Plugin.R{0:D2}.zip" -f ($year - 2000))
+                $zip = Join-Path $pluginSourceDir ("TriviBIM.Plugin.R{0:D2}.zip" -f ($year - 2000))
                 Expand-PluginArchive -Zip $zip -Destination (Join-Path $script:installStage "$year")
             }
             if ($serverSourceDir) {
@@ -2404,7 +2404,7 @@ try {
             # Recheck after staging; a user may have launched Revit meanwhile.
             Assert-RevitClosed
         }
-        # Relocate the pre-rename %LOCALAPPDATA%\HCMcp\ tree before the first
+        # Relocate the pre-rename %LOCALAPPDATA%\TriviBIM\ tree before the first
         # write under the new product root (server deploy, config seeding).
         Move-LegacyProductRoot -LocalAppData $env:LOCALAPPDATA
         if ($script:legacyRootRelocated) { $script:serverExistedBefore = Test-ServerCopy $ServerInstallRoot }
@@ -2412,16 +2412,16 @@ try {
 
     foreach ($year in $targetYears) {
         $yearTwo = "{0:D2}" -f ($year - 2000)
-        $addinFile = "HCMcp.R$yearTwo.addin"
+        $addinFile = "TriviBIM.R$yearTwo.addin"
         $addinsRoot = Get-AddinsRoot $year
-        $pluginDir = Join-Path $addinsRoot 'HCMcp'
+        $pluginDir = Join-Path $addinsRoot 'TriviBIM'
         $addinPath = Join-Path $addinsRoot $addinFile
         $duplicates = @(Get-DuplicateAddinItems -Year $year -AddinsRoot $addinsRoot -KeepManifest $addinPath)
 
         if ($Uninstall) {
             $targets = @(@($pluginDir, $addinPath) + $duplicates | Where-Object { Test-Path -LiteralPath $_ })
             foreach ($item in $targets) {
-                if ($PSCmdlet.ShouldProcess($item, 'Remove HCMcp add-in')) { Remove-UninstallPath $item }
+                if ($PSCmdlet.ShouldProcess($item, 'Remove TriviBIM add-in')) { Remove-UninstallPath $item }
             }
             foreach ($item in $duplicates) { $removedDuplicates += ("{0}\{1}" -f $year, (Split-Path -Leaf $item)) }
             if ($targets.Count) {
@@ -2440,7 +2440,7 @@ try {
         }
 
         foreach ($item in $duplicates) {
-            if ($PSCmdlet.ShouldProcess($item, 'Remove duplicate HCMcp add-in (same AddInId)')) { Move-ToRollback $item }
+            if ($PSCmdlet.ShouldProcess($item, 'Remove duplicate TriviBIM add-in (same AddInId)')) { Move-ToRollback $item }
             $removedDuplicates += ("{0}\{1}" -f $year, (Split-Path -Leaf $item))
         }
 
@@ -2461,12 +2461,12 @@ try {
 
     if (-not $Uninstall) {
         # Remove managed years the new package no longer ships (IC-YRS-03).
-        # Only touches HCMcp's own manifest(s) and HCMcp\ folder (IC-LAY-02).
+        # Only touches TriviBIM's own manifest(s) and TriviBIM\ folder (IC-LAY-02).
         foreach ($year in $dropYears) {
             $yearTwo = "{0:D2}" -f ($year - 2000)
             $addinsRoot = Get-AddinsRoot $year
-            $pluginDir = Join-Path $addinsRoot 'HCMcp'
-            $addinPath = Join-Path $addinsRoot "HCMcp.R$yearTwo.addin"
+            $pluginDir = Join-Path $addinsRoot 'TriviBIM'
+            $addinPath = Join-Path $addinsRoot "TriviBIM.R$yearTwo.addin"
             $duplicates = @(Get-DuplicateAddinItems -Year $year -AddinsRoot $addinsRoot -KeepManifest $addinPath)
             $dropTargets = @(@($pluginDir, $addinPath) + $duplicates | Where-Object { Test-Path -LiteralPath $_ })
             foreach ($item in $dropTargets) {
@@ -2475,7 +2475,7 @@ try {
             Write-Host ("[R{0}] {1}dropped from {2} (not in this package)" -f $yearTwo, $(if ($WhatIfPreference) { 'preview ' } else { '' }), $addinsRoot)
         }
 
-        $serverCommand = Install-HCMcpServer -ServerDir $serverSourceDir -InstallRoot $ServerInstallRoot
+        $serverCommand = Install-TriviBIMServer -ServerDir $serverSourceDir -InstallRoot $ServerInstallRoot
         if ($serverCommand -and -not $WhatIfPreference) {
             Test-ServerExecutable -Path $serverCommand
             $serverCheck = 'OK'
@@ -2488,12 +2488,12 @@ try {
             foreach ($year in $targetYears) {
                 $yearTwo = "{0:D2}" -f ($year - 2000)
                 $addinsRoot = Get-AddinsRoot $year
-                Assert-InstalledPlugin -Year $year -Zip (Join-Path $pluginSourceDir "HCMcp.Plugin.R$yearTwo.zip") -AddinPath (Join-Path $addinsRoot "HCMcp.R$yearTwo.addin") -PluginDir (Join-Path $addinsRoot 'HCMcp')
+                Assert-InstalledPlugin -Year $year -Zip (Join-Path $pluginSourceDir "TriviBIM.Plugin.R$yearTwo.zip") -AddinPath (Join-Path $addinsRoot "TriviBIM.R$yearTwo.addin") -PluginDir (Join-Path $addinsRoot 'TriviBIM')
                 $verified += "R$yearTwo"
             }
             Complete-LegacyMigration
         }
-        $configDefault = Set-DefaultToolsetsConfig -ConfigPath (Join-Path $env:LOCALAPPDATA 'HC\HCMcp\hcmcp.config.json')
+        $configDefault = Set-DefaultToolsetsConfig -ConfigPath (Join-Path $env:LOCALAPPDATA 'Hoi\TriviBIM\trivibim.config.json')
         if ($clientRequested) {
             if ($serverCommand) {
                 $wiredClients = @(Invoke-McpClientWiring -Clients $Client -Exe $serverCommand -Mode Add)
@@ -2558,7 +2558,7 @@ if (-not $Uninstall -and -not $WhatIfPreference -and $serverCommand -and $ownSer
 # A relocated legacy tree can leave an emptied <root>\rvt\ behind once its
 # server\ was flattened to server\. Remove it only when completely empty.
 if (-not $Uninstall -and -not $WhatIfPreference) {
-    $strayRvt = Join-Path $env:LOCALAPPDATA 'HC\HCMcp\rvt'
+    $strayRvt = Join-Path $env:LOCALAPPDATA 'Hoi\TriviBIM\rvt'
     if (Test-Path -LiteralPath $strayRvt -PathType Container) {
         if (@(Get-ChildItem -LiteralPath $strayRvt -Force -ErrorAction SilentlyContinue).Count -eq 0) {
             Remove-Item -LiteralPath $strayRvt -Recurse -Force
@@ -2588,11 +2588,11 @@ if (-not $Uninstall) {
     if ($serverCommand) { Write-Host ("Server  : {0} (check: {1})" -f $serverCommand, $serverCheck) }
     else { Write-Host 'Server  : not in this package' }
     switch ($configDefault) {
-        'seeded'    { Write-Host ("Config  : seeded toolsets=all -> {0}\HC\HCMcp\hcmcp.config.json" -f $env:LOCALAPPDATA) }
-        'merged'    { Write-Host ("Config  : added toolsets=all to {0}\HC\HCMcp\hcmcp.config.json" -f $env:LOCALAPPDATA) }
+        'seeded'    { Write-Host ("Config  : seeded toolsets=all -> {0}\Hoi\TriviBIM\trivibim.config.json" -f $env:LOCALAPPDATA) }
+        'merged'    { Write-Host ("Config  : added toolsets=all to {0}\Hoi\TriviBIM\trivibim.config.json" -f $env:LOCALAPPDATA) }
         'kept'      { Write-Host 'Config  : kept existing toolsets setting' }
         'skipped'   { Write-Host 'Config  : unreadable config - unchanged' }
-        'previewed' { Write-Host ("Config  : preview seed toolsets=all -> {0}\HC\HCMcp\hcmcp.config.json" -f $env:LOCALAPPDATA) }
+        'previewed' { Write-Host ("Config  : preview seed toolsets=all -> {0}\Hoi\TriviBIM\trivibim.config.json" -f $env:LOCALAPPDATA) }
     }
 }
 foreach ($w in $wiredClients) { Write-Host ("Client  : {0}" -f $w) }
@@ -2601,11 +2601,11 @@ if ($Uninstall -and -not $clientRequested) {
 }
 if ($inUse.Count) { Write-Host ("In use  : {0} - restart MCP clients; removed at next install" -f ($inUse -join ', ')) }
 if ($legacyServers.Count) { Write-Host ("Legacy  : {0} - repoint clients to the Server path, then run install.ps1 -PruneOldServers" -f (($legacyServers | ForEach-Object { $_.Name }) -join ', ')) }
-if (-not $Uninstall) { Write-Host ("Next    : restart wired MCP clients to load hcmcp; manual wiring: {0}" -f $agentsGuide) }
+if (-not $Uninstall) { Write-Host ("Next    : restart wired MCP clients to load trivibim; manual wiring: {0}" -f $agentsGuide) }
 
 $outcome = 'ok'
 if ($script:bwResult) {
-    $exe = Join-Path $ServerInstallRoot 'hcmcp.exe'
+    $exe = Join-Path $ServerInstallRoot 'trivibim.exe'
     $states = @(Get-RvtClientStates $exe)
     $script:bwResult.legacy_roots.Clear()
     Add-BwResultItem 'legacy_roots' (Get-RvtLegacyRootState)
@@ -2613,21 +2613,21 @@ if ($script:bwResult) {
         foreach ($year in $script:managedBefore) {
             $targeted = $targetYears -contains $year
             $addinsRoot = Get-AddinsRoot $year
-            $pluginDir = Join-Path $addinsRoot 'HCMcp'
-            $addinPath = Join-Path $addinsRoot ("HCMcp.R{0:D2}.addin" -f ($year - 2000))
+            $pluginDir = Join-Path $addinsRoot 'TriviBIM'
+            $addinPath = Join-Path $addinsRoot ("TriviBIM.R{0:D2}.addin" -f ($year - 2000))
             $left = $targeted -and -not $WhatIfPreference -and (
                 (Test-Path -LiteralPath $pluginDir) -or
                 (Test-Path -LiteralPath $addinPath) -or
-                (@(Find-HCMcpManifests -Folder $addinsRoot -Year $year).Count -gt 0)
+                (@(Find-TriviBIMManifests -Folder $addinsRoot -Year $year).Count -gt 0)
             )
             Add-BwResultItem 'plugins' ([ordered]@{ year = $year; path = $pluginDir
                 action = $(if ($left) { 'failed' } elseif ($targeted) { 'removed' } else { 'unchanged' })
                 reason = $(if ($left) { 'some files could not be removed; close the programs using them and run again' } else { $null }) })
         }
         Set-BwResultField 'server' ([ordered]@{ path = $exe; action = 'unchanged'; smoke_test = 'not_run'; running = (Test-RvtExecutableRunning $exe); old_copies = @() })
-        Set-BwResultField 'data' ([ordered]@{ root = (Join-Path $env:LOCALAPPDATA 'HC\HCMcp'); action = 'kept'; remaining = @() })
+        Set-BwResultField 'data' ([ordered]@{ root = (Join-Path $env:LOCALAPPDATA 'Hoi\TriviBIM'); action = 'kept'; remaining = @() })
         Set-BwResultField 'mcp_entry' ([ordered]@{ command = $exe; args = @() })
-        if (-not $WhatIfPreference -and $script:managedBefore.Count) { Add-BwNextStep 'RESTART_HOST' 'Restart Revit so it stops loading hcmcp.' }
+        if (-not $WhatIfPreference -and $script:managedBefore.Count) { Add-BwNextStep 'RESTART_HOST' 'Restart Revit so it stops loading trivibim.' }
     } else {
         Add-RvtPluginResults $selectedYears $refreshYears $dropYears $script:managedBefore @() $keepYears
         Set-BwResultField 'server' ([ordered]@{ path = $exe
@@ -2635,9 +2635,9 @@ if ($script:bwResult) {
             smoke_test = $(if ($serverCheck -eq 'OK') { 'pass' } else { 'not_run' })
             running = (Test-RvtExecutableRunning $exe)
             old_copies = @(Get-RvtOldServerCopies $ServerInstallRoot $states $inUse) })
-        if (-not $WhatIfPreference) { Add-BwNextStep 'RESTART_HOST' 'Restart Revit to load the new hcmcp add-in.' }
-        if ($inUse.Count) { Add-BwNextStep 'RESTART_CLIENT' ("Restart the MCP clients that still run an older hcmcp server: {0}" -f ($inUse -join ', ')) }
-        elseif (@($states | Where-Object { $_.points_to_current }).Count) { Add-BwNextStep 'RESTART_CLIENT' 'Restart the MCP clients that use hcmcp to load the new server.' }
+        if (-not $WhatIfPreference) { Add-BwNextStep 'RESTART_HOST' 'Restart Revit to load the new trivibim add-in.' }
+        if ($inUse.Count) { Add-BwNextStep 'RESTART_CLIENT' ("Restart the MCP clients that still run an older trivibim server: {0}" -f ($inUse -join ', ')) }
+        elseif (@($states | Where-Object { $_.points_to_current }).Count) { Add-BwNextStep 'RESTART_CLIENT' 'Restart the MCP clients that use trivibim to load the new server.' }
         Add-RvtClientNextSteps $states $exe
         Add-BwNextStep 'RUN_HEALTH_CHECK' 'After Revit and the MCP client restart, call revit_health.'
     }
@@ -2646,7 +2646,7 @@ if ($script:bwResult) {
         # IC-CLI-07: a failed client (for example one whose config could not be read) may still have its entry.
         $left = @(@($states | Where-Object { $_.has_entry } | ForEach-Object { $_.id }) +
             @($script:bwResult.clients | Where-Object { $_.action -eq 'failed' } | ForEach-Object { $_.id }) | Select-Object -Unique)
-        if ($left.Count) { Add-BwNextStep 'UNCONFIGURE_CLIENT' ("These clients still have an hcmcp entry, or their config could not be read: {0}" -f ($left -join ', ')) }
+        if ($left.Count) { Add-BwNextStep 'UNCONFIGURE_CLIENT' ("These clients still have an trivibim entry, or their config could not be read: {0}" -f ($left -join ', ')) }
     }
     # IC-OUT-04: -WhatIf changes nothing, so clients it predicts to fail do not make it partial.
     if ((-not $WhatIfPreference -and @($script:bwResult.clients | Where-Object { $_.action -eq 'failed' }).Count) -or

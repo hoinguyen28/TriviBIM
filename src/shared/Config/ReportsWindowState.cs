@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     public enum ReportsWindowMode { Wide, Compact }
 

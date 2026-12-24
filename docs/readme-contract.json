@@ -1,6 +1,6 @@
 {
   "contractVersion": "BW-DOC-001",
-  "repo": "hcmcp",
+  "repo": "trivibim",
   "profile": "mcp-gateway",
   "appName": "Revit",
   "maxLines": 250,
@@ -34,7 +34,7 @@
     "Safety and Permissions",
     "Documentation",
     "Feedback",
-    "The hc Family",
+    "The hoi Family",
     "License"
   ],
   "optionalHeadings": [
@@ -47,7 +47,7 @@
     "README.ja.md"
   ],
   "familyRepos": [
-    "hcmcp",
+    "trivibim",
     "dwg-mcp",
     "nwd-mcp",
     "ipt-mcp",
@@ -57,7 +57,7 @@
   "expectedStandardAllTools": 265,
   "expectedDefaultTools": 67,
   "expectedReadOnlyAllTools": 106,
-  "serverCsproj": "src/server/HCMcp.Server.csproj",
+  "serverCsproj": "src/server/TriviBIM.Server.csproj",
   "serverJson": "server.json",
   "serverInstructionsFile": "src/server/ServerInstructions.cs",
   "publicTreeScript": "scripts/check-public-tree.ps1",

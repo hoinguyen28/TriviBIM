@@ -6,10 +6,10 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Threading;
 using Newtonsoft.Json.Linq;
-using HCMcp.Plugin.Localization;
-using HCMcp.Plugin.Presentation.History;
+using TriviBIM.Plugin.Localization;
+using TriviBIM.Plugin.Presentation.History;
 
-namespace HCMcp.Plugin.Infrastructure.UI
+namespace TriviBIM.Plugin.Infrastructure.UI
 {
     public sealed class HistoryRuntime : IHistoryRuntime
     {
@@ -45,7 +45,7 @@ namespace HCMcp.Plugin.Infrastructure.UI
             _commands.GetCommand(toolName)?.ParametersSchema ?? _commands.GetBakedCommand(toolName)?.ParametersSchema;
         public string ServerDescription(string toolName)
         {
-            var entry = HCMcp.ToolCatalog.ToolCatalogStore.FindTool(toolName);
+            var entry = TriviBIM.ToolCatalog.ToolCatalogStore.FindTool(toolName);
             return entry?.FullDescriptionEn ?? entry?.ShortDescriptionEn;
         }
         public string FindCode(string hash) => SendCodeJournal.TryFindCodeByHash(hash);
@@ -53,7 +53,7 @@ namespace HCMcp.Plugin.Infrastructure.UI
         public int LoadPastSessions()
         {
             var folder = !string.IsNullOrEmpty(McpLogger.CurrentLogPath) ? Path.GetDirectoryName(McpLogger.CurrentLogPath)
-                : Path.Combine(McpLogger.LocalAppDataOverride ?? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HC", "HCMcp");
+                : Path.Combine(McpLogger.LocalAppDataOverride ?? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Hoi", "TriviBIM");
             var entries = SessionLogHistoryLoader.LoadPastSessions(folder, McpLogger.CurrentSessionId,
                 _log.Count, liveEntries: Entries.Where(e => !e.IsHistorical));
             foreach (var entry in entries) entry.ToolDescription = Description(entry.ToolName);
@@ -62,7 +62,7 @@ namespace HCMcp.Plugin.Infrastructure.UI
         }
         public void OpenLogs()
         {
-            var folder = Path.Combine(McpLogger.LocalAppDataOverride ?? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HC", "HCMcp");
+            var folder = Path.Combine(McpLogger.LocalAppDataOverride ?? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Hoi", "TriviBIM");
             try { Directory.CreateDirectory(folder); Process.Start(new ProcessStartInfo(folder) { UseShellExecute = true }); } catch { }
         }
 

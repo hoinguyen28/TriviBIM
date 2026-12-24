@@ -7,11 +7,11 @@ using System.Windows.Controls;
 using System.Windows.Threading;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using HCMcp.Plugin.Localization;
-using HCMcp.Plugin.Views;
-using HCMcp.Plugin.Reports.Presentation;
+using TriviBIM.Plugin.Localization;
+using TriviBIM.Plugin.Views;
+using TriviBIM.Plugin.Reports.Presentation;
 
-namespace HCMcp.Plugin.Reports.Views
+namespace TriviBIM.Plugin.Reports.Views
 {
     /// <summary>Lazy, bounded read-only History pages. SQLite work never blocks the Revit dispatcher.</summary>
     internal sealed class ReportHistoryView : Expander, IDisposable

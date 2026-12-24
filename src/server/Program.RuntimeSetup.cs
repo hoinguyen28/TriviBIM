@@ -1,23 +1,23 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
-using HCMcp.Targeting;
-using HCMcp.Plugin;
-using HCMcp.Server.Bake;
+using TriviBIM.Targeting;
+using TriviBIM.Plugin;
+using TriviBIM.Server.Bake;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     partial class Program
     {
-        private static void InitializeRuntime(HCMcpConfig config)
+        private static void InitializeRuntime(TriviBIMConfig config)
         {
             GatewayFile.Remember(GatewayRuntime.Identity.Value<string>("artifact_sha256"));
             // Warm up the target-binding code paths on a background thread so the
             // first tool call's connect+handshake isn't penalized by one-time JIT.
             // The scan may delete proven-dead descriptor files (same as a list call)
             // but must not bind, connect, or change binding state.
-            new Thread(WarmUpTargetBinding) { IsBackground = true, Name = "HCMcp.TargetWarmup" }.Start();
+            new Thread(WarmUpTargetBinding) { IsBackground = true, Name = "TriviBIM.TargetWarmup" }.Start();
 
             var bakePaths = new BakePaths();
             TryInitializeBakeStorage(bakePaths, config, out _);
@@ -41,15 +41,15 @@ namespace HCMcp.Server
                 var binding = RevitTargetBinding.Binding;
                 binding.CaptureGeneration();
                 binding.PlanCall(0, scan.Live);
-                MetaTools.TargetEnvelope(new HCMcp.Targeting.TargetPayload
+                MetaTools.TargetEnvelope(new TriviBIM.Targeting.TargetPayload
                 {
-                    Code = HCMcp.Targeting.TargetCode.NoTarget,
+                    Code = TriviBIM.Targeting.TargetCode.NoTarget,
                     Message = "warmup",
                     NextStep = "warmup",
                     Candidates = scan.Live.Count == 0
-                        ? new List<HCMcp.Targeting.CandidateInfo>
-                            { new HCMcp.Targeting.CandidateInfo("warmup", 2024, 0, false, null) }
-                        : Array.Empty<HCMcp.Targeting.CandidateInfo>()
+                        ? new List<TriviBIM.Targeting.CandidateInfo>
+                            { new TriviBIM.Targeting.CandidateInfo("warmup", 2024, 0, false, null) }
+                        : Array.Empty<TriviBIM.Targeting.CandidateInfo>()
                 });
                 ToolGateway.WarmUpWire();
             }
@@ -57,9 +57,9 @@ namespace HCMcp.Server
         }
 
         internal static LegacyBakedToolImportResult InitializeBakeStorage(BakePaths paths)
-            => InitializeBakeStorage(paths, new HCMcpConfig());
+            => InitializeBakeStorage(paths, new TriviBIMConfig());
 
-        internal static LegacyBakedToolImportResult InitializeBakeStorage(BakePaths paths, HCMcpConfig config)
+        internal static LegacyBakedToolImportResult InitializeBakeStorage(BakePaths paths, TriviBIMConfig config)
         {
             if (paths == null)
                 throw new ArgumentNullException(nameof(paths));
@@ -68,7 +68,7 @@ namespace HCMcp.Server
             using var db = new BakeDb(paths);
             db.Migrate();
 
-            if (!HCMcp.Plugin.ToolBaker.BakedToolStartupPolicy.ShouldImportLegacyAtServerStartup(config))
+            if (!TriviBIM.Plugin.ToolBaker.BakedToolStartupPolicy.ShouldImportLegacyAtServerStartup(config))
                 return new LegacyBakedToolImportResult();
 
             var importer = new LegacyBakedToolImporter(paths, db, new ToolBakerAuditLog(paths.AuditJsonl));
@@ -76,9 +76,9 @@ namespace HCMcp.Server
         }
 
         internal static bool TryInitializeBakeStorage(BakePaths paths, out LegacyBakedToolImportResult result)
-            => TryInitializeBakeStorage(paths, new HCMcpConfig(), out result);
+            => TryInitializeBakeStorage(paths, new TriviBIMConfig(), out result);
 
-        internal static bool TryInitializeBakeStorage(BakePaths paths, HCMcpConfig config, out LegacyBakedToolImportResult result)
+        internal static bool TryInitializeBakeStorage(BakePaths paths, TriviBIMConfig config, out LegacyBakedToolImportResult result)
         {
             try
             {
@@ -90,14 +90,14 @@ namespace HCMcp.Server
                 result = null;
                 var pathHint = paths?.Root ?? "(unknown path)";
                 Console.Error.WriteLine(
-                    $"[HCMcp] Warning: ToolBaker bake storage initialization failed for {pathHint}. " +
+                    $"[TriviBIM] Warning: ToolBaker bake storage initialization failed for {pathHint}. " +
                     "The MCP server will continue; baked-tool migration/import can be retried on next startup. " +
                     $"{ex.GetType().Name}: {ex.Message}");
                 return false;
             }
         }
 
-        internal static void RegisterRuntimeMaintenance(IServiceCollection services, HCMcpConfig config)
+        internal static void RegisterRuntimeMaintenance(IServiceCollection services, TriviBIMConfig config)
         {
             var spill = ResponseSpillWriter.ForConfig(config);
             services.AddHostedService(_ => new SpillCleanupService(() => spill.Cleanup(DateTime.UtcNow)));
@@ -105,7 +105,7 @@ namespace HCMcp.Server
                 services.AddHostedService(_ => new Memory.HistoryRecoveryService(ToolGateway.History));
         }
 
-        /// <summary>Parse a --target/HCMCP_TARGET/config selector (§6.1); R-codes get the educational error.</summary>
+        /// <summary>Parse a --target/TRIVIBIM_TARGET/config selector (§6.1); R-codes get the educational error.</summary>
         internal static bool TryResolveTargetSelector(string raw, out TargetSelector selector, out string error)
         {
             if (SelectorParser.TryParse(HostProduct.Revit, raw, out selector, out var selError, out var selMessage))

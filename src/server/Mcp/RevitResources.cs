@@ -1,8 +1,8 @@
 using System.ComponentModel;
 using ModelContextProtocol.Server;
-using HCMcp.Server.Memory;
+using TriviBIM.Server.Memory;
 
-namespace HCMcp.Server
+namespace TriviBIM.Server
 {
     [McpServerResourceType]
     public class RevitResources

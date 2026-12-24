@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.ToolCatalog
+namespace TriviBIM.ToolCatalog
 {
     /// <summary>
     /// Stable metadata sent by the server for the built-in tools that are exposed in

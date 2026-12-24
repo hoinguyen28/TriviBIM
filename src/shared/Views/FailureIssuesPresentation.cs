@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Globalization;
 using System.Text;
-using HCMcp.Failures;
+using TriviBIM.Failures;
 
-namespace HCMcp.Plugin.Views
+namespace TriviBIM.Plugin.Views
 {
     /// <summary>Pure proposal construction. The native facade and ledger validate again when saving.</summary>
     internal static class FailureIssuesPresentation

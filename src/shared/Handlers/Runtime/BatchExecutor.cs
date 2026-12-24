@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     /// <summary>
     /// A6 batch iteration logic, factored out of <see cref="BatchExecuteHandler"/> so it
@@ -48,7 +48,7 @@ namespace HCMcp.Plugin.Handlers
             Func<string, string, InvokeResult> invoke,
             Func<string, bool> isBakedCommand = null,
             Func<bool> isPolicyStopped = null,
-            HCMcpConfig runtimeConfig = null)
+            TriviBIMConfig runtimeConfig = null)
         {
             if (commandsArr == null) throw new ArgumentNullException(nameof(commandsArr));
             if (invoke == null) throw new ArgumentNullException(nameof(invoke));

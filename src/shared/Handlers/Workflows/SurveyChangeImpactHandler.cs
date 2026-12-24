@@ -2,9 +2,9 @@ using System;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using HCMcp.Plugin.Survey;
+using TriviBIM.Plugin.Survey;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public sealed class SurveyChangeImpactHandler : IRevitCommand
     {

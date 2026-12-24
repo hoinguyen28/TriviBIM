@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace HCMcp.Plugin.Documents
+namespace TriviBIM.Plugin.Documents
 {
     public static class DocumentFormatPolicy
     {

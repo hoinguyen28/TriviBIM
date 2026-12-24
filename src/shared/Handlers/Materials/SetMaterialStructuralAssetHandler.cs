@@ -6,7 +6,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class SetMaterialStructuralAssetHandler : IRevitCommand
     {
@@ -133,7 +133,7 @@ namespace HCMcp.Plugin.Handlers
             if (shearModulusMpa.HasValue)
                 fields["shear_modulus_mpa"] = new { status = "set", value = shearModulusMpa.Value };
 
-            using (var tx = new Transaction(doc, "HCMcp: set material structural asset"))
+            using (var tx = new Transaction(doc, "TriviBIM: set material structural asset"))
             {
                 tx.Start();
                 try

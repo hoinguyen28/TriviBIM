@@ -1,12 +1,12 @@
 using System;
 using System.IO;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     /// <summary>
     /// Resolves the shared parameter file path consistently across create/bind/list/export:
     /// explicit sharedParameterFilePath -> Revit Application.SharedParametersFilename ->
-    /// canonical %LOCALAPPDATA%\HC\HCMcp\shared-parameters.txt fallback, validating
+    /// canonical %LOCALAPPDATA%\Hoi\TriviBIM\shared-parameters.txt fallback, validating
     /// caller and fallback paths through ExportPathPolicy.
     /// </summary>
     internal static class SharedParameterFilePath
@@ -16,7 +16,7 @@ namespace HCMcp.Plugin.Handlers
         internal static string DefaultPath(string localAppDataRoot) =>
             string.IsNullOrWhiteSpace(localAppDataRoot)
                 ? string.Empty
-                : Path.Combine(localAppDataRoot, "HC", "HCMcp", "shared-parameters.txt");
+                : Path.Combine(localAppDataRoot, "Hoi", "TriviBIM", "shared-parameters.txt");
 
         internal static bool TryResolveForRead(
             string customPath,

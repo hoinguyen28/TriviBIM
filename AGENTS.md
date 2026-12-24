@@ -1,6 +1,6 @@
 ﻿<!-- agents-install-guide -->
 
-# AGENTS.md — hcmcp install guide for AI agents
+# AGENTS.md — trivibim install guide for AI agents
 
 This file is the install protocol for an AI agent with permission to run PowerShell and edit files on the user's Windows machine (for example Claude Code, Codex or Cursor). A normal chat session without local execution tools cannot perform the install: explain that limitation and offer the manual steps instead.
 
@@ -8,33 +8,33 @@ This file is the install protocol for an AI agent with permission to run PowerSh
 
 **What you can do:**
 
-- Install the client setup package built from this source, see Step 1 (`HCMcp.Setup-*-win-x64.zip`). The `.exe` beside it is the same package with a wizard for people; as an agent, use the ZIP, because it reports a JSON plan and result. The ZIP also updates or removes an installation made with the `.exe`.
+- Install the client setup package built from this source, see Step 1 (`TriviBIM.Setup-*-win-x64.zip`). The `.exe` beside it is the same package with a wizard for people; as an agent, use the ZIP, because it reports a JSON plan and result. The ZIP also updates or removes an installation made with the `.exe`.
 - Deploy the bundled add-in into `%APPDATA%\Autodesk\Revit\Addins\<year>\` for every installed Revit year, and the bundled server to a fixed per-user path.
 - Connect the requested MCP client(s) with `install.ps1 -Client <names>` (or `-Client all` when the user asks for every detected client). Without `-Client`, the installer changes no client config. Claude Desktop uses the `.mcpb` extension built with the setup package, not `-Client claude-desktop`.
 - Verify installation, target-client connection and Revit handshake separately; troubleshoot failures and verify any attempted rollback.
 
-**Release selection:** HCMcp has no public release. Use one build for the Setup package, server and `.mcpb` throughout.
+**Release selection:** TriviBIM has no public release. Use one build for the Setup package, server and `.mcpb` throughout.
 
 **What you cannot do:**
 
 - Install Revit, manage Revit licensing, or launch Revit for the first time. If Revit 2022–2027 is not installed, stop and tell the user.
-- Install from unpublished tags or `HCMcp.Setup-*.zip` URLs for v0.5.0 and earlier.
-- Use NuGet as the **client** installer. `HC.Rvt.Server` (0.1–0.3) is obsolete. `HCMcp.Server` is **server-only** (no Revit add-in). Only run `dotnet tool install -g HCMcp.Server` if the user explicitly asked for a global .NET tool **and** plugins are already installed from the GitHub Release ZIP.
+- Install from unpublished tags or `TriviBIM.Setup-*.zip` URLs for v0.5.0 and earlier.
+- Use NuGet as the **client** installer. `Hoi.Rvt.Server` (0.1–0.3) is obsolete. `TriviBIM.Server` is **server-only** (no Revit add-in). Only run `dotnet tool install -g TriviBIM.Server` if the user explicitly asked for a global .NET tool **and** plugins are already installed from the GitHub Release ZIP.
 - Install the .NET 10 SDK, clone the repo, restore NuGet packages, or build source for a **client** install. If the user did not explicitly ask for a developer setup, use the GitHub Release ZIP only.
 
 ---
 
 ## Rules for agents
 
-**Read these before touching anything. They exist so hcmcp stays predictable, auditable, and reversible.**
+**Read these before touching anything. They exist so trivibim stays predictable, auditable, and reversible.**
 
-1. **Preview every change.** Run `install.ps1 -Inspect -ResultPath "$env:TEMP\hcmcp-plan.json"` (read-only plan) or `-WhatIf` / a printed diff before any write. Always write `-ResultPath` **outside** the Setup folder — a file inside the Setup folder causes the next install to fail its package check, so the scripts refuse such a path with exit 2 and no result file.
-2. **Install from the selected published GitHub Release ZIP only** for a Revit client machine. Do not fall back to `dotnet tool install`, v0.5.0 or earlier tags, source build, or repo clone unless the user explicitly asks for developer installation. If they explicitly asked for the NuGet global tool: `HCMcp.Server` 0.6.1+, never `HC.Rvt.Server`, and they still need the ZIP for plugins.
+1. **Preview every change.** Run `install.ps1 -Inspect -ResultPath "$env:TEMP\trivibim-plan.json"` (read-only plan) or `-WhatIf` / a printed diff before any write. Always write `-ResultPath` **outside** the Setup folder — a file inside the Setup folder causes the next install to fail its package check, so the scripts refuse such a path with exit 2 and no result file.
+2. **Install from the selected published GitHub Release ZIP only** for a Revit client machine. Do not fall back to `dotnet tool install`, v0.5.0 or earlier tags, source build, or repo clone unless the user explicitly asks for developer installation. If they explicitly asked for the NuGet global tool: `TriviBIM.Server` 0.6.1+, never `Hoi.Rvt.Server`, and they still need the ZIP for plugins.
 3. **Two explicit approval gates — do not collapse without the user saying so:**
    - Before running `install.ps1` without `-Inspect` / `-WhatIf`. Present the `-Inspect` plan (Revit years, MCP clients, warnings, `next_steps`) and ask the user which years and clients to configure.
    - Before editing any MCP client config by hand (show the exact command or diff first).
-4. **Never bypass the Revit undo stack at runtime.** hcmcp's design guarantee is that every edit is reviewable and reversible. Don't advise users to work around transaction wrapping or disable `batch_execute` safety.
-5. **On a caught install/edit failure, verify recovery.** The installer attempts to restore the previous add-ins and server on a caught installation error and reports retained `.hcmcp-rollback-*` backups if recovery fails. A pending restart, missing model or stopped Revit connection is not an installation rollback trigger. Client-config edits made by `-Client` are backed up to `<config>.bak` and verified by reparse — a failed write restores the backup on the spot. For hand edits, back up the client config yourself first. Do not use full uninstall as an upgrade rollback: upgrades replace add-ins and server in place. Personal data is only removed with `-Purge`.
+4. **Never bypass the Revit undo stack at runtime.** trivibim's design guarantee is that every edit is reviewable and reversible. Don't advise users to work around transaction wrapping or disable `batch_execute` safety.
+5. **On a caught install/edit failure, verify recovery.** The installer attempts to restore the previous add-ins and server on a caught installation error and reports retained `.trivibim-rollback-*` backups if recovery fails. A pending restart, missing model or stopped Revit connection is not an installation rollback trigger. Client-config edits made by `-Client` are backed up to `<config>.bak` and verified by reparse — a failed write restores the backup on the spot. For hand edits, back up the client config yourself first. Do not use full uninstall as an upgrade rollback: upgrades replace add-ins and server in place. Personal data is only removed with `-Purge`.
 6. **Verify before claiming done.** Report installation, target-client connection and Revit handshake separately (Step 4). When the target client's tools are unavailable to this session, leave connection/handshake **pending user verification**; never use your own client as proof for another client.
 
 If the user explicitly says "skip the prompts, just install", still preview changes and verify the result; combine the two approval gates into one upfront approval. **Never silently skip preview or verify.**
@@ -64,13 +64,13 @@ Revit may be closed during installation and tool discovery. Revit-dependent call
 
 1. Confirm the target client(s). Installer names: **`claude` = Claude Code**. Claude Desktop uses the `.mcpb` extension built with the setup package — `install.ps1` refuses `-Client claude-desktop` with exit 2. Do not substitute `claude` for Claude Desktop.
 2. For Claude Desktop, run Setup without `-Client` (or with `-Client none`) and install the matching `.mcpb` extension from the same build. Use exactly one Desktop registration; do not install both an MCPB extension and a manual `claude_desktop_config.json` entry.
-3. Read [docs/mcp-client-wiring.md](docs/mcp-client-wiring.md), especially the Claude Desktop section. Inspect any existing `claude_desktop_config.json` entry (reported by `-Inspect`) and any existing hcmcp extension in Desktop's UI. If you cannot inspect the UI, ask the user whether the extension is installed. Do not guess the config path or silently remove an existing registration.
-4. Check `%LOCALAPPDATA%\HCMcp\` (legacy) and `%LOCALAPPDATA%\HC\HCMcp\` (current) via `-Inspect` (`legacy_roots`). For upgrades from the legacy root, close Revit and stop clients running from `%LOCALAPPDATA%\HCMcp\` (a running server there stops the install with exit 11 `LEGACY_ROOT_IN_USE`). If both folders exist without a migration marker, stop (exit 11 `LEGACY_ROOT_CONFLICT`) and inspect/back up the data; do not delete either or merge them blindly. See [docs/install.md](docs/install.md#upgrade).
+3. Read [docs/mcp-client-wiring.md](docs/mcp-client-wiring.md), especially the Claude Desktop section. Inspect any existing `claude_desktop_config.json` entry (reported by `-Inspect`) and any existing trivibim extension in Desktop's UI. If you cannot inspect the UI, ask the user whether the extension is installed. Do not guess the config path or silently remove an existing registration.
+4. Check `%LOCALAPPDATA%\TriviBIM\` (legacy) and `%LOCALAPPDATA%\Hoi\TriviBIM\` (current) via `-Inspect` (`legacy_roots`). For upgrades from the legacy root, close Revit and stop clients running from `%LOCALAPPDATA%\TriviBIM\` (a running server there stops the install with exit 11 `LEGACY_ROOT_IN_USE`). If both folders exist without a migration marker, stop (exit 11 `LEGACY_ROOT_CONFLICT`) and inspect/back up the data; do not delete either or merge them blindly. See [docs/install.md](docs/install.md#upgrade).
 5. Ask the user to close Revit (never kill it). If editing a Desktop config or switching routes, ask the user to fully quit Claude Desktop (tray included) first. If Desktop is hosting this agent, finish preparation first and hand off the quit/install/relaunch step to the user or an agent outside Desktop. Do not kill processes or elevate automatically.
 
 ## Step 1 — Get the setup package
 
-HCMcp has no public release. Do not download the upstream rvt-mcp releases: they install a different product.
+TriviBIM has no public release. Do not download the upstream rvt-mcp releases: they install a different product.
 
 Build the package from this source folder (needs the .NET SDK in `global.json`), then use the staged folder as `$dir` below:
 
@@ -79,23 +79,23 @@ pwsh scripts/package-client-setup.ps1 -AllowDirty
 $dir = Resolve-Path build/client-setup/stage
 ```
 
-If HC gave you a finished Setup ZIP, extract it into a fresh **empty** folder, run `Get-ChildItem -LiteralPath $dir -Recurse | Unblock-File`, and use that folder. `install.ps1` checks every file against `manifest.json` and stops with exit 20 if extra or modified files are present.
+If Hoi gave you a finished Setup ZIP, extract it into a fresh **empty** folder, run `Get-ChildItem -LiteralPath $dir -Recurse | Unblock-File`, and use that folder. `install.ps1` checks every file against `manifest.json` and stops with exit 20 if extra or modified files are present.
 
 ---
 
 ## Step 2 — Inspect, confirm, then install
 
-Run every script with `powershell -NoProfile -ExecutionPolicy Bypass -File <script> ... -ResultPath <file>` and read the JSON result file (schema `hc.install/v1`) and exit code. Always write `-ResultPath` **outside** `$dir` (for example `$env:TEMP\hcmcp-plan.json`).
+Run every script with `powershell -NoProfile -ExecutionPolicy Bypass -File <script> ... -ResultPath <file>` and read the JSON result file (schema `hoi.install/v1`) and exit code. Always write `-ResultPath` **outside** `$dir` (for example `$env:TEMP\trivibim-plan.json`).
 
 ```powershell
 # 1. Inspect (read-only: reports detected Revit years, packed years, current install, clients, plan):
-powershell -NoProfile -ExecutionPolicy Bypass -File "$dir\install.ps1" -Inspect -ResultPath "$env:TEMP\hcmcp-plan.json"
+powershell -NoProfile -ExecutionPolicy Bypass -File "$dir\install.ps1" -Inspect -ResultPath "$env:TEMP\trivibim-plan.json"
 
 # 2. Present the plan to the user and ask which Revit years and MCP clients to configure.
 #    If host.running is true, ask the user to close every Revit window (never kill Revit).
 
 # 3. Install (pass -Years and -Client only for what the user chose; omit -Client for no client change / MCPB):
-powershell -NoProfile -ExecutionPolicy Bypass -File "$dir\install.ps1" -Years 2025 -Client claude,codex -ResultPath "$env:TEMP\hcmcp-result.json"
+powershell -NoProfile -ExecutionPolicy Bypass -File "$dir\install.ps1" -Years 2025 -Client claude,codex -ResultPath "$env:TEMP\trivibim-result.json"
 ```
 
 - **Without `-Client`**, no MCP client config is changed: the result lists `mcp_entry` and `next_steps: CONFIGURE_CLIENT`. Pass `-Client <names>` (comma list) only for clients the user chose, or `-Client all` when they ask for every detected client. `-WireClient` is a deprecated alias.
@@ -110,7 +110,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$dir\install.ps1" -Years 20
 | 1 | Unexpected error, or a parameter PowerShell could not bind (no result file) | Run `-Inspect`, report the error |
 | 2 | Invalid arguments: `uninstall.ps1` / `uninstall-all.ps1` without `-Yes` (the result lists the plan), `-Client claude-desktop` (use `.mcpb`), a named client that cannot be configured (`CLIENT_UNAVAILABLE`), or `-ResultPath` inside the Setup folder (no result file) | Fix the arguments; nothing changed |
 | 10 | Revit is running | Ask the user to close every Revit window, then run again |
-| 11 | Blocked by the machine (machine-wide copy, two data roots without a marker, or a server still running from `%LOCALAPPDATA%\HCMcp\`) | Show `errors` and `next_steps` to the user; nothing changed |
+| 11 | Blocked by the machine (machine-wide copy, two data roots without a marker, or a server still running from `%LOCALAPPDATA%\TriviBIM\`) | Show `errors` and `next_steps` to the user; nothing changed |
 | 20 | The Setup ZIP is damaged, incomplete or has extra files | Download and extract it again into an empty folder |
 | 30 | No Revit year to install, or `-Years` names a year this package does not ship | Show `package.packed_years`; nothing changed |
 | 40 | Partly done | Show `plugins`, `clients`, `data.remaining` |
@@ -120,17 +120,17 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$dir\install.ps1" -Years 20
 The installer:
 
 - verifies every file in the Setup folder against `manifest.json` (missing, extra or changed files exit 20);
-- detects installed Revit years (a year counts when its `Revit.exe` exists); with `-Years` only those years change, and another year that already has hcmcp keeps its add-in (`unchanged`, warning `MANAGED_YEAR_KEPT` when it does not match the new server: tell the user that some tools may not work there); without `-Years` every year that has hcmcp is updated and one the package lacks is removed (`MANAGED_YEAR_DROPPED`);
-- removes older add-in copies that carry HCMcp's AddInId (HC-era leftovers);
-- installs the matching add-ins and the server at `%LOCALAPPDATA%\HC\HCMcp\server\current\hcmcp.exe` (swapping files in place if an open client is running the old server from that folder), writes `server\current\manifest.json` as an install receipt, and checks that the server starts;
-- seeds `%LOCALAPPDATA%\HC\HCMcp\hcmcp.config.json` with `"toolsets": ["all"]` so a fresh install exposes the full tool surface — a `toolsets` key the user already set is kept, and the file stays user data (uninstall keeps it, `-Yes -Purge` removes it);
+- detects installed Revit years (a year counts when its `Revit.exe` exists); with `-Years` only those years change, and another year that already has trivibim keeps its add-in (`unchanged`, warning `MANAGED_YEAR_KEPT` when it does not match the new server: tell the user that some tools may not work there); without `-Years` every year that has trivibim is updated and one the package lacks is removed (`MANAGED_YEAR_DROPPED`);
+- removes older add-in copies that carry TriviBIM's AddInId (Hoi-era leftovers);
+- installs the matching add-ins and the server at `%LOCALAPPDATA%\Hoi\TriviBIM\server\current\trivibim.exe` (swapping files in place if an open client is running the old server from that folder), writes `server\current\manifest.json` as an install receipt, and checks that the server starts;
+- seeds `%LOCALAPPDATA%\Hoi\TriviBIM\trivibim.config.json` with `"toolsets": ["all"]` so a fresh install exposes the full tool surface — a `toolsets` key the user already set is kept, and the file stays user data (uninstall keeps it, `-Yes -Purge` removes it);
 - verifies the installed add-ins against the package.
 
-A caught installation error triggers rollback of the previous add-ins, server and client configs (exit 50) and reports retained `.hcmcp-rollback-*` backups if recovery fails (exit 60). A machine-wide copy under `%ProgramData%` stops the install with exit 11 before anything changes (removing it needs admin rights).
+A caught installation error triggers rollback of the previous add-ins, server and client configs (exit 50) and reports retained `.trivibim-rollback-*` backups if recovery fails (exit 60). A machine-wide copy under `%ProgramData%` stops the install with exit 11 before anything changes (removing it needs admin rights).
 
 Read the result file (`next_steps`, `plugins`, `clients`, `server`) and summary:
 
-- `Server :` (`mcp_entry.command`) is the command for Step 3: `%LOCALAPPDATA%\HC\HCMcp\server\current\hcmcp.exe`.
+- `Server :` (`mcp_entry.command`) is the command for Step 3: `%LOCALAPPDATA%\Hoi\TriviBIM\server\current\trivibim.exe`.
 - `In use :` (`server.old_copies` with `running: true`) lists old server copies that an open MCP client still runs. Restart that client (`RESTART_CLIENT`).
 - `Legacy :` lists versioned copies from older installers. Repoint clients (Step 3), then preview/apply `install.ps1 -PruneOldServers` (copies that are still running or referenced by a client are kept).
 
@@ -142,7 +142,7 @@ Read the result file (`next_steps`, `plugins`, `clients`, `server`) and summary:
 
 ### Supported clients via `-Client`
 
-Passing `-Client <names>` in Step 2 wires only those clients using the wiring guide: detection, `.bak` backup, minimal text edits (JSONC comments survive), in-place Codex command repointing (keeping `env` and `args`), user-scope-only Claude Code and Grok registration (warning `PROJECT_ENTRY_SHADOWS` if a project/local entry exists), repointing old versioned paths, and reporting custom launchers and legacy `hc-rvt*` entries without replacing them.
+Passing `-Client <names>` in Step 2 wires only those clients using the wiring guide: detection, `.bak` backup, minimal text edits (JSONC comments survive), in-place Codex command repointing (keeping `env` and `args`), user-scope-only Claude Code and Grok registration (warning `PROJECT_ENTRY_SHADOWS` if a project/local entry exists), repointing old versioned paths, and reporting custom launchers and legacy `hoi-rvt*` entries without replacing them.
 
 Check `clients[]` in the result file (and `Client :` lines in the summary) for the **requested target's** outcome (`added` / `repointed` / `unchanged` / `skipped` / `handoff`). Cherry Studio has no safe file path — the installer returns a `cherrystudio://` deeplink (`action: "handoff"`) for the user to open.
 
@@ -150,7 +150,7 @@ Check `clients[]` in the result file (and `Client :` lines in the summary) for t
 
 Claude Desktop is configured with the `.mcpb` extension built with the setup package (`install.ps1` refuses `-Client claude-desktop` with exit 2). After Step 2 without `-Client` (or with `-Client none`), guide the user through **Settings → Extensions → Advanced settings → Install Extension…** and select the verified `.mcpb` from Step 1. Labels can vary by Desktop build. This is a user UI step unless the agent has an authorized UI tool; never edit Claude's private extension storage. If custom extensions are blocked by organizational policy, report it rather than bypassing it.
 
-Before enabling the extension, inspect and obtain approval to remove/disable any previous manual hcmcp entry in `claude_desktop_config.json` (`-Inspect` detects it; `install.ps1 -Uninstall -Client claude-desktop` removes it if the user approves). Omitting `-Client` or passing `-Client none` preserves existing entries; it does not remove duplicates. The extension launches the separately installed gateway and requires its exact matching executable hash; check the selected release's notes for signing status. `hcmcp_setup_status` means setup is missing or mismatched, not a successful Revit connection. Upgrade Setup and MCPB together; see [docs/install.md#claude-desktop-mcpb](docs/install.md#claude-desktop-mcpb).
+Before enabling the extension, inspect and obtain approval to remove/disable any previous manual trivibim entry in `claude_desktop_config.json` (`-Inspect` detects it; `install.ps1 -Uninstall -Client claude-desktop` removes it if the user approves). Omitting `-Client` or passing `-Client none` preserves existing entries; it does not remove duplicates. The extension launches the separately installed gateway and requires its exact matching executable hash; check the selected release's notes for signing status. `trivibim_setup_status` means setup is missing or mismatched, not a successful Revit connection. Upgrade Setup and MCPB together; see [docs/install.md#claude-desktop-mcpb](docs/install.md#claude-desktop-mcpb).
 
 If the requested target is also hosting this session, plan the restart/handoff last. Verify the target in the next session, not in the installer agent's unrelated client.
 
@@ -158,18 +158,18 @@ Manual path (clients the installer does not know, or when the user wants hand co
 
 | Field | Value |
 |---|---|
-| Name | `hcmcp` (exactly one entry per client) |
+| Name | `trivibim` (exactly one entry per client) |
 | Transport | stdio |
-| Command | The `Server :` path from the install summary, as an absolute path — normally `C:\Users\<user>\AppData\Local\HC\HCMcp\server\current\hcmcp.exe` |
-| Args | None required — an installed machine already enables the full surface via `hcmcp.config.json`. Optional flags (`--toolsets`, `--read-only`, …) are in the README configuration table |
+| Command | The `Server :` path from the install summary, as an absolute path — normally `C:\Users\<user>\AppData\Local\Hoi\TriviBIM\server\current\trivibim.exe` |
+| Args | None required — an installed machine already enables the full surface via `trivibim.config.json`. Optional flags (`--toolsets`, `--read-only`, …) are in the README configuration table |
 
 JSON-style clients usually take:
 
 ```json
 {
   "mcpServers": {
-    "hcmcp": {
-      "command": "C:\\Users\\<user>\\AppData\\Local\\HC\\HCMcp\\server\\current\\hcmcp.exe",
+    "trivibim": {
+      "command": "C:\\Users\\<user>\\AppData\\Local\\Hoi\\TriviBIM\\server\\current\\trivibim.exe",
       "args": []
     }
   }
@@ -179,10 +179,10 @@ JSON-style clients usually take:
 **Rules:**
 
 - **Which clients:** omit `-Client` (or pass `-Client none`) to leave client configs untouched; pass `-Client <requested names>` for supported clients; only use `auto`/`all` when the user requests every detected client. Claude Desktop uses `.mcpb` (`-Client claude-desktop` is refused). For hand wiring, prefer the client's own CLI over editing files, and show the exact command or diff before applying it (the separate manual-config approval gate). Register the server where every project sees it — for example the user scope, not one project folder — unless the user asks otherwise.
-- **Existing `hcmcp` entry:** change only that entry. Keep its args and env and update only the command. If it runs a custom launcher or wrapper, ask before changing it.
+- **Existing `trivibim` entry:** change only that entry. Keep its args and env and update only the command. If it runs a custom launcher or wrapper, ask before changing it.
 - **Old paths and entries:**
-  - An entry pointing at `...\HCMcp\rvt\server\<version>\hcmcp.exe` (older installers) should be repointed to the `current` path. Afterwards `install.ps1 -PruneOldServers` with the same explicit `-Client` selection removes the old copies; preview before applying.
-  - Leftover `hc-rvt*` entries come from pre-0.5 releases. Tell the user, and remove them only with their consent.
+  - An entry pointing at `...\TriviBIM\rvt\server\<version>\trivibim.exe` (older installers) should be repointed to the `current` path. Afterwards `install.ps1 -PruneOldServers` with the same explicit `-Client` selection removes the old copies; preview before applying.
+  - Leftover `hoi-rvt*` entries come from pre-0.5 releases. Tell the user, and remove them only with their consent.
 - **Restart:** restart the client after changing its config.
 - **Wiring your own client:** if your session runs inside the client being configured, see [docs/mcp-client-wiring.md](docs/mcp-client-wiring.md) §"If you are the agent running inside the client being wired" — tools only appear after a restart (which ends this session), the running app may overwrite the config on exit, and verification happens in the next session.
 
@@ -194,12 +194,12 @@ JSON-style clients usually take:
 
 1. **Installed.** Check the result file (`outcome: "ok"`, `server.smoke_test: "pass"`, `plugins`, `clients`) and summary. This proves files were installed, not that the client connected or that Revit is reachable.
 2. **Target client connected.** Fully quit/relaunch the requested client and confirm exactly one registration for this gateway. In that client, check that `tools/list` includes `revit_health` and `revit_get_current_view_info`. Revit does **not** need to be running for the gateway's tool list. A file that parses, or tools visible in a different client, is not a target-client connection check. Preserve the user's toolsets/read-only choices; do not enable write tools just to match a catalog count.
-3. **Revit handshake verified.** Ask the user to launch Revit with the installed add-in, open a model and start MCP from **Add-Ins → HCMcp**. After both restarts, call `revit_health` in the target client to verify the loaded gateway and add-in alignment, then call `revit_get_current_view_info` with no args to confirm the actual open model/view.
+3. **Revit handshake verified.** Ask the user to launch Revit with the installed add-in, open a model and start MCP from **Add-Ins → TriviBIM**. After both restarts, call `revit_health` in the target client to verify the loaded gateway and add-in alignment, then call `revit_get_current_view_info` with no args to confirm the actual open model/view.
 
 If your session cannot access the target client's tools, hand the user this verification prompt after restart:
 
 ```text
-Check that hcmcp is connected in this client and revit_health is available.
+Check that trivibim is connected in this client and revit_health is available.
 Call revit_health and revit_get_current_view_info with no arguments and report the loaded gateway/add-in and open Revit model/view. Do not modify the model.
 ```
 
@@ -216,21 +216,21 @@ A caught install/edit failure should restore the previous files/config as descri
 ### Full uninstall
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File "$dir\uninstall.ps1" -WhatIf -ResultPath "$env:TEMP\hcmcp-uninstall.json"        # preview what comes off
-powershell -NoProfile -ExecutionPolicy Bypass -File "$dir\uninstall.ps1" -Yes -ResultPath "$env:TEMP\hcmcp-uninstall.json"           # remove (keeps user data)
-powershell -NoProfile -ExecutionPolicy Bypass -File "$dir\uninstall.ps1" -Yes -Purge -ResultPath "$env:TEMP\hcmcp-uninstall.json"    # also delete personal data (combine -KeepLogs to keep logs)
+powershell -NoProfile -ExecutionPolicy Bypass -File "$dir\uninstall.ps1" -WhatIf -ResultPath "$env:TEMP\trivibim-uninstall.json"        # preview what comes off
+powershell -NoProfile -ExecutionPolicy Bypass -File "$dir\uninstall.ps1" -Yes -ResultPath "$env:TEMP\trivibim-uninstall.json"           # remove (keeps user data)
+powershell -NoProfile -ExecutionPolicy Bypass -File "$dir\uninstall.ps1" -Yes -Purge -ResultPath "$env:TEMP\trivibim-uninstall.json"    # also delete personal data (combine -KeepLogs to keep logs)
 ```
 
 `uninstall.ps1` (which forwards to `uninstall-all.ps1`) **never prompts and requires `-Yes`**. Without `-Yes` (even with `-Purge`), it removes nothing, writes the planned actions into the result (`dry_run: true`, error `CONFIRMATION_REQUIRED`) and exits 2. If Revit is running, it exits 10 (`CLOSE_HOST`) and removes nothing.
 
 With `-Yes`, the uninstaller removes:
 
-- HCMcp add-ins for every Revit year 2022–2027, including HC-era copies with the same AddInId;
-- the legacy .NET global tool (`HCMcp.Server`), if present;
-- the `hcmcp` entry from every MCP client that has one (Claude Desktop included; other entries stay). An entry it cannot remove is reported as `failed` with `UNCONFIGURE_CLIENT` and exit 40;
-- server copies, both legacy `revit-YYYY.json` and per-instance `revit-YYYY-PID.json` discovery files, and the spill cache under `%LOCALAPPDATA%\HC\HCMcp\`; a leftover `%LOCALAPPDATA%\HCMcp\` gets the same sweep, regardless of which version was installed.
+- TriviBIM add-ins for every Revit year 2022–2027, including Hoi-era copies with the same AddInId;
+- the legacy .NET global tool (`TriviBIM.Server`), if present;
+- the `trivibim` entry from every MCP client that has one (Claude Desktop included; other entries stay). An entry it cannot remove is reported as `failed` with `UNCONFIGURE_CLIENT` and exit 40;
+- server copies, both legacy `revit-YYYY.json` and per-instance `revit-YYYY-PID.json` discovery files, and the spill cache under `%LOCALAPPDATA%\Hoi\TriviBIM\`; a leftover `%LOCALAPPDATA%\TriviBIM\` gets the same sweep, regardless of which version was installed.
 
-A server copy that an open MCP client still runs is kept (exit 40, listed in `server.old_copies`); close the client and run the uninstaller again. Everything else under `%LOCALAPPDATA%\HC\HCMcp\` (settings, translations, ToolBaker data, firm profiles, shared parameters, logs, captures) is kept. `-Yes -Purge` deletes the whole folder, and `-Yes -Purge -KeepLogs` keeps logs.
+A server copy that an open MCP client still runs is kept (exit 40, listed in `server.old_copies`); close the client and run the uninstaller again. Everything else under `%LOCALAPPDATA%\Hoi\TriviBIM\` (settings, translations, ToolBaker data, firm profiles, shared parameters, logs, captures) is kept. `-Yes -Purge` deletes the whole folder, and `-Yes -Purge -KeepLogs` keeps logs.
 
 ### Add-ins-only removal
 
@@ -245,26 +245,26 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$dir\install.ps1" -Uninstal
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `hcmcp.exe` path not found | Install did not complete, or the client points at an old versioned folder. | Re-run preview/install with the same explicit `-Client` selection; point the client at the `Server :` path from the summary. |
+| `trivibim.exe` path not found | Install did not complete, or the client points at an old versioned folder. | Re-run preview/install with the same explicit `-Client` selection; point the client at the `Server :` path from the summary. |
 | Target client has no `revit_*` tools | Client not reloaded, wrong config path, server launch failure, duplicate registration or filtering. | Fully quit/relaunch the target; check its active config/extension and MCP logs. Revit is not required for `tools/list`. |
-| `revit_get_current_view_info` cannot reach Revit | Revit closed, MCP stopped, model missing or server/add-in mismatch. | Open a model, start MCP from Add-Ins → HCMcp, and check gateway/add-in pairing. Keep installation and client-connection results separate. |
-| MCPB exposes `hcmcp_setup_status` | Matching gateway is missing or its executable hash differs. | Install Setup and MCPB from the same release, then restart Revit and the connection. Do not use a PATH/global-tool fallback. |
+| `revit_get_current_view_info` cannot reach Revit | Revit closed, MCP stopped, model missing or server/add-in mismatch. | Open a model, start MCP from Add-Ins → TriviBIM, and check gateway/add-in pairing. Keep installation and client-connection results separate. |
+| MCPB exposes `trivibim_setup_status` | Matching gateway is missing or its executable hash differs. | Install Setup and MCPB from the same release, then restart Revit and the connection. Do not use a PATH/global-tool fallback. |
 | `install.ps1` fails with "Revit running" | Revit has plugin DLLs locked. | Close every Revit window, retry. |
-| `install.ps1` fails with "machine-wide HCMcp add-in" | A copy under `%ProgramData%\Autodesk\Revit\Addins\<year>\` has the same AddInId. | Remove it with admin rights, then re-run. |
-| `install.ps1` fails with "Server executable could not start" | Antivirus or policy blocked `hcmcp.exe`. The previous install was restored. | Allow the file, then re-run. |
+| `install.ps1` fails with "machine-wide TriviBIM add-in" | A copy under `%ProgramData%\Autodesk\Revit\Addins\<year>\` has the same AddInId. | Remove it with admin rights, then re-run. |
+| `install.ps1` fails with "Server executable could not start" | Antivirus or policy blocked `trivibim.exe`. The previous install was restored. | Allow the file, then re-run. |
 | Client config parse error after edit | Agent wrote invalid JSON/TOML. | Restore the backup you made, retry with a diff preview. |
 | Server starts but no tools show up | Toolset filter hiding them. | Check `--toolsets` / `--read-only` flags on the host config entry. |
 
-For anything not in this table, tell the HCMcp maintainer with the host name, Revit year, and the exact error.
+For anything not in this table, tell the TriviBIM maintainer with the host name, Revit year, and the exact error.
 
 ---
 
 ## Fixing UI translations
 
-The plugin UI (ribbon, toasts, History, dialogs) follows the Revit UI language, or the user's pick in Settings → Language (ribbon slide-out → **Language** button), or `HCMCP_UI_LANGUAGE` if that env var is set (it beats the user's pick at every launch). If the user reports a wrong or awkward string, you can fix it live on their machine — no reinstall, no restart:
+The plugin UI (ribbon, toasts, History, dialogs) follows the Revit UI language, or the user's pick in Settings → Language (ribbon slide-out → **Language** button), or `TRIVIBIM_UI_LANGUAGE` if that env var is set (it beats the user's pick at every launch). If the user reports a wrong or awkward string, you can fix it live on their machine — no reinstall, no restart:
 
-1. **Read** `%LOCALAPPDATA%\HC\HCMcp\locales\_active.<locale>.json` — every key's currently displayed value, plus the `locked` list.
-2. **Write** the corrected `"key": "text"` pairs into `%LOCALAPPDATA%\HC\HCMcp\locales\strings.<locale>.json` (create the file/folder if absent). Keep `{placeholder}` tokens identical to the English value.
+1. **Read** `%LOCALAPPDATA%\Hoi\TriviBIM\locales\_active.<locale>.json` — every key's currently displayed value, plus the `locked` list.
+2. **Write** the corrected `"key": "text"` pairs into `%LOCALAPPDATA%\Hoi\TriviBIM\locales\strings.<locale>.json` (create the file/folder if absent). Keep `{placeholder}` tokens identical to the English value.
 3. **Verify** by re-reading `_active.<locale>.json` after ~1 second (debounced reload) — your key must show the **new value** there. `_report.<locale>.json` lists current validation problems; if your key appears under `rejected`, the `reason` tells you why (`unknown_key`, `placeholder_mismatch`, `locked_key`, …). An **absent** `_report` only means "nothing to report" — it does not prove your edit applied (an ignored wrong-locale file produces no report either). The value inside `_active` is the proof.
 4. Tell the user it applied immediately via hot reload.
 
@@ -278,6 +278,6 @@ Rules: `security.*` keys are locked and can never be overridden. Keys not in `_a
 
 ## Honest scope
 
-hcmcp handles `revit_get_current_view_info`, `revit_batch_execute`, `revit_send_code_to_revit`, and 220+ other tools across Revit 2022–2027. Machines installed via `install.ps1` get the full surface by default (the installer seeds `toolsets=all` unless the user set their own list); a bare `hcmcp.exe` without that config defaults to `query` + `create` + `view` + `meta` only. It does not handle installing Revit, licensing, cloud sync, or any Autodesk account operations. If the user asks for those, point them at <https://www.autodesk.com/support/revit>.
+trivibim handles `revit_get_current_view_info`, `revit_batch_execute`, `revit_send_code_to_revit`, and 220+ other tools across Revit 2022–2027. Machines installed via `install.ps1` get the full surface by default (the installer seeds `toolsets=all` unless the user set their own list); a bare `trivibim.exe` without that config defaults to `query` + `create` + `view` + `meta` only. It does not handle installing Revit, licensing, cloud sync, or any Autodesk account operations. If the user asks for those, point them at <https://www.autodesk.com/support/revit>.
 
 For extending the tool surface at runtime, see ToolBaker in the main [README.md](README.md).

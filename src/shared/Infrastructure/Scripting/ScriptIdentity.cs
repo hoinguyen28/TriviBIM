@@ -6,7 +6,7 @@ using System.Text;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Scripting
+namespace TriviBIM.Scripting
 {
     public static class ScriptIdentity
     {

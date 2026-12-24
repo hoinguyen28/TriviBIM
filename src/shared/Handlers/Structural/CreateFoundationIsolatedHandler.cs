@@ -5,7 +5,7 @@ using Autodesk.Revit.DB.Structure;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class CreateFoundationIsolatedHandler : IRevitCommand
     {
@@ -48,7 +48,7 @@ namespace HCMcp.Plugin.Handlers
                 pt = new XYZ(xMm / 304.8, yMm / 304.8, zMm / 304.8);
             }
 
-            using (var tx = new Transaction(doc, "HCMcp: Create isolated foundation"))
+            using (var tx = new Transaction(doc, "TriviBIM: Create isolated foundation"))
             {
                 tx.Start();
                 try

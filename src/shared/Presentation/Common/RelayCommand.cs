@@ -1,7 +1,7 @@
 using System;
 using System.Windows.Input;
 
-namespace HCMcp.Plugin.Presentation
+namespace TriviBIM.Plugin.Presentation
 {
     public sealed class RelayCommand : ICommand
     {

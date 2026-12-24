@@ -6,7 +6,7 @@ using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     /// <summary>
     /// Exports sheets or views to Autodesk DWF or DWFx using DWFExportOptions /
@@ -134,13 +134,13 @@ namespace HCMcp.Plugin.Handlers
                 {
                     var dwfxOpts = new DWFXExportOptions();
                     dwfxOpts.ExportObjectData = true;
-                    ExportTransaction.Run(doc, "HCMcp: export DWFx", () => doc.Export(outputFolder, baseName, viewSet, dwfxOpts));
+                    ExportTransaction.Run(doc, "TriviBIM: export DWFx", () => doc.Export(outputFolder, baseName, viewSet, dwfxOpts));
                 }
                 else
                 {
                     var dwfOpts = new DWFExportOptions();
                     dwfOpts.ExportObjectData = true;
-                    ExportTransaction.Run(doc, "HCMcp: export DWF", () => doc.Export(outputFolder, baseName, viewSet, dwfOpts));
+                    ExportTransaction.Run(doc, "TriviBIM: export DWF", () => doc.Export(outputFolder, baseName, viewSet, dwfOpts));
                 }
             }
             catch (Exception ex)

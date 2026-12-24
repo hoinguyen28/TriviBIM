@@ -1,6 +1,6 @@
 using System;
 
-namespace HCMcp.Plugin
+namespace TriviBIM.Plugin
 {
     internal static class SendCodeJournalGate
     {
@@ -12,14 +12,14 @@ namespace HCMcp.Plugin
             long durationMs,
             string resultError,
             string resultJson,
-            HCMcpConfig runtimeConfig = null, Newtonsoft.Json.Linq.JObject receipt = null)
+            TriviBIMConfig runtimeConfig = null, Newtonsoft.Json.Linq.JObject receipt = null)
         {
             if (commandName != "send_code_to_revit")
                 return true;
 
             try
             {
-                var cfg = runtimeConfig ?? HCMcpConfig.LoadReadOnly();
+                var cfg = runtimeConfig ?? TriviBIMConfig.LoadReadOnly();
                 if (!cfg.EnableCallLogOrDefault) return true;
                 // Always enter the journal: it purges expired bodies even when persistence is off.
                 var appended = SendCodeJournal.TryAppendWithReceipt(

@@ -1,0 +1,11 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>TriviBIM</Name>
+    <Assembly>TriviBIM\TriviBIM.Plugin.dll</Assembly>
+    <FullClassName>TriviBIM.Plugin.App</FullClassName>
+    <AddInId>{6fdeab41-6e73-4567-aad3-b59db9247c35}</AddInId>
+    <VendorId>Hoi</VendorId>
+    <VendorDescription>Revit MCP Gateway</VendorDescription>
+  </AddIn>
+</RevitAddIns>

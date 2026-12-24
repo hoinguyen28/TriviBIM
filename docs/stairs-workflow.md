@@ -11,7 +11,7 @@ A working sample is not a default design. Ask only for missing decisions that af
 
 ## 1. Understand the execution pattern and its limits
 
-Start with the [source forms and failure-handling template](send-code.md). It is a control-flow template, not a complete stair generator: supply geometry and types resolved from the active document. The built-in `HCMcp.Plugin.SafeFailuresPreprocessor` and mixed body/helper support are available since v0.6.2. When using a complete compilation unit, preserve its imports, helper types, and required entrypoint.
+Start with the [source forms and failure-handling template](send-code.md). It is a control-flow template, not a complete stair generator: supply geometry and types resolved from the active document. The built-in `TriviBIM.Plugin.SafeFailuresPreprocessor` and mixed body/helper support are available since v0.6.2. When using a complete compilation unit, preserve its imports, helper types, and required entrypoint.
 
 When adapting a script, distinguish these parts:
 

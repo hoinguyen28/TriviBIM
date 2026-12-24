@@ -1,6 +1,6 @@
 using System;
 
-namespace HCMcp.Plugin.Views.Settings
+namespace TriviBIM.Plugin.Views.Settings
 {
     public enum SettingsTab
     {

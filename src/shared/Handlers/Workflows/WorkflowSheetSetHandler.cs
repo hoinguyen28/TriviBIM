@@ -7,7 +7,7 @@ using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HCMcp.Plugin.Handlers
+namespace TriviBIM.Plugin.Handlers
 {
     public class WorkflowSheetSetHandler : IRevitCommand
     {
@@ -138,13 +138,13 @@ namespace HCMcp.Plugin.Handlers
             var hadFailure = false;
             var rollback = WorkflowSupport.Rollback("TransactionGroup", false, "Committed successfully.");
             using (Failures.FailureControl.BeginBatch())
-            using (var group = new TransactionGroup(doc, "HCMcp: workflow sheet set"))
+            using (var group = new TransactionGroup(doc, "TriviBIM: workflow sheet set"))
             {
                 group.Start();
 
                 foreach (var spec in specs)
                 {
-                    using (var tx = new Transaction(doc, "HCMcp: create workflow sheet"))
+                    using (var tx = new Transaction(doc, "TriviBIM: create workflow sheet"))
                     {
                         tx.Start();
                         try

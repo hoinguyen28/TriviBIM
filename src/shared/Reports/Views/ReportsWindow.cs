@@ -12,14 +12,14 @@ using System.Windows.Media.Effects;
 using System.Windows.Shapes;
 using System.Windows.Shell;
 using System.Windows.Threading;
-using HCMcp.Plugin.Localization;
-using HCMcp.Plugin.Reports.Presentation;
-using HCMcp.Plugin.Views;
-using HCMcp.Plugin.Views.Toast;
+using TriviBIM.Plugin.Localization;
+using TriviBIM.Plugin.Reports.Presentation;
+using TriviBIM.Plugin.Views;
+using TriviBIM.Plugin.Views.Toast;
 
-namespace HCMcp.Plugin.Reports.Views
+namespace TriviBIM.Plugin.Reports.Views
 {
-    // The plugin shells also compile HCMcp.Plugin.Reports.Binding; name the WPF type explicitly.
+    // The plugin shells also compile TriviBIM.Plugin.Reports.Binding; name the WPF type explicitly.
     using Binding = System.Windows.Data.Binding;
 
     /// <summary>

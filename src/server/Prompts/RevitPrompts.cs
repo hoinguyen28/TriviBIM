@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using ModelContextProtocol.Server;
 
-namespace HCMcp.Server.Prompts
+namespace TriviBIM.Server.Prompts
 {
     /// <summary>
     /// MCP prompt surface (spec D1–D4). Thin user shortcuts delegating to the
