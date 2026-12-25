@@ -1,14 +1,20 @@
 using BimPlatform.API.Middleware;
 using BimPlatform.API.Services;
+using BimPlatform.API.Startup;
 using BimPlatform.Application;
 using BimPlatform.Application.Common.Interfaces;
+using BimPlatform.Domain.Interfaces.Services;
 using BimPlatform.Infrastructure;
+using BimPlatform.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using System.Security.Cryptography;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
+RequiredSettings.Validate(builder.Configuration);
 
 // Application + Infrastructure layers
 builder.Services.AddApplication();
@@ -20,7 +26,9 @@ builder.Services.AddScoped<ICurrentUserService, HttpContextCurrentUserService>()
 builder.Services.AddControllers();
 
 // JWT Authentication
-var jwtKey = builder.Configuration["Jwt:Key"]!;
+var jwtKey = builder.Configuration["Jwt:Key"] is { Length: > 0 } configuredKey
+    ? configuredKey
+    : builder.Configuration["Jwt:Key"] = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
 var jwtIssuer = builder.Configuration["Jwt:Issuer"]!;
 var jwtAudience = builder.Configuration["Jwt:Audience"]!;
 
@@ -40,6 +48,8 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     });
 
 builder.Services.AddAuthorization();
+builder.Services.AddHealthChecks()
+    .AddCheck<DatabaseHealthCheck>("database");
 
 // CORS
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
@@ -79,6 +89,12 @@ builder.Services.AddSwaggerGen(c =>
 
 var app = builder.Build();
 
+using (var scope = app.Services.CreateScope())
+{
+    scope.ServiceProvider.GetRequiredService<IFileStorageService>();
+    await scope.ServiceProvider.GetRequiredService<BimPlatformDbContext>().Database.MigrateAsync();
+}
+
 // Middleware pipeline
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 
@@ -96,16 +112,12 @@ app.MapFallbackToFile("viewer/{**path}", "viewer/index.html");
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
-
-// Apply migrations on startup in development
-if (app.Environment.IsDevelopment())
+app.MapHealthChecks("/health", new()
 {
-    using var scope = app.Services.CreateScope();
-    var db = scope.ServiceProvider
-        .GetRequiredService<BimPlatform.Infrastructure.Persistence.BimPlatformDbContext>();
-    db.Database.EnsureCreated();
-}
+    ResponseWriter = (context, report) => context.Response.WriteAsJsonAsync(new { status = report.Status.ToString() })
+});
+app.Map("/api/{**path}", () => Results.NotFound());
 
-app.Run();
+await app.RunAsync();
 
 public partial class Program { }

@@ -345,6 +345,9 @@ jobs:
       - name: Build
         run: dotnet build src/ifc-web/BimPlatform.sln -c Release
 
+      - name: Test
+        run: dotnet test src/ifc-web/BimPlatform.Tests -c Release --no-build --blame-hang-timeout 3m
+
   # The one required check for main: green when every job passed or was skipped for a docs-only PR.
   ci-ok:
     name: ci-ok

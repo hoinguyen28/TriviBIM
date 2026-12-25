@@ -64,6 +64,7 @@ public class IfcElementRepository : IIfcElementRepository
         CancellationToken ct = default)
     {
         _db.ChangeTracker.AutoDetectChangesEnabled = false;
+        _db.Database.SetCommandTimeout(TimeSpan.FromMinutes(5));
 
         const int chunkSize = 500;
         var allItems = items.ToList();

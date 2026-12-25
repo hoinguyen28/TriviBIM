@@ -15,8 +15,7 @@ public static class DependencyInjection
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration config)
     {
         services.AddDbContext<BimPlatformDbContext>(opts =>
-            opts.UseNpgsql(config.GetConnectionString("DefaultConnection"),
-                npgsql => npgsql.CommandTimeout(300)));
+            opts.UseNpgsql(config.GetConnectionString("DefaultConnection")));
 
         services.AddScoped<IProjectRepository, ProjectRepository>();
         services.AddScoped<IIfcFileRepository, IfcFileRepository>();
