@@ -4,17 +4,11 @@ using BimPlatform.Application.Common.Interfaces;
 
 namespace BimPlatform.API.Services;
 
-public class HttpContextCurrentUserService : ICurrentUserService
+public class HttpContextCurrentUserService(IHttpContextAccessor httpContextAccessor) : ICurrentUserService
 {
-    private readonly IHttpContextAccessor _httpContextAccessor;
+    private ClaimsPrincipal User => httpContextAccessor.HttpContext!.User;
 
-    public HttpContextCurrentUserService(IHttpContextAccessor httpContextAccessor)
-        => _httpContextAccessor = httpContextAccessor;
-
-    private ClaimsPrincipal? User => _httpContextAccessor.HttpContext?.User;
-
-    public string UserId => User?.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
-    public bool IsAuthenticated => User?.Identity?.IsAuthenticated ?? false;
-    public Guid AccountId => Guid.Parse(UserId);
-    public Guid SignInId => Guid.Parse(User!.FindFirstValue(SignInClaims.SignInId)!);
+    public Guid AccountId => Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+    public Guid SignInId => Guid.Parse(User.FindFirstValue(SignInClaims.SignInId)!);
+    public bool IsAdministrator => User.IsWebSession() && User.IsInRole(SignInClaims.AdministratorRole);
 }

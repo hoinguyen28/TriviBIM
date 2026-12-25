@@ -87,6 +87,7 @@ app.MapFallbackToFile("viewer/{**path:nonfile}", "viewer/index.html");
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseMiddleware<CsrfMiddleware>();
+app.UseMiddleware<ProjectAccessMiddleware>();
 app.MapControllers();
 app.MapHealthChecks("/health", new()
 {

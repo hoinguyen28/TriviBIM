@@ -14,7 +14,7 @@ public class GetIfcElementQueryHandler : IRequestHandler<GetIfcElementQuery, Ifc
 
     public async Task<IfcElementDetailDto> Handle(GetIfcElementQuery request, CancellationToken ct)
     {
-        var element = await _elementRepository.GetWithPropertySetsAsync(request.Id, ct)
+        var element = await _elementRepository.GetInProjectAsync(request.ProjectId, request.Id, ct)
             ?? throw new IfcElementNotFoundException(request.Id);
 
         var bboxDto = element.BoundingBox is { } bb

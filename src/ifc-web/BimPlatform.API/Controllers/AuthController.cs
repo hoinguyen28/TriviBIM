@@ -41,7 +41,7 @@ public class AuthController(IMediator mediator) : ControllerBase
     public async Task<IActionResult> Logout(CancellationToken ct)
     {
         await mediator.Send(new SignOutCommand(), ct);
-        if (User.Identity?.AuthenticationType == AuthenticationSchemes.WebSession)
+        if (User.IsWebSession())
             SessionCookie.Remove(Response);
         return NoContent();
     }

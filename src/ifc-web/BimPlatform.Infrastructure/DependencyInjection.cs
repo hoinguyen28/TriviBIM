@@ -18,6 +18,7 @@ public static class DependencyInjection
             opts.UseNpgsql(config.GetConnectionString("DefaultConnection")));
 
         services.AddScoped<IProjectRepository, ProjectRepository>();
+        services.AddScoped<IProjectMemberRepository, ProjectMemberRepository>();
         services.AddScoped<IIfcFileRepository, IfcFileRepository>();
         services.AddScoped<IIfcModelRepository, IfcModelRepository>();
         services.AddScoped<IIfcElementRepository, IfcElementRepository>();

@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using BimPlatform.Application.Common.Exceptions;
+using BimPlatform.Application.Common.Validation;
 
 namespace BimPlatform.Application.Accounts.Rules;
 
@@ -26,7 +27,5 @@ public static partial class AccountRules
             throw new ValidationException(field, AccountRuleExtensions.PasswordEqualsUsername);
     }
 
-    // PostgreSQL text cannot hold NUL.
-    public static bool IsName(string? value)
-        => value?.Trim().Length is >= 1 and <= MaxNameLength && !value.Contains('\0');
+    public static bool IsName(string? value) => TextRules.IsRequiredText(value, MaxNameLength);
 }

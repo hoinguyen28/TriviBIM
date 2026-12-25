@@ -18,7 +18,7 @@ public class DownloadIfcFileQueryHandler : IRequestHandler<DownloadIfcFileQuery,
 
     public async Task<DownloadIfcFileResult> Handle(DownloadIfcFileQuery request, CancellationToken ct)
     {
-        var file = await _ifcFileRepository.GetByIdAsync(request.Id, ct)
+        var file = await _ifcFileRepository.GetInProjectAsync(request.ProjectId, request.Id, ct)
             ?? throw new IfcFileNotFoundException(request.Id);
 
         var stream = await _fileStorage.GetAsync(file.StoragePath.Value, ct);

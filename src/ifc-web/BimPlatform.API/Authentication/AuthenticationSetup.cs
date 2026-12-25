@@ -21,7 +21,4 @@ public static class AuthenticationSetup
                 .RequireRole(SignInClaims.AdministratorRole));
         return services;
     }
-
-    private static bool IsWebSession(this System.Security.Claims.ClaimsPrincipal user)
-        => user.Identity?.AuthenticationType == AuthenticationSchemes.WebSession;
 }

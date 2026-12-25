@@ -15,7 +15,7 @@ public class GetIfcFileQueryHandler : IRequestHandler<GetIfcFileQuery, IfcFileDt
 
     public async Task<IfcFileDto> Handle(GetIfcFileQuery request, CancellationToken ct)
     {
-        var file = await _ifcFileRepository.GetByIdAsync(request.Id, ct)
+        var file = await _ifcFileRepository.GetInProjectAsync(request.ProjectId, request.Id, ct)
             ?? throw new IfcFileNotFoundException(request.Id);
 
         return ToDto(file);

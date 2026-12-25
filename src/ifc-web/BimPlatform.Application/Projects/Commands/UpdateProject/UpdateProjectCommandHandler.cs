@@ -16,7 +16,7 @@ public class UpdateProjectCommandHandler : IRequestHandler<UpdateProjectCommand>
         var project = await _projectRepository.GetByIdAsync(request.Id, ct)
             ?? throw new ProjectNotFoundException(request.Id);
 
-        project.UpdateDetails(request.Name, request.Description);
+        project.UpdateDetails(request.Name!.Trim(), request.Description ?? string.Empty);
         await _projectRepository.UpdateAsync(project, ct);
     }
 }

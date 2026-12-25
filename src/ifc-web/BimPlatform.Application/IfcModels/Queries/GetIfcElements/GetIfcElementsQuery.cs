@@ -5,7 +5,8 @@ using MediatR;
 namespace BimPlatform.Application.IfcModels.Queries.GetIfcElements;
 
 public record GetIfcElementsQuery(
-    Guid ModelId,
+    Guid ProjectId,
+    Guid IfcFileId,
     string? TypeFilter = null,
     string? StoreyFilter = null,
     string? SearchTerm = null,

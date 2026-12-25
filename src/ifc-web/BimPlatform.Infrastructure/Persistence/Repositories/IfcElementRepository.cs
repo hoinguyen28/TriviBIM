@@ -17,9 +17,9 @@ public class IfcElementRepository : IIfcElementRepository
         => await _db.IfcElements
             .FirstOrDefaultAsync(e => e.ModelId == modelId && EF.Property<string>(e, "GlobalId") == globalId, ct);
 
-    public async Task<IfcElement?> GetWithPropertySetsAsync(Guid id, CancellationToken ct = default)
+    public async Task<IfcElement?> GetInProjectAsync(Guid projectId, Guid id, CancellationToken ct = default)
         => await _db.IfcElements.Include(e => e.PropertySets)
-            .FirstOrDefaultAsync(e => e.Id == id, ct);
+            .FirstOrDefaultAsync(e => e.Id == id && e.Model.IfcFile.ProjectId == projectId, ct);
 
     public async Task<(IReadOnlyList<IfcElement> Items, int TotalCount)> GetByModelAsync(
         Guid modelId,

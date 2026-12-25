@@ -13,9 +13,8 @@ public class IfcFileRepository : IIfcFileRepository
     public async Task<IfcFile?> GetByIdAsync(Guid id, CancellationToken ct = default)
         => await _db.IfcFiles.FirstOrDefaultAsync(f => f.Id == id, ct);
 
-    public async Task<IfcFile?> GetByIdWithModelAsync(Guid id, CancellationToken ct = default)
-        => await _db.IfcFiles.Include(f => f.Model)
-            .FirstOrDefaultAsync(f => f.Id == id, ct);
+    public async Task<IfcFile?> GetInProjectAsync(Guid projectId, Guid id, CancellationToken ct = default)
+        => await _db.IfcFiles.FirstOrDefaultAsync(f => f.Id == id && f.ProjectId == projectId, ct);
 
     public async Task<IReadOnlyList<IfcFile>> GetByProjectAsync(Guid projectId, CancellationToken ct = default)
         => await _db.IfcFiles

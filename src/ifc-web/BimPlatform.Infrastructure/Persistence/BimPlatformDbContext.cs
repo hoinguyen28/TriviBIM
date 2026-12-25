@@ -8,6 +8,7 @@ public class BimPlatformDbContext : DbContext
     public BimPlatformDbContext(DbContextOptions<BimPlatformDbContext> options) : base(options) { }
 
     public DbSet<Project> Projects => Set<Project>();
+    public DbSet<ProjectMember> ProjectMembers => Set<ProjectMember>();
     public DbSet<IfcFile> IfcFiles => Set<IfcFile>();
     public DbSet<IfcModel> IfcModels => Set<IfcModel>();
     public DbSet<IfcElement> IfcElements => Set<IfcElement>();

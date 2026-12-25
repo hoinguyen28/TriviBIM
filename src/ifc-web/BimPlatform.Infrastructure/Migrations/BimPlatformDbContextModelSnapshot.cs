@@ -184,19 +184,30 @@ namespace BimPlatform.Infrastructure.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
-                    b.Property<string>("OwnerId")
-                        .IsRequired()
-                        .HasMaxLength(450)
-                        .HasColumnType("character varying(450)");
-
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("OwnerId");
-
                     b.ToTable("Projects");
+                });
+
+            modelBuilder.Entity("BimPlatform.Domain.Entities.ProjectMember", b =>
+                {
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Role")
+                        .HasColumnType("integer");
+
+                    b.HasKey("ProjectId", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("ProjectMembers", (string)null);
                 });
 
             modelBuilder.Entity("BimPlatform.Domain.Entities.PropertySet", b =>
@@ -410,6 +421,23 @@ namespace BimPlatform.Infrastructure.Migrations
                     b.Navigation("IfcFile");
                 });
 
+            modelBuilder.Entity("BimPlatform.Domain.Entities.ProjectMember", b =>
+                {
+                    b.HasOne("BimPlatform.Domain.Entities.Project", null)
+                        .WithMany("Members")
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BimPlatform.Domain.Entities.UserAccount", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("BimPlatform.Domain.Entities.PropertySet", b =>
                 {
                     b.HasOne("BimPlatform.Domain.Entities.IfcElement", "Element")
@@ -450,6 +478,8 @@ namespace BimPlatform.Infrastructure.Migrations
             modelBuilder.Entity("BimPlatform.Domain.Entities.Project", b =>
                 {
                     b.Navigation("IfcFiles");
+
+                    b.Navigation("Members");
                 });
 #pragma warning restore 612, 618
         }

@@ -1,14 +1,14 @@
+using BimPlatform.API.Authentication;
 using BimPlatform.Application.IfcModels.Queries.GetIfcElements;
 using BimPlatform.Application.IfcModels.Queries.GetIfcModel;
+using BimPlatform.Domain.Enums;
 using MediatR;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BimPlatform.API.Controllers;
 
 [ApiController]
-[Route("api/v1/ifc-files/{ifcFileId:guid}/model")]
-[Authorize]
+[Route("api/v1/projects/{projectId:guid}/ifc-files/{ifcFileId:guid}/model")]
 public class IfcModelsController : ControllerBase
 {
     private readonly IMediator _mediator;
@@ -16,11 +16,14 @@ public class IfcModelsController : ControllerBase
     public IfcModelsController(IMediator mediator) => _mediator = mediator;
 
     [HttpGet]
-    public async Task<IActionResult> GetModel(Guid ifcFileId, CancellationToken ct)
-        => Ok(await _mediator.Send(new GetIfcModelQuery(ifcFileId), ct));
+    [RequireProjectRight(ProjectRight.Read)]
+    public async Task<IActionResult> GetModel(Guid projectId, Guid ifcFileId, CancellationToken ct)
+        => Ok(await _mediator.Send(new GetIfcModelQuery(projectId, ifcFileId), ct));
 
     [HttpGet("elements")]
+    [RequireProjectRight(ProjectRight.Read)]
     public async Task<IActionResult> GetElements(
+        Guid projectId,
         Guid ifcFileId,
         [FromQuery] string? type,
         [FromQuery] string? storey,
@@ -30,9 +33,8 @@ public class IfcModelsController : ControllerBase
         [FromQuery] int pageSize = 50,
         CancellationToken ct = default)
     {
-        var model = await _mediator.Send(new GetIfcModelQuery(ifcFileId), ct);
         var result = await _mediator.Send(
-            new GetIfcElementsQuery(model.Id, type, storey, search, globalId, page, pageSize), ct);
+            new GetIfcElementsQuery(projectId, ifcFileId, type, storey, search, globalId, page, pageSize), ct);
         return Ok(result);
     }
 }

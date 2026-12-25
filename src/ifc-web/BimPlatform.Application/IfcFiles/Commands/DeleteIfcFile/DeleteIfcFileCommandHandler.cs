@@ -18,7 +18,7 @@ public class DeleteIfcFileCommandHandler : IRequestHandler<DeleteIfcFileCommand>
 
     public async Task Handle(DeleteIfcFileCommand request, CancellationToken ct)
     {
-        var ifcFile = await _ifcFileRepository.GetByIdAsync(request.Id, ct)
+        var ifcFile = await _ifcFileRepository.GetInProjectAsync(request.ProjectId, request.Id, ct)
             ?? throw new IfcFileNotFoundException(request.Id);
 
         await _fileStorage.DeleteAsync(ifcFile.StoragePath.Value, ct);

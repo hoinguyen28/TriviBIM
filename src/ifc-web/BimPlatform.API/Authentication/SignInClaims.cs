@@ -18,4 +18,7 @@ public static class SignInClaims
             identity.AddClaim(new Claim(ClaimTypes.Role, AdministratorRole));
         return new ClaimsPrincipal(identity);
     }
+
+    public static bool IsWebSession(this ClaimsPrincipal user)
+        => user.Identity?.AuthenticationType == AuthenticationSchemes.WebSession;
 }

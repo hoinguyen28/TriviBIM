@@ -3,4 +3,4 @@ using MediatR;
 
 namespace BimPlatform.Application.IfcElements.Queries.GetIfcElement;
 
-public record GetIfcElementQuery(Guid Id) : IRequest<IfcElementDetailDto>;
+public record GetIfcElementQuery(Guid ProjectId, Guid Id) : IRequest<IfcElementDetailDto>;
