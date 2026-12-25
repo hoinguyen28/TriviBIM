@@ -1,0 +1,104 @@
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace BimPlatform.Tests.Support;
+
+/// <summary>
+/// The real API on a real PostgreSQL database and a temporary storage folder, both removed on dispose.
+/// Runs as Production. Use <see cref="RestartAsync"/> to stop the server and start it again on the same data.
+/// </summary>
+public sealed class TestApp : IAsyncDisposable
+{
+    private readonly Dictionary<string, string?> _settings;
+    private Factory? _factory;
+
+    public string ConnectionString { get; }
+    public string StoragePath { get; }
+
+    private TestApp(string connectionString, string storagePath, Dictionary<string, string?> settings)
+    {
+        ConnectionString = connectionString;
+        StoragePath = storagePath;
+        _settings = settings;
+    }
+
+    /// <summary>Creates an empty database and storage folder without starting the server.</summary>
+    public static async Task<TestApp> CreateAsync(IReadOnlyDictionary<string, string?>? settings = null)
+    {
+        var connection = await PostgresServer.CreateDatabaseAsync();
+        var storage = Path.Combine(Path.GetTempPath(), "bimplatform-test-files-" + Guid.NewGuid().ToString("N"));
+        var all = new Dictionary<string, string?>
+        {
+            ["ConnectionStrings:DefaultConnection"] = connection,
+            ["Storage:BasePath"] = storage,
+        };
+        foreach (var (key, value) in settings ?? new Dictionary<string, string?>())
+            all[key] = value;
+        return new TestApp(connection, storage, all);
+    }
+
+    /// <summary>Creates the data and starts the server. Startup errors are thrown to the caller.</summary>
+    public static async Task<TestApp> StartAsync(IReadOnlyDictionary<string, string?>? settings = null)
+    {
+        var app = await CreateAsync(settings);
+        try
+        {
+            app.Start();
+            return app;
+        }
+        catch
+        {
+            await app.DisposeAsync();
+            throw;
+        }
+    }
+
+    public void Start()
+    {
+        _factory = new Factory(_settings);
+        _ = _factory.Server;
+    }
+
+    public async Task StopAsync()
+    {
+        if (_factory is null) return;
+        await _factory.DisposeAsync();
+        _factory = null;
+    }
+
+    public async Task RestartAsync()
+    {
+        await StopAsync();
+        Start();
+    }
+
+    public IServiceProvider Services => Running.Services;
+
+    /// <summary>A new HTTPS client with its own empty cookie jar that does not follow redirects.</summary>
+    public HttpClient CreateClient() => Running.CreateClient(new WebApplicationFactoryClientOptions
+    {
+        BaseAddress = new Uri("https://localhost"),
+        AllowAutoRedirect = false,
+    });
+
+    private Factory Running => _factory ?? throw new InvalidOperationException("The server is not running.");
+
+    public async ValueTask DisposeAsync()
+    {
+        await StopAsync();
+        await PostgresServer.DropDatabaseAsync(ConnectionString);
+        if (Directory.Exists(StoragePath))
+            Directory.Delete(StoragePath, recursive: true);
+    }
+
+    private sealed class Factory(Dictionary<string, string?> settings) : WebApplicationFactory<Program>
+    {
+        protected override void ConfigureWebHost(IWebHostBuilder builder)
+        {
+            builder.UseEnvironment("Production");
+            foreach (var (key, value) in settings)
+                builder.UseSetting(key, value);
+        }
+    }
+}
