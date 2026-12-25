@@ -62,10 +62,11 @@ public static class PostgresServer
 
     private static string StartLocalCluster(string bin)
     {
-        DeleteStoppedClusters();
+        DeleteAbandonedClusters(bin);
         var root = Path.Combine(Path.GetTempPath(), ClusterPrefix + Guid.NewGuid().ToString("N"));
         var data = Path.Combine(root, "data");
         Directory.CreateDirectory(root);
+        File.WriteAllText(Path.Combine(root, "owner"), OwnerId(Process.GetCurrentProcess()));
 
         Run(Path.Combine(bin, "initdb.exe"), "-D", data, "-U", "postgres", "-A", "trust", "-E", "UTF8", "--locale=C", "--no-sync");
 
@@ -87,23 +88,41 @@ public static class PostgresServer
         return $"Host=127.0.0.1;Port={port};Username=postgres;Database=postgres";
     }
 
-    // The test host can be ended before the exit handler finishes deleting, so each run also clears older leftovers.
-    private static void DeleteStoppedClusters()
+    // A killed test host cannot clean up, so each run stops and deletes the clusters whose owner is gone.
+    private static void DeleteAbandonedClusters(string bin)
     {
         foreach (var root in Directory.GetDirectories(Path.GetTempPath(), ClusterPrefix + "*"))
         {
-            var stopped = !File.Exists(Path.Combine(root, "data", "postmaster.pid"));
-            if (!stopped || Directory.GetCreationTimeUtc(root) > DateTime.UtcNow.AddMinutes(-2)) continue;
             try
             {
+                if (OwnerIsRunning(root)) continue;
+                var data = Path.Combine(root, "data");
+                if (File.Exists(Path.Combine(data, "postmaster.pid")))
+                    Run(Path.Combine(bin, "pg_ctl.exe"), "-D", data, "-m", "immediate", "-w", "stop");
                 Directory.Delete(root, recursive: true);
             }
-            catch (IOException)
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
             {
+                Console.Error.WriteLine($"Could not remove the old test cluster {root}: {ex.Message}");
             }
-            catch (UnauthorizedAccessException)
-            {
-            }
+        }
+    }
+
+    private static string OwnerId(Process process) => $"{process.Id}:{process.StartTime.ToUniversalTime().Ticks}";
+
+    private static bool OwnerIsRunning(string root)
+    {
+        var file = Path.Combine(root, "owner");
+        if (!File.Exists(file)) return Directory.GetCreationTimeUtc(root) > DateTime.UtcNow.AddMinutes(-2);
+        var owner = File.ReadAllText(file);
+        try
+        {
+            using var process = Process.GetProcessById(int.Parse(owner.Split(':')[0]));
+            return OwnerId(process) == owner;
+        }
+        catch (ArgumentException)
+        {
+            return false;
         }
     }
 

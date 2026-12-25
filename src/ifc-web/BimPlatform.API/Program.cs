@@ -5,9 +5,7 @@ using BimPlatform.Application;
 using BimPlatform.Application.Common.Interfaces;
 using BimPlatform.Domain.Interfaces.Services;
 using BimPlatform.Infrastructure;
-using BimPlatform.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Security.Cryptography;
@@ -48,6 +46,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     });
 
 builder.Services.AddAuthorization();
+builder.Services.AddSingleton<DatabaseHealthCheck>();
 builder.Services.AddHealthChecks()
     .AddCheck<DatabaseHealthCheck>("database");
 
@@ -89,11 +88,8 @@ builder.Services.AddSwaggerGen(c =>
 
 var app = builder.Build();
 
-using (var scope = app.Services.CreateScope())
-{
-    scope.ServiceProvider.GetRequiredService<IFileStorageService>();
-    await scope.ServiceProvider.GetRequiredService<BimPlatformDbContext>().Database.MigrateAsync();
-}
+app.Services.GetRequiredService<IFileStorageService>();
+await DatabaseStartup.MigrateAsync(app.Services);
 
 // Middleware pipeline
 app.UseMiddleware<ExceptionHandlingMiddleware>();
@@ -105,10 +101,10 @@ if (app.Environment.IsDevelopment())
 }
 
 if (!app.Environment.IsDevelopment())
-    app.UseHttpsRedirection();
+    app.UseWhen(context => context.Request.Path != "/health", branch => branch.UseHttpsRedirection());
 app.UseCors();
 app.UseStaticFiles();
-app.MapFallbackToFile("viewer/{**path}", "viewer/index.html");
+app.MapFallbackToFile("viewer/{**path:nonfile}", "viewer/index.html");
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();

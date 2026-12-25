@@ -16,6 +16,9 @@ The server is the only process that uses the database and the storage folder.
 4. A second start on the same database works, applies nothing again, and keeps the data already there.
 5. When the database cannot be reached at start, the server does not start.
 
+   A database name that does not exist also stops the start; the server never creates a database.
+   A connection string that cannot be read is reported by its key name, without quoting any part of it.
+
 ## Health
 6. `GET /health` needs no sign-in and returns 200 with JSON `{"status":"Healthy"}` while the database answers.
 7. While the server runs and its database does not answer, `GET /health` returns 503 with JSON `{"status":"Unhealthy"}`. The body has no other property: no exception text, host name or connection string.
@@ -24,3 +27,5 @@ The server is the only process that uses the database and the storage folder.
 ## API basics
 9. Any `/api/v1/...` data endpoint without sign-in returns 401, for example `GET /api/v1/projects`.
 10. An unknown path under `/api/` returns 404 and not the viewer page.
+11. Built viewer files under `/viewer/`, such as scripts and `.wasm`, are served as themselves. Other paths under `/viewer/` return the viewer page.
+12. `/health` answers over plain HTTP too, also when other requests are redirected to HTTPS. Many requests at once do not use up the database connections.
