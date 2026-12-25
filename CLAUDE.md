@@ -2,9 +2,17 @@
 
 Open-source (Apache-2.0) MCP gateway that lets Claude Code (and any MCP-capable client) drive Autodesk Revit 2022–2027.
 
+The repository has three product areas:
+
+| Area | Location | Stack |
+|---|---|---|
+| MCP gateway | `src/server`, `src/shared` | C# |
+| Revit add-in tools for users | `src/addin` (compiled into every plugin shell) | C# |
+| IFC web viewer and optional server | `src/ifc-web` (own `BimPlatform.sln`) | React/Vite viewer, ASP.NET Core server |
+
 ## Architecture
 
-Full C# stack. No TypeScript. Single language, single build system. Multi-version: one plugin shell per Revit 2022–2027.
+The MCP gateway and the Revit add-in are C# only, one plugin shell per Revit 2022–2027. JavaScript/TypeScript is used only in `src/ifc-web/BimPlatform.Viewer`.
 
 ```
 MCP client (Claude Code / Cursor / Cline / …) → stdio → C# MCP Server (.NET 10 Console App) → TCP or Named Pipe → per-version C# plugin shell → Revit 2022–2027 API
@@ -81,6 +89,15 @@ src/
 │   ├── Reports/              # Agent reports: parser, store, change buffer, click navigation, Reports window
 │   └── Views/                # HistoryWindow, History → Issues
 │
+├── addin/                    # Ribbon tools for Revit users, namespace TriviBIM.Addin; glob-included like shared/
+│
+├── ifc-web/                  # IFC viewer + optional server; not part of TriviBIM.sln
+│   ├── BimPlatform.sln
+│   ├── BimPlatform.Viewer/   # React + Vite; opens local files in the browser
+│   ├── BimPlatform.API/      # ASP.NET Core: JWT, upload; serves the built viewer
+│   ├── BimPlatform.Application/ Domain/ Infrastructure/   # MediatR, entities, EF Core + xBIM
+│   └── BimPlatform.Tests/
+│
 ├── plugin-r22/               # Revit 2022 shell (.NET 4.8, TCP)
 ├── plugin-r23/               # Revit 2023 shell (.NET 4.8, TCP)
 ├── plugin-r24/               # Revit 2024 shell (.NET 4.8, TCP)
@@ -106,6 +123,22 @@ dotnet build src/plugin-r24/TriviBIM.Plugin.R24.csproj -c Release -p:TriviBIMSki
 
 Each shell auto-deploys to `%APPDATA%\Autodesk\Revit\Addins\<year>\TriviBIM\` for its target year, plus a matching `TriviBIM.R<nn>.addin` manifest at the parent level.
 MCP Server runs from `src/server/bin/Debug/net10.0/TriviBIM.Server.exe`.
+
+### IFC web
+
+```bash
+# Viewer (local files need no server: open /#/local-viewer)
+cd src/ifc-web/BimPlatform.Viewer && npm ci && npm run dev      # http://localhost:5173
+npm run build                                                   # output: BimPlatform.API/wwwroot/viewer
+npm run build:static                                            # output: dist/, local files only, any static host
+npm run typecheck && npm test
+
+# Optional server (PostgreSQL required)
+dotnet build src/ifc-web/BimPlatform.sln
+dotnet run --project src/ifc-web/BimPlatform.API                # http://localhost:5251
+```
+
+`appsettings*.json` keep `ConnectionStrings:DefaultConnection`, `Jwt:Key` and `Auth:Users` empty. Set them with `dotnet user-secrets --project src/ifc-web/BimPlatform.API set <key> <value>`; never commit real values. Never commit project IFC files.
 
 ## Key Patterns
 
@@ -169,3 +202,9 @@ MCP Server runs from `src/server/bin/Debug/net10.0/TriviBIM.Server.exe`.
 - AppDomain.GetAssemblies() for Roslyn refs: fixes Assembly.Load crash in Revit context
 - ForgeTypeId/SpecTypeId for unit detection: UnitType deprecated in Revit 2022+
 - Named Pipe for Revit 2025+: avoids loopback-firewall prompt UX on modern Windows
+- Add-in tools share `TriviBIM.Plugin.dll` instead of having their own projects: one ribbon tab, shared helpers, no six extra csproj
+- `src/ifc-web` has its own solution: building the add-in must not pull in the web server
+- IFC geometry is rendered in the browser by web-ifc (WASM); the server uses xBIM for metadata only, avoiding native geometry dependencies
+- The viewer uses That Open (`@thatopen/components`, `fragments`, `web-ifc`), pinned to exact versions; bump `VERSION` in `modelCache.ts` with them. xeokit was rejected for its AGPL licence, ifc-lite's renderer for its fast-changing API
+- The viewer uses `HashRouter` and relative asset paths so one build works under `/viewer/` and in any static folder
+- IFC property values are stored as flat rows so they can be queried by name

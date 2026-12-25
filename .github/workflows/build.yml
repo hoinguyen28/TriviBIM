@@ -2,21 +2,21 @@ name: build
 
 on:
   push:
-    branches: [master]
+    branches: [main]
   pull_request:
-    branches: [master]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# A new push to a PR cancels its older run; master runs always finish.
+# A new push to a PR cancels its older run; main runs always finish.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # A PR that changes only Markdown or docs/ skips the heavy jobs below; master pushes always run everything.
+  # A PR that changes only Markdown or docs/ skips the heavy jobs below; main pushes always run everything.
   # Unit tests and the public-tree check still run, because some tests read the docs.
   changes:
     name: changes
@@ -303,11 +303,53 @@ jobs:
       - name: Run WPF Settings regression harness
         run: dotnet run --project tests/TriviBIM.Settings.Tests/TriviBIM.Settings.Tests.csproj -c Release
 
-  # The one required check for master: green when every job passed or was skipped for a docs-only PR.
+  ifc-viewer:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    name: ifc-viewer
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: src/ifc-web/BimPlatform.Viewer
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: src/ifc-web/BimPlatform.Viewer/package-lock.json
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm run build:static
+
+  ifc-server:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    name: ifc-server
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.404
+
+      - name: Build
+        run: dotnet build src/ifc-web/BimPlatform.sln -c Release
+
+  # The one required check for main: green when every job passed or was skipped for a docs-only PR.
   ci-ok:
     name: ci-ok
     if: always()
-    needs: [changes, public-tree, installer, plugin, server, client-setup, tests, toast-wpf]
+    needs: [changes, public-tree, installer, plugin, server, client-setup, tests, toast-wpf, ifc-viewer, ifc-server]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
