@@ -8,6 +8,7 @@
     <GenerateTargetPlatformAttribute>false</GenerateTargetPlatformAttribute>
     <NuGetAuditMode>all</NuGetAuditMode>
     <LangVersion>latest</LangVersion>
+    <UseWPF>true</UseWPF>
     <DefineConstants>REVIT2023</DefineConstants>
   </PropertyGroup>
 
@@ -41,6 +42,7 @@
   <ItemGroup>
     <Compile Include="..\shared\**\*.cs" LinkBase="Shared" />
     <Compile Include="..\addin\**\*.cs" LinkBase="Addin" />
+    <Page Include="..\addin\**\*.xaml" LinkBase="Addin" />
     <EmbeddedResource Include="..\shared\Localization\Catalog\strings.*.json" WithCulture="false" Link="Shared\Localization\Catalog\%(Filename)%(Extension)">
       <LogicalName>TriviBIM.Localization.%(Filename)%(Extension)</LogicalName>
     </EmbeddedResource>

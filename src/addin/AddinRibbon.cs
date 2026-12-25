@@ -1,5 +1,5 @@
 using Autodesk.Revit.UI;
-using TriviBIM.Addin.Numbering;
+using TriviBIM.Addin.Tools.Numbering;
 using TriviBIM.Plugin.Localization;
 using TriviBIM.Plugin.Views;
 
@@ -12,7 +12,7 @@ namespace TriviBIM.Addin
 
         public static void Create(RibbonPanel panel)
         {
-            var command = typeof(NumberingCommand);
+            var command = typeof(NumberingCmd);
             _numbering = panel.AddItem(new PushButtonData("AddinNumbering", L.T("ribbon.numbering.text"),
                 command.Assembly.Location, command.FullName)
             {

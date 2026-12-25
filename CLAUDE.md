@@ -89,7 +89,7 @@ src/
 │   ├── Reports/              # Agent reports: parser, store, change buffer, click navigation, Reports window
 │   └── Views/                # HistoryWindow, History → Issues
 │
-├── addin/                    # Ribbon tools for Revit users, namespace TriviBIM.Addin; glob-included like shared/
+├── addin/                    # Ribbon tools for Revit users, namespace TriviBIM.Addin; .cs and .xaml glob-included like shared/
 │
 ├── ifc-web/                  # IFC viewer + optional server; not part of TriviBIM.sln
 │   ├── BimPlatform.sln
@@ -139,6 +139,47 @@ dotnet run --project src/ifc-web/BimPlatform.API                # http://localho
 ```
 
 `appsettings*.json` keep `ConnectionStrings:DefaultConnection`, `Jwt:Key` and `Auth:Users` empty. Set them with `dotnet user-secrets --project src/ifc-web/BimPlatform.API set <key> <value>`; never commit real values. Never commit project IFC files.
+
+## Code Architecture (main rule)
+
+Applies to all new code in every area: add-in, gateway, server, web. Decide the structure before writing the first line; never pile a feature into a few large files.
+
+- One folder per feature, with layers in subfolders. Namespaces follow folders. One type per file, file name = type name.
+- Dependencies point one way: entry point → ViewModel → service interface → service → models. A lower layer never knows the one above.
+- The entry point (command, controller, page) is thin: it wires objects and returns a result, with no logic.
+- Rules and calculations stay free of Revit, WPF, HTTP and database types so they can be unit tested.
+- A `switch` on the same kind must not appear in several places: write one class per kind behind an interface (example: `INumberingTarget`).
+- Use `Common/` only for code that at least two features need or that is clearly generic. Look there and in `src/shared` before writing a helper.
+- Do not create empty layers: add a subfolder only when it has a real file.
+- When touching old code that breaks these rules, follow them for the new part and tell the user; do not refactor the rest unasked.
+
+Add-in tool layout (`src/addin/Tools/Numbering` is the reference):
+
+```
+src/addin/
+├── AddinRibbon.cs            # Buttons only
+├── Common/                   # Shared by several tools
+└── Tools/<Tool>/
+    ├── <Tool>Cmd.cs          # IExternalCommand: build service, ViewModel, View; show
+    ├── IServices/            # Interfaces the ViewModel depends on
+    ├── Models/               # Plain data, no Revit types
+    ├── Services/             # Revit reads and transactions; pure algorithms in their own classes
+    ├── ViewModels/           # State and commands; no Revit API calls
+    ├── Views/                # XAML; code-behind only for what XAML cannot do
+    └── Utils/                # Helpers of this tool only
+```
+
+Server features follow the existing projects: controller → MediatR handler (`Application`) → repository or service (`Infrastructure`). Web features: API client → hook → component, not one large page.
+
+## Revit API First (main rule)
+
+Anything the Revit API can do is written directly with the Revit API, not through a third-party library.
+
+- Do not add wrapper or helper libraries for Revit: `Nice3point.Revit.Extensions`, `Nice3point.Revit.Toolkit`, Revit.Async, ricaun packages and similar. They break between Revit years and package versions.
+- Look for the built-in API before writing a helper (`UnitUtils`, `NamingUtils`, `FilteredElementCollector` filters, `ExternalEvent`, …). If a short form is still wanted, write a small extension method in `src/addin/Common` or `src/shared/Infrastructure`.
+- Year differences go through `REVIT*` constants and `RevitCompat`, not a library.
+- `Nice3point.Revit.Api.RevitAPI` and `RevitAPIUI` are the only exception: they hold Autodesk's own API assemblies, are used at compile time only (`PrivateAssets="all"`) and are not shipped. They let CI and machines without that Revit year build all six shells.
+- A new NuGet package for something the Revit API or .NET does not cover needs the owner's approval first.
 
 ## Key Patterns
 

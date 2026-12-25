@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using TriviBIM.Addin.Tools.Numbering.Models;
+using TriviBIM.Addin.Tools.Numbering.Utils;
 
-namespace TriviBIM.Addin.Numbering
+namespace TriviBIM.Addin.Tools.Numbering.Services
 {
-    public static class NumberingOrder
+    public static class NumberingSorter
     {
         public static List<NumberingItem> Sort(IEnumerable<NumberingItem> items, NumberingSort sort, double rowTolerance) =>
             sort == NumberingSort.Position ? ByPosition(items, rowTolerance) : ByNumber(items);
@@ -35,43 +37,8 @@ namespace TriviBIM.Addin.Numbering
 
         private static List<NumberingItem> ByNumber(IEnumerable<NumberingItem> items) =>
             items.OrderBy(i => string.IsNullOrEmpty(i.Number))
-                .ThenBy(i => i.Number, Comparer<string>.Create(CompareNatural))
+                .ThenBy(i => i.Number, NaturalStringComparer.Instance)
                 .ThenBy(i => i.Id)
                 .ToList();
-
-        public static int CompareNatural(string left, string right)
-        {
-            left = left ?? string.Empty;
-            right = right ?? string.Empty;
-            int a = 0, b = 0;
-            while (a < left.Length && b < right.Length)
-            {
-                if (IsDigit(left[a]) && IsDigit(right[b]))
-                {
-                    var leftDigits = TakeDigits(left, ref a);
-                    var rightDigits = TakeDigits(right, ref b);
-                    var byLength = leftDigits.Length.CompareTo(rightDigits.Length);
-                    if (byLength != 0) return byLength;
-                    var byValue = string.CompareOrdinal(leftDigits, rightDigits);
-                    if (byValue != 0) return byValue;
-                    continue;
-                }
-
-                var byChar = char.ToUpperInvariant(left[a]).CompareTo(char.ToUpperInvariant(right[b]));
-                if (byChar != 0) return byChar;
-                a++;
-                b++;
-            }
-            return (left.Length - a).CompareTo(right.Length - b);
-        }
-
-        private static bool IsDigit(char c) => c >= '0' && c <= '9';
-
-        private static string TakeDigits(string text, ref int index)
-        {
-            var start = index;
-            while (index < text.Length && IsDigit(text[index])) index++;
-            return text.Substring(start, index - start).TrimStart('0');
-        }
     }
 }

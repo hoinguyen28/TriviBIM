@@ -1,6 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
-using TriviBIM.Addin.Numbering;
+using TriviBIM.Addin.Tools.Numbering.IServices;
+using TriviBIM.Addin.Tools.Numbering.Models;
+using TriviBIM.Addin.Tools.Numbering.Services;
+using TriviBIM.Addin.Tools.Numbering.ViewModels;
 using Xunit;
 
 namespace TriviBIM.Tests.Addin
@@ -36,34 +39,34 @@ namespace TriviBIM.Tests.Addin
         public void Position_reads_rows_left_to_right_then_down_within_tolerance()
         {
             var items = new[] { Item(1, x: 0, y: 0), Item(2, x: 10, y: 10.5), Item(3, x: 0, y: 10), Item(4, x: 5, y: 0.4) };
-            Assert.Equal(new long[] { 3, 2, 1, 4 }, Ids(NumberingOrder.Sort(items, NumberingSort.Position, 1)));
+            Assert.Equal(new long[] { 3, 2, 1, 4 }, Ids(NumberingSorter.Sort(items, NumberingSort.Position, 1)));
         }
 
         [Fact]
         public void Position_does_not_chain_a_slanted_run_into_one_row()
         {
             var items = new[] { Item(1, x: 2, y: 2), Item(2, x: 1, y: 1.2), Item(3, x: 0, y: 0.4) };
-            Assert.Equal(new long[] { 2, 1, 3 }, Ids(NumberingOrder.Sort(items, NumberingSort.Position, 1)));
+            Assert.Equal(new long[] { 2, 1, 3 }, Ids(NumberingSorter.Sort(items, NumberingSort.Position, 1)));
         }
 
         [Fact]
         public void Position_finishes_a_level_before_the_next()
         {
             var items = new[] { Item(1, y: 100, elevation: 10), Item(2, y: 0, elevation: 0) };
-            Assert.Equal(new long[] { 2, 1 }, Ids(NumberingOrder.Sort(items, NumberingSort.Position, 1)));
+            Assert.Equal(new long[] { 2, 1 }, Ids(NumberingSorter.Sort(items, NumberingSort.Position, 1)));
         }
 
         [Fact]
         public void Current_number_order_is_natural_with_blanks_last()
         {
             var items = new[] { Item(1, "A10"), Item(2, ""), Item(3, "A2"), Item(4, "a1") };
-            Assert.Equal(new long[] { 4, 3, 1, 2 }, Ids(NumberingOrder.Sort(items, NumberingSort.CurrentNumber, 0)));
+            Assert.Equal(new long[] { 4, 3, 1, 2 }, Ids(NumberingSorter.Sort(items, NumberingSort.CurrentNumber, 0)));
         }
 
         [Fact]
         public void Swapping_numbers_inside_the_scope_is_not_a_conflict()
         {
-            var plan = NumberingPlan.Create(new[] { Item(1, "A-002x"), Item(2, "A-001x") }, Rule(), new NumberingItem[0]);
+            var plan = NumberingPlanner.Create(new[] { Item(1, "A-002x"), Item(2, "A-001x") }, Rule(), new NumberingItem[0]);
             Assert.True(plan.CanApply);
             Assert.Equal(2, plan.Changes.Count);
         }
@@ -71,7 +74,7 @@ namespace TriviBIM.Tests.Addin
         [Fact]
         public void Number_used_outside_the_scope_blocks_apply_ignoring_case()
         {
-            var plan = NumberingPlan.Create(new[] { Item(1), Item(2) }, Rule(), new[] { Item(9, "a-002X") });
+            var plan = NumberingPlanner.Create(new[] { Item(1), Item(2) }, Rule(), new[] { Item(9, "a-002X") });
             Assert.False(plan.CanApply);
             Assert.False(plan.Rows[0].Conflict);
             Assert.True(plan.Rows[1].Conflict);
@@ -80,26 +83,55 @@ namespace TriviBIM.Tests.Addin
         [Fact]
         public void Same_number_in_another_phase_or_collection_is_allowed()
         {
-            var plan = NumberingPlan.Create(new[] { Item(1, group: 5) }, Rule(), new[] { Item(9, "A-001x", group: 6) });
+            var plan = NumberingPlanner.Create(new[] { Item(1, group: 5) }, Rule(), new[] { Item(9, "A-001x", group: 6) });
             Assert.True(plan.CanApply);
         }
 
         [Fact]
         public void Matching_numbers_leave_nothing_to_apply() =>
-            Assert.False(NumberingPlan.Create(new[] { Item(1, "A-001x") }, Rule(), new NumberingItem[0]).CanApply);
+            Assert.False(NumberingPlanner.Create(new[] { Item(1, "A-001x") }, Rule(), new NumberingItem[0]).CanApply);
 
-        private static NumberingViewModel ViewModel(System.Func<NumberingPlan, string> apply = null)
+        private static readonly NumberingTargetInfo Room = new NumberingTargetInfo("numbering.target.room", true);
+        private static readonly NumberingTargetInfo Sheet = new NumberingTargetInfo("numbering.target.sheet", false);
+
+        private sealed class FakeService : INumberingService
         {
-            var source = new NumberingSource();
-            source.Items.Add(Item(1, "9"));
-            return new NumberingViewModel(NumberingTarget.Room, NumberingScope.ActiveView, (target, scope) => source, apply ?? (plan => null));
+            public NumberingTargetInfo Selected { get; set; }
+            public string Error { get; set; }
+            public IReadOnlyList<NumberingTargetInfo> Targets { get; } = new[] { Room, Sheet };
+
+            public NumberingTargetInfo FindSelectedTarget() => Selected;
+
+            public NumberingSource Load(NumberingTargetInfo target, NumberingScope scope)
+            {
+                var source = new NumberingSource();
+                source.Items.Add(Item(1, "9"));
+                return source;
+            }
+
+            public bool TryApply(NumberingTargetInfo target, NumberingPlan plan, out string error)
+            {
+                error = Error;
+                return error == null;
+            }
+        }
+
+        private static NumberingViewModel ViewModel() => new NumberingViewModel(new FakeService());
+
+        [Fact]
+        public void Opens_on_the_selected_elements()
+        {
+            var vm = new NumberingViewModel(new FakeService { Selected = Sheet });
+            Assert.Same(Sheet, vm.Target.Value);
+            Assert.Equal(NumberingScope.Selection, vm.Scope.Value);
+            Assert.Equal(NumberingSort.CurrentNumber, vm.Sort.Value);
         }
 
         [Fact]
         public void Sheets_drop_the_view_scope_and_position_order()
         {
             var vm = ViewModel();
-            vm.Target = vm.Targets.Single(t => t.Value == NumberingTarget.Sheet);
+            vm.Target = vm.Targets.Single(t => t.Value == Sheet);
             Assert.Equal(NumberingScope.Model, vm.Scope.Value);
             Assert.Equal(NumberingSort.CurrentNumber, vm.Sort.Value);
             Assert.DoesNotContain(vm.Scopes, s => s.Value == NumberingScope.ActiveView);
@@ -114,7 +146,7 @@ namespace TriviBIM.Tests.Addin
             vm.Target = null;
             vm.Sort = null;
             Assert.Equal(NumberingScope.ActiveView, vm.Scope.Value);
-            Assert.Equal(NumberingTarget.Room, vm.Target.Value);
+            Assert.Same(Room, vm.Target.Value);
             Assert.Equal(NumberingSort.Position, vm.Sort.Value);
         }
 
@@ -134,14 +166,14 @@ namespace TriviBIM.Tests.Addin
         [Fact]
         public void Window_closes_only_after_a_successful_write()
         {
-            string error = "busy";
-            var vm = ViewModel(plan => error);
+            var service = new FakeService { Error = "busy" };
+            var vm = new NumberingViewModel(service);
             var applied = 0;
             vm.Applied += (s, e) => applied++;
             vm.ApplyCommand.Execute(null);
             Assert.Equal(0, applied);
             Assert.True(vm.HasProblem);
-            error = null;
+            service.Error = null;
             vm.ApplyCommand.Execute(null);
             Assert.Equal(1, applied);
         }

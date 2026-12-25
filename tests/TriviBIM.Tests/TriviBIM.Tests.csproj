@@ -19,11 +19,14 @@
     See `Checklist-Hoi-v0.1.0.md` P2-001 scope — "Option 2 refined".
   -->
   <ItemGroup>
-    <Compile Include="../../src/addin/Numbering/NumberingItem.cs" Link="Addin/Numbering/NumberingItem.cs" />
-    <Compile Include="../../src/addin/Numbering/NumberingRule.cs" Link="Addin/Numbering/NumberingRule.cs" />
-    <Compile Include="../../src/addin/Numbering/NumberingOrder.cs" Link="Addin/Numbering/NumberingOrder.cs" />
-    <Compile Include="../../src/addin/Numbering/NumberingPlan.cs" Link="Addin/Numbering/NumberingPlan.cs" />
-    <Compile Include="../../src/addin/Numbering/NumberingViewModel.cs" Link="Addin/Numbering/NumberingViewModel.cs" />
+    <Compile Include="../../src/addin/Common/OptionItem.cs" Link="Addin/Common/OptionItem.cs" />
+    <Compile Include="../../src/addin/Common/UnitExtensions.cs" Link="Addin/Common/UnitExtensions.cs" />
+    <Compile Include="../../src/addin/Tools/Numbering/IServices/INumberingService.cs" Link="Addin/Tools/Numbering/IServices/INumberingService.cs" />
+    <Compile Include="../../src/addin/Tools/Numbering/Services/NumberingPlanner.cs" Link="Addin/Tools/Numbering/Services/NumberingPlanner.cs" />
+    <Compile Include="../../src/addin/Tools/Numbering/Services/NumberingSorter.cs" Link="Addin/Tools/Numbering/Services/NumberingSorter.cs" />
+    <Compile Include="../../src/addin/Tools/Numbering/Utils/NaturalStringComparer.cs" Link="Addin/Tools/Numbering/Utils/NaturalStringComparer.cs" />
+    <Compile Include="../../src/addin/Tools/Numbering/ViewModels/NumberingViewModel.cs" Link="Addin/Tools/Numbering/ViewModels/NumberingViewModel.cs" />
+    <Compile Include="../../src/addin/Tools/Numbering/Models/**/*.cs" LinkBase="Addin/Tools/Numbering/Models" />
     <Compile Include="..\..\src\shared\Documents\**\*.cs" LinkBase="Shared\Documents" />
     <Compile Include="../../src/shared/Handlers/Elements/PlacementInput.cs" Link="Shared/Handlers/Elements/PlacementInput.cs" />
     <Compile Include="../../src/shared/Handlers/Mep/DuctSectionInput.cs" Link="Shared/Handlers/Mep/DuctSectionInput.cs" />

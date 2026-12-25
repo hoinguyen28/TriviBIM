@@ -1,0 +1,137 @@
+<Window x:Class="TriviBIM.Addin.Tools.Numbering.Views.NumberingView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:common="clr-namespace:TriviBIM.Addin.Common"
+        Title="{common:Loc numbering.title}"
+        Width="720" Height="640"
+        MinWidth="560" MinHeight="480"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="{DynamicResource BimBackground}">
+
+    <Grid Margin="16">
+        <Grid.Resources>
+            <Style x:Key="FieldLabel" TargetType="TextBlock">
+                <Setter Property="Margin" Value="0,0,0,4"/>
+                <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+            </Style>
+
+            <Style x:Key="FieldPanel" TargetType="StackPanel">
+                <Setter Property="Margin" Value="0,0,10,8"/>
+            </Style>
+
+            <Style x:Key="FieldInput" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                <Setter Property="MinHeight" Value="28"/>
+                <Setter Property="VerticalContentAlignment" Value="Center"/>
+            </Style>
+
+            <Style x:Key="FieldChoice" TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+                <Setter Property="MinHeight" Value="28"/>
+                <Setter Property="DisplayMemberPath" Value="Label"/>
+            </Style>
+
+            <Style x:Key="StatusText" TargetType="TextBlock">
+                <Setter Property="TextWrapping" Value="Wrap"/>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding HasProblem}" Value="True">
+                        <Setter Property="Foreground" Value="#B91C1C"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+
+            <Style x:Key="PreviewRow" TargetType="DataGridRow">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding Conflict}" Value="True">
+                        <Setter Property="Background" Value="#FEE2E2"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </Grid.Resources>
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="2*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0" Style="{StaticResource FieldPanel}">
+                <TextBlock Text="{common:Loc numbering.target}" Style="{StaticResource FieldLabel}"/>
+                <ComboBox ItemsSource="{Binding Targets}" SelectedItem="{Binding Target}" Style="{StaticResource FieldChoice}"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Style="{StaticResource FieldPanel}">
+                <TextBlock Text="{common:Loc numbering.scope}" Style="{StaticResource FieldLabel}"/>
+                <ComboBox ItemsSource="{Binding Scopes}" SelectedItem="{Binding Scope}" Style="{StaticResource FieldChoice}"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2" Style="{StaticResource FieldPanel}">
+                <TextBlock Text="{common:Loc numbering.order}" Style="{StaticResource FieldLabel}"/>
+                <ComboBox ItemsSource="{Binding Sorts}" SelectedItem="{Binding Sort}" Style="{StaticResource FieldChoice}"/>
+            </StackPanel>
+            <StackPanel Grid.Column="3" Style="{StaticResource FieldPanel}">
+                <TextBlock Text="{common:Loc numbering.rowTolerance}" Style="{StaticResource FieldLabel}"/>
+                <TextBox Text="{Binding RowTolerance, UpdateSourceTrigger=PropertyChanged}"
+                         IsEnabled="{Binding UsesPosition}" Style="{StaticResource FieldInput}"/>
+            </StackPanel>
+        </Grid>
+
+        <UniformGrid Grid.Row="1" Rows="1" Margin="0,0,0,12">
+            <StackPanel Style="{StaticResource FieldPanel}">
+                <TextBlock Text="{common:Loc numbering.prefix}" Style="{StaticResource FieldLabel}"/>
+                <TextBox Text="{Binding Prefix, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldInput}"/>
+            </StackPanel>
+            <StackPanel Style="{StaticResource FieldPanel}">
+                <TextBlock Text="{common:Loc numbering.start}" Style="{StaticResource FieldLabel}"/>
+                <TextBox Text="{Binding Start, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldInput}"/>
+            </StackPanel>
+            <StackPanel Style="{StaticResource FieldPanel}">
+                <TextBlock Text="{common:Loc numbering.step}" Style="{StaticResource FieldLabel}"/>
+                <TextBox Text="{Binding Step, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldInput}"/>
+            </StackPanel>
+            <StackPanel Style="{StaticResource FieldPanel}">
+                <TextBlock Text="{common:Loc numbering.digits}" Style="{StaticResource FieldLabel}"/>
+                <TextBox Text="{Binding Digits, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldInput}"/>
+            </StackPanel>
+            <StackPanel Style="{StaticResource FieldPanel}">
+                <TextBlock Text="{common:Loc numbering.suffix}" Style="{StaticResource FieldLabel}"/>
+                <TextBox Text="{Binding Suffix, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldInput}"/>
+            </StackPanel>
+        </UniformGrid>
+
+        <DataGrid x:Name="PreviewGrid" Grid.Row="2"
+                  ItemsSource="{Binding Rows}"
+                  RowStyle="{StaticResource PreviewRow}"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  CanUserAddRows="False"
+                  CanUserSortColumns="False"
+                  HeadersVisibility="Column"
+                  GridLinesVisibility="Horizontal"
+                  HorizontalGridLinesBrush="{DynamicResource BimBorder}">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="{common:Loc numbering.column.name}" Binding="{Binding Name, Mode=OneWay}" Width="2*"/>
+                <DataGridTextColumn Header="{common:Loc numbering.column.old}" Binding="{Binding OldNumber, Mode=OneWay}" Width="*"/>
+                <DataGridTextColumn Header="{common:Loc numbering.column.new}" Binding="{Binding NewNumber, Mode=OneWay}" Width="*"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <StackPanel Grid.Row="3" Margin="0,10,0,0">
+            <TextBlock Text="{Binding Status}" Style="{StaticResource StatusText}"/>
+            <TextBlock Text="{Binding SkippedText}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="{common:Loc numbering.apply}" Command="{Binding ApplyCommand}"
+                    Style="{DynamicResource BimPrimaryButton}" MinWidth="96"/>
+            <Button Content="{common:Loc numbering.cancel}" IsCancel="True" MinWidth="96" Margin="8,0,0,0"/>
+        </StackPanel>
+    </Grid>
+</Window>

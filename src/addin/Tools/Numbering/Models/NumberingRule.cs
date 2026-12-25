@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace TriviBIM.Addin.Numbering
+namespace TriviBIM.Addin.Tools.Numbering.Models
 {
     public sealed class NumberingRule
     {
