@@ -13,6 +13,9 @@ public class BimPlatformDbContext : DbContext
     public DbSet<IfcElement> IfcElements => Set<IfcElement>();
     public DbSet<PropertySet> PropertySets => Set<PropertySet>();
 
+    public DbSet<UserAccount> UserAccounts => Set<UserAccount>();
+    public DbSet<SignIn> SignIns => Set<SignIn>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(BimPlatformDbContext).Assembly);

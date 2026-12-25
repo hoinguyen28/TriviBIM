@@ -1,6 +1,7 @@
+using System.Text.Json;
+using BimPlatform.API.Responses;
 using BimPlatform.Domain.Exceptions;
 using Microsoft.AspNetCore.Mvc;
-using System.Text.Json;
 using ValidationException = BimPlatform.Application.Common.Exceptions.ValidationException;
 
 namespace BimPlatform.API.Middleware;
@@ -22,7 +23,7 @@ public class ExceptionHandlingMiddleware
         {
             await _next(context);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (!context.Response.HasStarted)
         {
             await HandleExceptionAsync(context, ex);
         }
@@ -30,55 +31,24 @@ public class ExceptionHandlingMiddleware
 
     private async Task HandleExceptionAsync(HttpContext context, Exception ex)
     {
-        _logger.LogError(ex, "Unhandled exception: {Message}", ex.Message);
+        var problem = ProblemOf(ex);
+        if (problem.Status == StatusCodes.Status500InternalServerError)
+            _logger.LogError(ex, "Unhandled exception: {Message}", ex.Message);
+        else
+            _logger.LogInformation("Request refused with {Status}: {Reason}", problem.Status, ex.GetType().Name);
 
+        context.Response.StatusCode = problem.Status!.Value;
         context.Response.ContentType = "application/problem+json";
-
-        object problem;
-        switch (ex)
-        {
-            case ValidationException ve:
-                context.Response.StatusCode = StatusCodes.Status422UnprocessableEntity;
-                problem = new ValidationProblemDetails(ve.Errors)
-                {
-                    Status = StatusCodes.Status422UnprocessableEntity,
-                    Title = "Validation failed",
-                    Detail = ex.Message
-                };
-                break;
-
-            case ProjectNotFoundException or IfcFileNotFoundException
-                or IfcModelNotFoundException or IfcElementNotFoundException:
-                context.Response.StatusCode = StatusCodes.Status404NotFound;
-                problem = new ProblemDetails
-                {
-                    Status = StatusCodes.Status404NotFound,
-                    Title = "Not Found",
-                    Detail = ex.Message
-                };
-                break;
-
-            case InvalidIfcFileException or DomainException:
-                context.Response.StatusCode = StatusCodes.Status400BadRequest;
-                problem = new ProblemDetails
-                {
-                    Status = StatusCodes.Status400BadRequest,
-                    Title = "Bad Request",
-                    Detail = ex.Message
-                };
-                break;
-
-            default:
-                context.Response.StatusCode = StatusCodes.Status500InternalServerError;
-                problem = new ProblemDetails
-                {
-                    Status = StatusCodes.Status500InternalServerError,
-                    Title = "Internal Server Error",
-                    Detail = "An unexpected error occurred."
-                };
-                break;
-        }
-
-        await context.Response.WriteAsync(JsonSerializer.Serialize(problem));
+        await context.Response.WriteAsync(JsonSerializer.Serialize(problem, problem.GetType()));
     }
+
+    private static ProblemDetails ProblemOf(Exception ex) => ex switch
+    {
+        ValidationException invalid => Problems.Validation(invalid.Errors),
+        SignInFailedException => Problems.Of(StatusCodes.Status401Unauthorized, "Unauthorized", ex.Message),
+        NotFoundException => Problems.Of(StatusCodes.Status404NotFound, "Not Found", ex.Message),
+        ConflictException => Problems.Of(StatusCodes.Status409Conflict, "Conflict", ex.Message),
+        DomainException => Problems.Of(StatusCodes.Status400BadRequest, "Bad Request", ex.Message),
+        _ => Problems.Of(StatusCodes.Status500InternalServerError, "Internal Server Error", "An unexpected error occurred.")
+    };
 }

@@ -22,6 +22,11 @@ public static class DependencyInjection
         services.AddScoped<IIfcModelRepository, IfcModelRepository>();
         services.AddScoped<IIfcElementRepository, IfcElementRepository>();
 
+        services.AddScoped<IUserAccountRepository, UserAccountRepository>();
+        services.AddScoped<ISignInRepository, SignInRepository>();
+
+        services.AddSingleton(TimeProvider.System);
+        services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
         services.AddScoped<IIfcParserService, XbimIfcParserService>();
         services.AddSingleton<IFileStorageService, LocalFileStorageService>();
         services.AddSingleton<IIfcParsingQueue, ChannelIfcParsingQueue>();

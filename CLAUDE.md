@@ -1,4 +1,4 @@
-﻿# trivibim
+# trivibim
 
 Open-source (Apache-2.0) MCP gateway that lets Claude Code (and any MCP-capable client) drive Autodesk Revit 2022–2027.
 
@@ -138,7 +138,7 @@ dotnet build src/ifc-web/BimPlatform.sln
 dotnet run --project src/ifc-web/BimPlatform.API                # http://localhost:5251
 ```
 
-`appsettings*.json` keep `ConnectionStrings:DefaultConnection`, `Jwt:Key` and `Auth:Users` empty. Set them with `dotnet user-secrets --project src/ifc-web/BimPlatform.API set <key> <value>`; never commit real values. Never commit project IFC files.
+`appsettings*.json` keep `ConnectionStrings:DefaultConnection` and `Storage:BasePath` empty. Set them with `dotnet user-secrets --project src/ifc-web/BimPlatform.API set <key> <value>`; never commit real values. The first administrator comes from `dotnet run --project src/ifc-web/BimPlatform.API -- create-admin --username <name>`, which asks for the password. Never commit project IFC files.
 
 ## Code Architecture (main rule)
 

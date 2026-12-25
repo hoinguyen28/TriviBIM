@@ -1,5 +1,6 @@
-using BimPlatform.Application.Common.Interfaces;
 using System.Security.Claims;
+using BimPlatform.API.Authentication;
+using BimPlatform.Application.Common.Interfaces;
 
 namespace BimPlatform.API.Services;
 
@@ -10,11 +11,10 @@ public class HttpContextCurrentUserService : ICurrentUserService
     public HttpContextCurrentUserService(IHttpContextAccessor httpContextAccessor)
         => _httpContextAccessor = httpContextAccessor;
 
-    public string UserId =>
-        _httpContextAccessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier)
-        ?? _httpContextAccessor.HttpContext?.User.FindFirstValue("sub")
-        ?? string.Empty;
+    private ClaimsPrincipal? User => _httpContextAccessor.HttpContext?.User;
 
-    public bool IsAuthenticated =>
-        _httpContextAccessor.HttpContext?.User.Identity?.IsAuthenticated ?? false;
+    public string UserId => User?.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
+    public bool IsAuthenticated => User?.Identity?.IsAuthenticated ?? false;
+    public Guid AccountId => Guid.Parse(UserId);
+    public Guid SignInId => Guid.Parse(User!.FindFirstValue(SignInClaims.SignInId)!);
 }

@@ -12,4 +12,9 @@ public class ValidationException : Exception
             .GroupBy(e => e.PropertyName, e => e.ErrorMessage)
             .ToDictionary(g => g.Key, g => g.ToArray());
     }
+
+    public ValidationException(string propertyName, string message)
+        : this([new ValidationFailure(propertyName, message)])
+    {
+    }
 }

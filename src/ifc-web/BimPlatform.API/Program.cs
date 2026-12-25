@@ -1,17 +1,17 @@
+using BimPlatform.API.Authentication;
 using BimPlatform.API.Middleware;
+using BimPlatform.API.Responses;
 using BimPlatform.API.Services;
 using BimPlatform.API.Startup;
 using BimPlatform.Application;
 using BimPlatform.Application.Common.Interfaces;
 using BimPlatform.Domain.Interfaces.Services;
 using BimPlatform.Infrastructure;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.IdentityModel.Tokens;
+using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.OpenApi.Models;
-using System.Security.Cryptography;
-using System.Text;
 
-var builder = WebApplication.CreateBuilder(args);
+var createsAdmin = CreateAdminCommand.IsRequested(args);
+var builder = WebApplication.CreateBuilder(createsAdmin ? [] : args);
 RequiredSettings.Validate(builder.Configuration);
 
 // Application + Infrastructure layers
@@ -21,31 +21,10 @@ builder.Services.AddInfrastructure(builder.Configuration);
 // API services
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUserService, HttpContextCurrentUserService>();
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .ConfigureApiBehaviorOptions(options => options.InvalidModelStateResponseFactory = InvalidRequest.Response);
+builder.Services.AddSignIn();
 
-// JWT Authentication
-var jwtKey = builder.Configuration["Jwt:Key"] is { Length: > 0 } configuredKey
-    ? configuredKey
-    : builder.Configuration["Jwt:Key"] = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
-var jwtIssuer = builder.Configuration["Jwt:Issuer"]!;
-var jwtAudience = builder.Configuration["Jwt:Audience"]!;
-
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(opts =>
-    {
-        opts.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuer = true,
-            ValidateAudience = true,
-            ValidateLifetime = true,
-            ValidateIssuerSigningKey = true,
-            ValidIssuer = jwtIssuer,
-            ValidAudience = jwtAudience,
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
-        };
-    });
-
-builder.Services.AddAuthorization();
 builder.Services.AddSingleton<DatabaseHealthCheck>();
 builder.Services.AddHealthChecks()
     .AddCheck<DatabaseHealthCheck>("database");
@@ -59,7 +38,6 @@ builder.Services.AddCors(opts => opts.AddDefaultPolicy(policy =>
           .AllowAnyHeader()
           .AllowAnyMethod()));
 
-// Swagger with JWT support
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
@@ -67,11 +45,9 @@ builder.Services.AddSwaggerGen(c =>
 
     c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
-        Description = "JWT Authorization header. Enter 'Bearer {token}'",
-        Name = "Authorization",
-        In = ParameterLocation.Header,
-        Type = SecuritySchemeType.ApiKey,
-        Scheme = "Bearer"
+        Description = "Token from POST /api/v1/auth/token",
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer"
     });
 
     c.AddSecurityRequirement(new OpenApiSecurityRequirement
@@ -87,11 +63,19 @@ builder.Services.AddSwaggerGen(c =>
 });
 
 var app = builder.Build();
+if (createsAdmin)
+    return await CreateAdminCommand.RunAsync(args, app.Services);
 
 app.Services.GetRequiredService<IFileStorageService>();
 await DatabaseStartup.MigrateAsync(app.Services);
 
 // Middleware pipeline
+app.UseWhen(context => context.Request.Path.StartsWithSegments("/api"), api => api.UseStatusCodePages(async status =>
+{
+    var response = status.HttpContext.Response;
+    var title = ReasonPhrases.GetReasonPhrase(response.StatusCode);
+    await response.WriteAsJsonAsync(Problems.Of(response.StatusCode, title), options: null, "application/problem+json");
+}));
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 if (app.Environment.IsDevelopment())
@@ -107,13 +91,15 @@ app.UseStaticFiles();
 app.MapFallbackToFile("viewer/{**path:nonfile}", "viewer/index.html");
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseMiddleware<CsrfMiddleware>();
 app.MapControllers();
 app.MapHealthChecks("/health", new()
 {
     ResponseWriter = (context, report) => context.Response.WriteAsJsonAsync(new { status = report.Status.ToString() })
 });
-app.Map("/api/{**path}", () => Results.NotFound());
+app.Map("/api/{**path}", () => Results.NotFound()).WithMetadata(new CsrfExemptAttribute());
 
 await app.RunAsync();
+return 0;
 
 public partial class Program { }

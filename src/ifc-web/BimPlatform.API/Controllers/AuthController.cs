@@ -1,60 +1,66 @@
+using BimPlatform.API.Authentication;
+using BimPlatform.Application.Accounts.Commands.ChangePassword;
+using BimPlatform.Application.Accounts.Commands.CreateAccessToken;
+using BimPlatform.Application.Accounts.Commands.RevokeAccessToken;
+using BimPlatform.Application.Accounts.Commands.SignInWeb;
+using BimPlatform.Application.Accounts.Commands.SignOut;
+using BimPlatform.Application.Accounts.Queries.GetAccessTokens;
+using BimPlatform.Application.Accounts.Queries.GetProfile;
+using BimPlatform.Application.DTOs;
+using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.IdentityModel.Tokens;
-using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
-using System.Text;
 
 namespace BimPlatform.API.Controllers;
 
 [ApiController]
 [Route("api/v1/auth")]
-public class AuthController : ControllerBase
+[Authorize]
+public class AuthController(IMediator mediator) : ControllerBase
 {
-    private readonly IConfiguration _config;
-
-    public AuthController(IConfiguration config) => _config = config;
-
     [HttpPost("login")]
-    public IActionResult Login([FromBody] LoginRequest request)
+    [AllowAnonymous]
+    public async Task<IActionResult> Login([FromBody] SignInWebCommand command, CancellationToken ct)
     {
-        var users = _config.GetSection("Auth:Users").Get<AuthUser[]>() ?? [];
-        var user = users.FirstOrDefault(u =>
-            u.Username == request.Username && u.Password == request.Password);
+        var issued = await mediator.Send(command, ct);
+        SessionCookie.Write(Response, issued.Secret);
+        return Ok(UserProfileDto.From(issued.User));
+    }
 
-        if (user is null)
-            return Unauthorized(new { message = "Invalid username or password." });
+    [HttpPost("token")]
+    [AllowAnonymous]
+    public async Task<IActionResult> CreateToken([FromBody] CreateAccessTokenCommand command, CancellationToken ct)
+        => Ok(await mediator.Send(command, ct));
 
-        var key = _config["Jwt:Key"]!;
-        var issuer = _config["Jwt:Issuer"]!;
-        var audience = _config["Jwt:Audience"]!;
-        var expiryMinutes = _config.GetValue<int>("Jwt:ExpiryMinutes", 1440);
+    [HttpGet("me")]
+    public async Task<IActionResult> GetProfile(CancellationToken ct)
+        => Ok(await mediator.Send(new GetProfileQuery(), ct));
 
-        var claims = new[]
-        {
-            new Claim(JwtRegisteredClaimNames.Sub, user.UserId),
-            new Claim(JwtRegisteredClaimNames.UniqueName, user.Username),
-            new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
-        };
+    [HttpPost("logout")]
+    public async Task<IActionResult> Logout(CancellationToken ct)
+    {
+        await mediator.Send(new SignOutCommand(), ct);
+        if (User.Identity?.AuthenticationType == AuthenticationSchemes.WebSession)
+            SessionCookie.Remove(Response);
+        return NoContent();
+    }
 
-        var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key));
-        var creds = new SigningCredentials(signingKey, SecurityAlgorithms.HmacSha256);
-        var expiresAt = DateTime.UtcNow.AddMinutes(expiryMinutes);
+    [HttpGet("tokens")]
+    public async Task<IActionResult> GetTokens(CancellationToken ct)
+        => Ok(await mediator.Send(new GetAccessTokensQuery(), ct));
 
-        var token = new JwtSecurityToken(
-            issuer: issuer,
-            audience: audience,
-            claims: claims,
-            expires: expiresAt,
-            signingCredentials: creds);
+    [HttpDelete("tokens/{tokenId:guid}")]
+    public async Task<IActionResult> RevokeToken(Guid tokenId, CancellationToken ct)
+    {
+        await mediator.Send(new RevokeAccessTokenCommand(tokenId), ct);
+        return NoContent();
+    }
 
-        return Ok(new
-        {
-            token = new JwtSecurityTokenHandler().WriteToken(token),
-            expiresAt,
-            userId = user.UserId
-        });
+    [HttpPost("change-password")]
+    [Authorize(AuthorizationPolicies.WebSession)]
+    public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordCommand command, CancellationToken ct)
+    {
+        await mediator.Send(command, ct);
+        return NoContent();
     }
 }
-
-public record LoginRequest(string Username, string Password);
-public record AuthUser(string Username, string Password, string UserId);
