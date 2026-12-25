@@ -16,6 +16,7 @@ namespace BimPlatform.API.Controllers;
 [ApiController]
 [Route("api/v1/auth")]
 [Authorize]
+[RequestSizeLimit(16 * 1024)]
 public class AuthController(IMediator mediator) : ControllerBase
 {
     [HttpPost("login")]

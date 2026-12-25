@@ -1,5 +1,4 @@
 using BimPlatform.Application.Accounts.Rules;
-using BimPlatform.Application.Common.Exceptions;
 using BimPlatform.Domain.Exceptions;
 using BimPlatform.Domain.Interfaces.Repositories;
 using BimPlatform.Domain.Interfaces.Services;
@@ -12,8 +11,7 @@ public class ResetPasswordCommandHandler(IUserAccountRepository users, IPassword
     public async Task Handle(ResetPasswordCommand request, CancellationToken ct)
     {
         var user = await users.GetByIdAsync(request.UserId, ct) ?? throw new UserAccountNotFoundException(request.UserId);
-        if (AccountRules.EqualsUsername(request.NewPassword, user.Username))
-            throw new ValidationException(nameof(request.NewPassword), AccountRuleExtensions.PasswordEqualsUsername);
+        AccountRules.EnsureNotUsername(request.NewPassword, user.Username, nameof(request.NewPassword));
 
         if (!await users.TryResetPasswordAsync(user.Id, hasher.Hash(request.NewPassword!), ct))
             throw new UserAccountNotFoundException(request.UserId);

@@ -1,3 +1,4 @@
+using System.Text;
 using BimPlatform.Application.Accounts.Commands.CreateUser;
 using BimPlatform.Domain.Exceptions;
 using FluentValidation;
@@ -22,7 +23,17 @@ public static class CreateAdminCommand
         if (args is not [Name, "--username", var username])
             return Fail(Usage);
 
-        var command = new CreateUserCommand(username, username, PasswordInput.Read(), IsAdmin: true);
+        string? password;
+        try
+        {
+            password = PasswordInput.Read();
+        }
+        catch (DecoderFallbackException)
+        {
+            return Fail("The password on standard input must be UTF-8.");
+        }
+
+        var command = new CreateUserCommand(username, username, password, IsAdmin: true);
         using var scope = services.CreateScope();
         // Checked before the migration, so that a refused command leaves an empty database empty.
         var check = await scope.ServiceProvider.GetRequiredService<IValidator<CreateUserCommand>>().ValidateAsync(command);

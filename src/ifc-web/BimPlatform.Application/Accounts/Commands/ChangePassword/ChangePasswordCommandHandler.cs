@@ -18,8 +18,7 @@ public class ChangePasswordCommandHandler(
     public async Task Handle(ChangePasswordCommand request, CancellationToken ct)
     {
         var user = await users.GetByIdAsync(currentUser.AccountId, ct);
-        if (AccountRules.EqualsUsername(request.NewPassword, user?.Username))
-            throw new ValidationException(nameof(request.NewPassword), AccountRuleExtensions.PasswordEqualsUsername);
+        AccountRules.EnsureNotUsername(request.NewPassword, user?.Username, nameof(request.NewPassword));
 
         var verified = await credentials.VerifyAsync(user, request.CurrentPassword!);
         if (verified is null || !await users.TryChangePasswordAsync(

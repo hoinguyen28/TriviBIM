@@ -2,6 +2,7 @@ using System.Text.Json;
 using BimPlatform.API.Responses;
 using BimPlatform.Domain.Exceptions;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.WebUtilities;
 using ValidationException = BimPlatform.Application.Common.Exceptions.ValidationException;
 
 namespace BimPlatform.API.Middleware;
@@ -49,6 +50,7 @@ public class ExceptionHandlingMiddleware
         NotFoundException => Problems.Of(StatusCodes.Status404NotFound, "Not Found", ex.Message),
         ConflictException => Problems.Of(StatusCodes.Status409Conflict, "Conflict", ex.Message),
         DomainException => Problems.Of(StatusCodes.Status400BadRequest, "Bad Request", ex.Message),
+        BadHttpRequestException bad => Problems.Of(bad.StatusCode, ReasonPhrases.GetReasonPhrase(bad.StatusCode)),
         _ => Problems.Of(StatusCodes.Status500InternalServerError, "Internal Server Error", "An unexpected error occurred.")
     };
 }

@@ -1,5 +1,6 @@
 using BimPlatform.API.Authentication;
 using BimPlatform.API.Middleware;
+using BimPlatform.API.Requests;
 using BimPlatform.API.Responses;
 using BimPlatform.API.Services;
 using BimPlatform.API.Startup;
@@ -7,7 +8,6 @@ using BimPlatform.Application;
 using BimPlatform.Application.Common.Interfaces;
 using BimPlatform.Domain.Interfaces.Services;
 using BimPlatform.Infrastructure;
-using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.OpenApi.Models;
 
 var createsAdmin = CreateAdminCommand.IsRequested(args);
@@ -21,7 +21,7 @@ builder.Services.AddInfrastructure(builder.Configuration);
 // API services
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUserService, HttpContextCurrentUserService>();
-builder.Services.AddControllers()
+builder.Services.AddControllers(JsonInput.AcceptUtf8Only)
     .ConfigureApiBehaviorOptions(options => options.InvalidModelStateResponseFactory = InvalidRequest.Response);
 builder.Services.AddSignIn();
 
@@ -70,12 +70,7 @@ app.Services.GetRequiredService<IFileStorageService>();
 await DatabaseStartup.MigrateAsync(app.Services);
 
 // Middleware pipeline
-app.UseWhen(context => context.Request.Path.StartsWithSegments("/api"), api => api.UseStatusCodePages(async status =>
-{
-    var response = status.HttpContext.Response;
-    var title = ReasonPhrases.GetReasonPhrase(response.StatusCode);
-    await response.WriteAsJsonAsync(Problems.Of(response.StatusCode, title), options: null, "application/problem+json");
-}));
+app.UseWhen(context => context.Request.Path.StartsWithSegments("/api"), api => api.UseStatusCodePages(Problems.WriteAsync));
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 if (app.Environment.IsDevelopment())

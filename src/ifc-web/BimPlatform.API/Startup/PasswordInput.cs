@@ -4,12 +4,15 @@ namespace BimPlatform.API.Startup;
 
 public static class PasswordInput
 {
-    /// <summary>The first line of standard input as UTF-8, or keys typed without showing them.</summary>
+    /// <summary>
+    /// The first line of standard input as UTF-8, or keys typed without showing them.
+    /// Throws <see cref="DecoderFallbackException"/> for other encodings, because the stored password would differ from the typed one.
+    /// </summary>
     public static string? Read()
     {
         if (!Console.IsInputRedirected)
             return ReadKeys();
-        using var reader = new StreamReader(Console.OpenStandardInput(), new UTF8Encoding(false));
+        using var reader = new StreamReader(Console.OpenStandardInput(), new UTF8Encoding(false, throwOnInvalidBytes: true));
         return reader.ReadLine();
     }
 

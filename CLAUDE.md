@@ -94,7 +94,7 @@ src/
 ├── ifc-web/                  # IFC viewer + optional server; not part of TriviBIM.sln
 │   ├── BimPlatform.sln
 │   ├── BimPlatform.Viewer/   # React + Vite; opens local files in the browser
-│   ├── BimPlatform.API/      # ASP.NET Core: JWT, upload; serves the built viewer
+│   ├── BimPlatform.API/      # ASP.NET Core: accounts, upload; serves the built viewer
 │   ├── BimPlatform.Application/ Domain/ Infrastructure/   # MediatR, entities, EF Core + xBIM
 │   └── BimPlatform.Tests/
 │
