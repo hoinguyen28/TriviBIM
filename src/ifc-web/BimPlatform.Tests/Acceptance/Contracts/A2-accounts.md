@@ -1,6 +1,7 @@
 # A2. Accounts and sign-in
 
 JSON uses camelCase. Ids are GUIDs. Errors use `application/problem+json`. Validation errors are 422 with an `errors` object whose keys are the field names. There is no self-registration.
+A web session ends after 12 hours without a request. All time limits follow the server clock (`TimeProvider`).
 
 ## First administrator
 1. `BimPlatform.API create-admin --username <name>` reads the password as one line from standard input, creates an active administrator and exits with code 0. It brings an empty database to the current schema first. It does not start the web server.

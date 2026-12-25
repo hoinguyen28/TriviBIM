@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace BimPlatform.Tests.Support;
@@ -15,6 +16,10 @@ public sealed class TestApp : IAsyncDisposable
 
     public string ConnectionString { get; }
     public string StoragePath { get; }
+    public IReadOnlyDictionary<string, string?> Settings => _settings;
+
+    /// <summary>The server's clock. It keeps its offset over a restart.</summary>
+    public TestClock Clock { get; } = new();
 
     private TestApp(string connectionString, string storagePath, Dictionary<string, string?> settings)
     {
@@ -56,7 +61,7 @@ public sealed class TestApp : IAsyncDisposable
 
     public void Start()
     {
-        _factory = new Factory(_settings);
+        _factory = new Factory(_settings, Clock);
         _ = _factory.Server;
     }
 
@@ -92,13 +97,14 @@ public sealed class TestApp : IAsyncDisposable
             Directory.Delete(StoragePath, recursive: true);
     }
 
-    private sealed class Factory(Dictionary<string, string?> settings) : WebApplicationFactory<Program>
+    private sealed class Factory(Dictionary<string, string?> settings, TimeProvider clock) : WebApplicationFactory<Program>
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
             builder.UseEnvironment("Production");
             foreach (var (key, value) in settings)
                 builder.UseSetting(key, value);
+            builder.ConfigureTestServices(services => services.AddSingleton(clock));
         }
     }
 }
