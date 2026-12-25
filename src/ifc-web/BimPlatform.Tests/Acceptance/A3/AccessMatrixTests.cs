@@ -7,7 +7,7 @@ namespace BimPlatform.Tests.Acceptance.A3;
 [Collection(A3Collection.Name)]
 public sealed class AccessMatrixTests(ProjectServer server)
 {
-    [Theory, Trait("Rule", "A3.2"), Trait("Rule", "A3.3"), Trait("Rule", "A3.4"), Trait("Rule", "A3.5"), Trait("Rule", "A3.19")]
+    [Theory, Trait("Rule", "A3.2"), Trait("Rule", "A3.3"), Trait("Rule", "A3.4"), Trait("Rule", "A3.5"), Trait("Rule", "A3.19"), Trait("Rule", "A4.1")]
     [MemberData(nameof(AccessMatrix.All), MemberType = typeof(AccessMatrix))]
     public async Task A3_2_to_5_Every_caller_gets_the_answer_of_the_table(string method, string path)
     {
@@ -21,7 +21,7 @@ public sealed class AccessMatrixTests(ProjectServer server)
         foreach (var (who, name, caller) in cast.Everybody.Where(c => !endpoint.ChangesData || !endpoint.Allows(c.Who)))
             Check(who, name, await caller.SendAnyAsync(method, shared.Fill(path), body));
         wrong.Should().BeEmpty();
-        (await ProjectSnapshot.TakeAsync(server, shared.ProjectId)).Should().Be(before, "a refused request changes nothing");
+        await before.ExpectUnchangedAsync();
 
         foreach (var (who, name, caller) in cast.Everybody.Where(c => endpoint.ChangesData && endpoint.Allows(c.Who)))
             Check(who, name, await caller.SendAnyAsync(method, (await cast.CreateProjectAsync()).Fill(path), body));
@@ -80,12 +80,14 @@ public sealed class AccessMatrixTests(ProjectServer server)
     [InlineData("POST", "")]
     [InlineData("DELETE", "/members")]
     [InlineData("PATCH", "/members/{userId}")]
-    [InlineData("PUT", "/ifc-files/{fileId}")]
-    [InlineData("POST", "/ifc-files/{fileId}/download")]
+    [InlineData("PUT", "/models/{modelId}/versions/{versionId}")]
+    [InlineData("POST", "/models/{modelId}/versions/{versionId}/download")]
+    [InlineData("GET", "/ifc-files")]
     [InlineData("GET", "/nothing")]
     [InlineData("GET", "/members/not-a-guid")]
     [InlineData("DELETE", "/members/not-a-guid")]
-    [InlineData("DELETE", "/ifc-files/not-a-guid")]
+    [InlineData("DELETE", "/models/not-a-guid")]
+    [InlineData("DELETE", "/models/{modelId}/versions/not-a-guid")]
     [InlineData("GET", "/elements/not-a-guid")]
     [InlineData("GET", "/elements")]
     public async Task A3_4_Requests_that_no_endpoint_serves_do_not_show_the_project_either(string method, string tail)

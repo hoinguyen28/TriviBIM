@@ -16,13 +16,15 @@ public sealed class ProjectDeletionTests(ProjectServer server)
         using var _2 = session;
         var kept = await manager.CreateProjectAsync("Kept");
         await manager.AddMemberAsync(kept, member, "viewer");
-        await manager.UploadSmallFileAsync(kept);
+        var keptModel = await ModelClient.CreateAsync(manager, kept);
+        var keptVersion = await keptModel.UploadAndReadAsync(UploadBody.Small);
         var rowsBefore = await ProjectRowsAsync();
-        var filesBefore = ProjectSnapshot.StoredFiles(server).ToList();
+        var files = StoredFiles.Remember(server.App);
 
         var deleted = await manager.CreateProjectAsync("Deleted");
         await manager.AddMemberAsync(deleted, member, "engineer");
-        await manager.UploadHouseAsync(deleted);
+        await (await ModelClient.CreateAsync(manager, deleted)).UploadAndReadAsync(UploadBody.House);
+        files.New.Should().NotBeEmpty("otherwise the check below would prove nothing");
         (await manager.DeleteAsync(ProjectCalls.PathOf(deleted))).Expect(HttpStatusCode.NoContent, "delete");
 
         foreach (var caller in new[] { manager, session })
@@ -31,8 +33,9 @@ public sealed class ProjectDeletionTests(ProjectServer server)
             (await caller.ListProjectsAsync()).Select(p => p.GetProperty("id").GetGuid()).Should().Equal(kept);
         }
         (await manager.DeleteAsync(ProjectCalls.PathOf(deleted))).ExpectProblem(HttpStatusCode.NotFound, "delete again");
-        (await ProjectRowsAsync()).Should().Equal(rowsBefore);
-        await ExpectStoredFilesAsync(filesBefore);
+        await files.ExpectNothingNewAsync("the project was deleted");
+        await ExpectRowsAsync(rowsBefore);
+        (await keptModel.TryReadVersionAsync(keptVersion, "/download")).Expect(HttpStatusCode.OK, "the file of the other project");
     }
 
     // The accounts and sign-ins change with every request; all other tables hold project data.
@@ -40,12 +43,12 @@ public sealed class ProjectDeletionTests(ProjectServer server)
         (await SecretScan.DumpAsync(server.App.ConnectionString))
         .Where(row => !row.Contains("UserAccounts", StringComparison.Ordinal) && !row.Contains("SignIns", StringComparison.Ordinal)).ToList();
 
-    // The contract does not say that the stored files are removed before the answer.
-    private async Task ExpectStoredFilesAsync(List<string> expected)
+    // The server may remember a stored file until it is removed, which can be after the answer.
+    private async Task ExpectRowsAsync(List<string> expected)
     {
         var time = Stopwatch.StartNew();
-        while (time.Elapsed < TimeSpan.FromSeconds(5) && !ProjectSnapshot.StoredFiles(server).SequenceEqual(expected))
-            await Task.Delay(20);
-        ProjectSnapshot.StoredFiles(server).Should().Equal(expected);
+        while (time.Elapsed < TimeSpan.FromSeconds(5) && !(await ProjectRowsAsync()).SequenceEqual(expected))
+            await Task.Delay(50);
+        (await ProjectRowsAsync()).Should().Equal(expected);
     }
 }

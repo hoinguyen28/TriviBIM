@@ -23,7 +23,7 @@ public sealed class ReviewElementListTests(ProjectServer server)
         var house = await server.HouseAsync();
         var manager = (await server.CastAsync()).ManagerSession;
 
-        var response = await manager.GetAsync(house.Fill(AccessMatrix.Project + "/ifc-files/{fileId}/model/elements?" + query));
+        var response = await manager.GetAsync(house.Fill(AccessMatrix.Project + "/models/{modelId}/versions/{versionId}/content/elements?" + query));
 
         ((int)response.Status).Should().BeLessThan(500, "{0}", response);
     }
@@ -32,21 +32,12 @@ public sealed class ReviewElementListTests(ProjectServer server)
     public async Task A3_16_Pages_together_show_every_element_once()
     {
         const int count = 300;
-        var manager = (await server.CastAsync()).ManagerSession;
-        var projectId = await manager.CreateProjectAsync();
-        var fileId = await manager.UploadSmallFileAsync(projectId);
-        // Many elements of one type have the same name in real models.
-        await new Database(server.App.ConnectionString).QueryAsync($"""
-            INSERT INTO "IfcModels" ("Id", "IfcFileId", "SchemaVersion", "ElementCount", "CreatedAt")
-            VALUES (gen_random_uuid(), '{fileId}', 'IFC4', {count}, now());
-            INSERT INTO "IfcElements" ("Id", "ModelId", "GlobalId", "Name", "ElementType", "IfcType", "CreatedAt")
-            SELECT gen_random_uuid(), m."Id", lpad(n::text, 22, '0'), 'Basic Wall', 'Wall', 'IfcWall', now()
-            FROM "IfcModels" m, generate_series(1, {count}) n WHERE m."IfcFileId" = '{fileId}';
-            """);
+        var model = await server.NewModelAsync();
+        var versionId = await model.UploadAndReadAsync(UploadBody.Of(IfcText.WithWalls(count)));
 
         var ids = new List<Guid>();
         for (var page = 1; page <= count / 50; page++)
-            ids.AddRange((await manager.GetAsync(ProjectCalls.PathOf(projectId, $"/ifc-files/{fileId}/model/elements?page={page}&pageSize=50")))
+            ids.AddRange((await model.TryReadVersionAsync(versionId, $"/content/elements?page={page}&pageSize=50"))
                 .Expect(HttpStatusCode.OK, "read a page").Json.GetProperty("items").EnumerateArray().Select(i => i.GetProperty("id").GetGuid()));
 
         ids.Should().HaveCount(count);

@@ -20,9 +20,9 @@ public sealed class ProjectTests(ProjectServer server)
             var response = await caller.PostAsync("/api/v1/projects", new { name = "  Caf\u00e9  ", description = "Text" });
 
             var project = response.Expect(HttpStatusCode.Created, "create").Json;
-            ExpectProject(project, "Caf\u00e9", "Text", "manager", ifcFileCount: 0);
+            ExpectProject(project, "Caf\u00e9", "Text", "manager", modelCount: 0);
             var projectId = project.GetProperty("id").GetGuid();
-            ExpectProject(await caller.ReadProjectAsync(projectId), "Caf\u00e9", "Text", "manager", ifcFileCount: 0);
+            ExpectProject(await caller.ReadProjectAsync(projectId), "Caf\u00e9", "Text", "manager", modelCount: 0);
             (await caller.ListRolesAsync(projectId)).Should().Equal(user.Username + " manager");
         }
     }
@@ -37,22 +37,24 @@ public sealed class ProjectTests(ProjectServer server)
     }
 
     [Fact, Trait("Rule", "A3.9")]
-    public async Task A3_9_Project_shows_the_role_of_the_caller_and_the_number_of_files()
+    public async Task A3_9_Project_shows_the_role_of_the_caller_and_the_number_of_models()
     {
         var (_, manager) = await server.NewUserAsync();
         var (member, session) = await server.NewUserAsync();
         using var _1 = manager;
         using var _2 = session;
-        var projectId = await manager.CreateProjectAsync("Counted", "Two files");
-        await manager.UploadSmallFileAsync(projectId);
-        await manager.UploadSmallFileAsync(projectId);
+        var projectId = await manager.CreateProjectAsync("Counted", "Two models");
+        var model = await ModelClient.CreateAsync(manager, projectId);
+        await ModelClient.CreateAsync(manager, projectId);
+        foreach (var _ in new[] { 1, 2, 3 })
+            await model.UploadAsync(UploadBody.Small);
         await manager.AddMemberAsync(projectId, member, "checker");
 
-        ExpectProject(await manager.ReadProjectAsync(projectId), "Counted", "Two files", "manager", ifcFileCount: 2);
-        ExpectProject(await session.ReadProjectAsync(projectId), "Counted", "Two files", "checker", ifcFileCount: 2);
-        ExpectProject((await session.ListProjectsAsync()).Single(), "Counted", "Two files", "checker", ifcFileCount: 2);
+        ExpectProject(await manager.ReadProjectAsync(projectId), "Counted", "Two models", "manager", modelCount: 2);
+        ExpectProject(await session.ReadProjectAsync(projectId), "Counted", "Two models", "checker", modelCount: 2);
+        ExpectProject((await session.ListProjectsAsync()).Single(), "Counted", "Two models", "checker", modelCount: 2);
         using var root = await server.Accounts.SignInAsRootAsync();
-        ExpectProject(await root.ReadProjectAsync(projectId), "Counted", "Two files", "manager", ifcFileCount: 2);
+        ExpectProject(await root.ReadProjectAsync(projectId), "Counted", "Two models", "manager", modelCount: 2);
     }
 
     [Fact, Trait("Rule", "A3.10")]
@@ -95,17 +97,17 @@ public sealed class ProjectTests(ProjectServer server)
             .Expect(HttpStatusCode.NoContent, "change").Body.Should().BeEmpty();
 
         var project = await manager.ReadProjectAsync(projectId);
-        ExpectProject(project, "After", "New", "manager", ifcFileCount: 0);
+        ExpectProject(project, "After", "New", "manager", modelCount: 0);
         project.GetProperty("updatedAt").GetDateTimeOffset().Should().BeOnOrAfter(project.GetProperty("createdAt").GetDateTimeOffset());
     }
 
-    private static void ExpectProject(JsonElement project, string name, string description, string role, int ifcFileCount)
+    private static void ExpectProject(JsonElement project, string name, string description, string role, int modelCount)
     {
         project.EnumerateObject().Select(p => p.Name).Should()
-            .BeEquivalentTo("id", "name", "description", "role", "ifcFileCount", "createdAt", "updatedAt");
+            .BeEquivalentTo("id", "name", "description", "role", "modelCount", "createdAt", "updatedAt");
         project.GetProperty("name").GetString().Should().Be(name);
         project.GetProperty("description").GetString().Should().Be(description);
         project.GetProperty("role").GetString().Should().Be(role);
-        project.GetProperty("ifcFileCount").GetInt32().Should().Be(ifcFileCount);
+        project.GetProperty("modelCount").GetInt32().Should().Be(modelCount);
     }
 }

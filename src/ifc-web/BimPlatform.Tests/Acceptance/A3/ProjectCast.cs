@@ -50,16 +50,15 @@ public sealed class ProjectCast
         return cast;
     }
 
-    /// <summary>A project with the four roles, the target as engineer and one file. An element id is real only when parsed.</summary>
+    /// <summary>A project with the four roles, the target as engineer and one model with one version. An element id is real only when parsed.</summary>
     public async Task<ProjectIds> CreateProjectAsync(bool parsed = false)
     {
         var projectId = await ManagerSession.CreateProjectAsync();
         foreach (var (account, role) in new[] { (Checker, "checker"), (Engineer, "engineer"), (Viewer, "viewer"), (Target, "engineer") })
             await ManagerSession.AddMemberAsync(projectId, account, role);
-        var fileId = parsed
-            ? await ManagerSession.UploadHouseAsync(projectId)
-            : await ManagerSession.UploadSmallFileAsync(projectId);
-        var elementId = parsed ? await ManagerSession.FirstElementAsync(projectId, fileId) : Guid.NewGuid();
-        return new ProjectIds(projectId, Target.UserId, fileId, elementId);
+        var model = await ModelClient.CreateAsync(ManagerSession, projectId);
+        var versionId = await model.UploadAndReadAsync(parsed ? UploadBody.House : UploadBody.Small);
+        var elementId = parsed ? await model.FirstElementAsync(versionId) : Guid.NewGuid();
+        return new ProjectIds(projectId, Target.UserId, model.Id, versionId, elementId);
     }
 }

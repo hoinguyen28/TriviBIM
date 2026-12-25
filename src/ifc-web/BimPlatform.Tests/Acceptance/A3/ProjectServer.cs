@@ -31,6 +31,13 @@ public sealed class ProjectServer : IAsyncLifetime
         return (account, await Accounts.SignInAsync(account));
     }
 
+    /// <summary>An empty model in a new project of the cast, used by the manager's session.</summary>
+    public async Task<ModelClient> NewModelAsync()
+    {
+        var manager = (await CastAsync()).ManagerSession;
+        return await ModelClient.CreateAsync(manager, await manager.CreateProjectAsync());
+    }
+
     public async Task<ApiCaller> TokenOfAsync(Account account) =>
         Accounts.WithToken((await Accounts.IssueTokenAsync(account)).Token);
 

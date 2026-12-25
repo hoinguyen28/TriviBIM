@@ -1,16 +1,11 @@
-using System.Diagnostics;
 using System.Net;
 using System.Text.Json;
-using BimPlatform.Tests.Support;
-using Xunit.Sdk;
 
 namespace BimPlatform.Tests.Acceptance.A3;
 
 /// <summary>The project requests of the contract. Methods that return data expect success.</summary>
 internal static class ProjectCalls
 {
-    private static readonly TimeSpan ParsingLimit = TimeSpan.FromSeconds(30);
-
     public static string PathOf(Guid projectId, string tail = "") => $"/api/v1/projects/{projectId}{tail}";
 
     /// <summary>Like <see cref="ApiCaller.SendAsync"/>, but an <see cref="UploadBody"/> goes as a multipart form.</summary>
@@ -56,31 +51,4 @@ internal static class ProjectCalls
     public static async Task<List<string>> ListRolesAsync(this ApiCaller caller, Guid projectId) =>
         (await caller.ListMembersAsync(projectId))
         .Select(m => $"{m.GetProperty("username").GetString()} {m.GetProperty("role").GetString()}").ToList();
-
-    /// <summary>Uploads a file and waits until the server has finished reading it.</summary>
-    public static async Task<Guid> UploadSmallFileAsync(this ApiCaller caller, Guid projectId) =>
-        await caller.UploadAsync(projectId, UploadBody.Small, expectedStatus: "Failed");
-
-    public static async Task<Guid> UploadHouseAsync(this ApiCaller caller, Guid projectId) =>
-        await caller.UploadAsync(projectId, new UploadBody("file", "house.ifc", await File.ReadAllBytesAsync(Fixtures.HouseV1)), "Parsed");
-
-    public static async Task<Guid> FirstElementAsync(this ApiCaller caller, Guid projectId, Guid fileId) =>
-        (await caller.GetAsync(PathOf(projectId, $"/ifc-files/{fileId}/model/elements"))).Expect(HttpStatusCode.OK, "list the elements")
-        .Json.GetProperty("items")[0].GetProperty("id").GetGuid();
-
-    private static async Task<Guid> UploadAsync(this ApiCaller caller, Guid projectId, UploadBody body, string expectedStatus)
-    {
-        var upload = await caller.SendAnyAsync("POST", PathOf(projectId, "/ifc-files"), body);
-        var fileId = upload.Expect(HttpStatusCode.Created, "upload a file").Json.GetProperty("id").GetGuid();
-        var time = Stopwatch.StartNew();
-        while (true)
-        {
-            var file = await caller.GetAsync(PathOf(projectId, $"/ifc-files/{fileId}"));
-            var status = file.Expect(HttpStatusCode.OK, "read the file").Json.GetProperty("status").GetString();
-            if (status == expectedStatus) return fileId;
-            if (status is "Parsed" or "Failed" || time.Elapsed > ParsingLimit)
-                throw new XunitException($"Setup: the file should become {expectedStatus}, but {file}.");
-            await Task.Delay(20);
-        }
-    }
 }

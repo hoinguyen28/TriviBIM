@@ -26,13 +26,16 @@ public sealed class CheckOrderTests(ProjectServer server)
         }
 
         wrong.Should().BeEmpty();
-        (await ProjectSnapshot.TakeAsync(server, project.ProjectId)).Should().Be(before);
+        await before.ExpectUnchangedAsync();
     }
 
     [Theory, Trait("Rule", "A3.3"), Trait("Rule", "A3.7")]
     [InlineData("PUT", AccessMatrix.Project + "/members/{userId}")]
     [InlineData("DELETE", AccessMatrix.Project + "/members/{userId}")]
-    [InlineData("DELETE", AccessMatrix.Project + "/ifc-files/{fileId}")]
+    [InlineData("PUT", AccessMatrix.Project + "/models/{modelId}")]
+    [InlineData("DELETE", AccessMatrix.Project + "/models/{modelId}")]
+    [InlineData("POST", AccessMatrix.Project + "/models/{modelId}/versions")]
+    [InlineData("DELETE", AccessMatrix.Project + "/models/{modelId}/versions/{versionId}")]
     public async Task A3_3_Member_without_the_right_gets_403_also_for_an_unknown_inner_id(string method, string path)
     {
         var endpoint = AccessMatrix.Find(method, path);
@@ -71,13 +74,15 @@ public sealed class CheckOrderTests(ProjectServer server)
             }
         }
 
-        (await ProjectSnapshot.TakeAsync(server, project.ProjectId)).Should().Be(before);
+        await before.ExpectUnchangedAsync();
     }
 
     [Theory, Trait("Rule", "A3.4"), Trait("Rule", "A3.7")]
     [InlineData("PUT", AccessMatrix.Project)]
     [InlineData("POST", AccessMatrix.Project + "/members")]
     [InlineData("PUT", AccessMatrix.Project + "/members/{userId}")]
+    [InlineData("POST", AccessMatrix.Project + "/models")]
+    [InlineData("PUT", AccessMatrix.Project + "/models/{modelId}")]
     public async Task A3_7_Unreadable_body_changes_nothing_and_does_not_show_the_project(string method, string path)
     {
         var endpoint = AccessMatrix.Find(method, path);
@@ -96,6 +101,6 @@ public sealed class CheckOrderTests(ProjectServer server)
                 project.Mask(response).Should().Be(unknown.Mask(await caller.SendAsync(method, unknown.Fill(path), "{ broken")), name);
         }
 
-        (await ProjectSnapshot.TakeAsync(server, project.ProjectId)).Should().Be(before);
+        await before.ExpectUnchangedAsync();
     }
 }

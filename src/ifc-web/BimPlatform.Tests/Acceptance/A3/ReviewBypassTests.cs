@@ -45,8 +45,8 @@ public sealed class ReviewBypassTests(ProjectServer server)
 
     private static IEnumerable<Func<ProjectIds, string>> Spellings()
     {
-        foreach (var tail in new[] { "", "/", "/members", "/MEMBERS/", "/ifc-files", "/ifc-files/{fileId}", "/ifc-files/{fileId}/download",
-                     "/ifc-files/{fileId}/model", "/elements/{elementId}", "/elements", "/members/not-an-id", "//members", "?projectId={fileId}" })
+        foreach (var tail in new[] { "", "/", "/members", "/MEMBERS/", "/models", "/models/{modelId}", "/models/{modelId}/versions/{versionId}/download",
+                     "/models/{modelId}/versions/{versionId}/content", "/elements/{elementId}", "/elements", "/members/not-an-id", "//members", "?projectId={versionId}" })
             yield return ids => ids.Fill(AccessMatrix.Project + tail);
         foreach (var format in new[] { "N", "B", "P", "X" })
             yield return ids => $"/api/v1/projects/{Uri.EscapeDataString(ids.ProjectId.ToString(format))}";
@@ -54,6 +54,6 @@ public sealed class ReviewBypassTests(ProjectServer server)
         yield return ids => $"/api/v1/projects/%20{ids.ProjectId}%20";
         yield return ids => $"/api/v1/projects%2F{ids.ProjectId}";
         yield return ids => $"/api/v1/projects/x/..%2F{ids.ProjectId}";
-        yield return ids => $"/api/v1/ifc-files/{ids.FileId}/model";
+        yield return ids => $"/api/v1/ifc-files/{ids.VersionId}/model";
     }
 }

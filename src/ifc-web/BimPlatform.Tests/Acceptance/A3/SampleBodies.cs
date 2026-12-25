@@ -10,8 +10,11 @@ internal sealed record SampleBodies(object? Valid, params object[] Wrong)
         ("POST", "/members") => new(new { username = newMember, role = "viewer" },
             new { }, new { username = newMember, role = "owner" }, new { username = AccountServer.NewName("nobody"), role = "viewer" }),
         ("PUT", "/members/{userId}") => new(new { role = "checker" }, new { }, new { role = "owner" }),
-        ("POST", "/ifc-files") => new(UploadBody.Small,
-            UploadBody.Small with { Field = "other" }, UploadBody.Small with { FileName = "small.txt" }),
+        ("POST", "/models") or ("PUT", "/models/{modelId}") => new(new { name = ModelClient.NewName() },
+            new { }, new { name = " " }, new { name = new string('x', 201) }),
+        ("POST", "/models/{modelId}/versions") => new(UploadBody.Small,
+            UploadBody.Small with { Field = "other" }, UploadBody.Small with { FileName = "small.txt" },
+            UploadBody.Small with { Content = "no model"u8.ToArray() }, UploadBody.Small with { Note = new string('x', 1001) }),
         _ => new((object?)null),
     };
 }

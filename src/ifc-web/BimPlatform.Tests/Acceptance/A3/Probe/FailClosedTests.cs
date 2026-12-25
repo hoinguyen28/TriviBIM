@@ -11,8 +11,8 @@ public sealed class FailClosedTests(ProjectServer server)
     [
         ("GET", AccessMatrix.Project + "/undeclared"),
         ("POST", AccessMatrix.Project + "/undeclared"),
-        ("PUT", AccessMatrix.Project + "/undeclared/{fileId}"),
-        ("DELETE", AccessMatrix.Project + "/undeclared/{fileId}"),
+        ("PUT", AccessMatrix.Project + "/undeclared/{versionId}"),
+        ("DELETE", AccessMatrix.Project + "/undeclared/{versionId}"),
         ("GET", AccessMatrix.Project + "/undeclared-other-name"),
         ("GET", AccessMatrix.Project + "/undeclared-text"),
     ];

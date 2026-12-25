@@ -16,14 +16,22 @@ public sealed class TestApp : IAsyncDisposable
 
     public string ConnectionString { get; }
     public string StoragePath { get; }
+
+    /// <summary>A private folder some levels above <see cref="StoragePath"/>, so that a file written outside the storage is seen.</summary>
+    public string StorageRoot { get; }
+
+    /// <summary>For temporary files of a server that runs in its own process.</summary>
+    public string TempPath => Path.Combine(StorageRoot, "temp");
+
     public IReadOnlyDictionary<string, string?> Settings => _settings;
 
     /// <summary>The server's clock. It keeps its offset over a restart.</summary>
     public TestClock Clock { get; } = new();
 
-    private TestApp(string connectionString, string storagePath, Dictionary<string, string?> settings)
+    private TestApp(string connectionString, string storageRoot, string storagePath, Dictionary<string, string?> settings)
     {
         ConnectionString = connectionString;
+        StorageRoot = storageRoot;
         StoragePath = storagePath;
         _settings = settings;
     }
@@ -32,7 +40,8 @@ public sealed class TestApp : IAsyncDisposable
     public static async Task<TestApp> CreateAsync(IReadOnlyDictionary<string, string?>? settings = null)
     {
         var connection = await PostgresServer.CreateDatabaseAsync();
-        var storage = Path.Combine(Path.GetTempPath(), "bimplatform-test-files-" + Guid.NewGuid().ToString("N"));
+        var root = Path.Combine(Path.GetTempPath(), "bimplatform-test-files-" + Guid.NewGuid().ToString("N"));
+        var storage = Path.Combine(root, "1", "2", "3", "files");
         var all = new Dictionary<string, string?>
         {
             ["ConnectionStrings:DefaultConnection"] = connection,
@@ -40,7 +49,7 @@ public sealed class TestApp : IAsyncDisposable
         };
         foreach (var (key, value) in settings ?? new Dictionary<string, string?>())
             all[key] = value;
-        return new TestApp(connection, storage, all);
+        return new TestApp(connection, root, storage, all);
     }
 
     /// <summary>Creates the data and starts the server. Startup errors are thrown to the caller.</summary>
@@ -93,8 +102,8 @@ public sealed class TestApp : IAsyncDisposable
     {
         await StopAsync();
         await PostgresServer.DropDatabaseAsync(ConnectionString);
-        if (Directory.Exists(StoragePath))
-            Directory.Delete(StoragePath, recursive: true);
+        if (Directory.Exists(StorageRoot))
+            Directory.Delete(StorageRoot, recursive: true);
     }
 
     private sealed class Factory(Dictionary<string, string?> settings, TimeProvider clock) : WebApplicationFactory<Program>

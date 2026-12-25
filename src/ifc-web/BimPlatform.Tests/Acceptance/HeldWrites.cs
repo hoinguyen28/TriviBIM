@@ -13,11 +13,7 @@ internal static class HeldWrites
 {
     public static async Task<ApiResponse[]> RunAsync(TestApp app, string username, params Func<Task<ApiResponse>>[] requests)
     {
-        var tables = (await SecretScan.DumpAsync(app.ConnectionString))
-            .Where(row => SecretScan.ValuesOf(row).Contains(username, StringComparer.OrdinalIgnoreCase))
-            .Select(row => row[..row.IndexOf(" {", StringComparison.Ordinal)]).Distinct().ToList();
-        if (tables.Count == 0)
-            throw new XunitException("Setup: no table holds the user name, so the account rows cannot be held.");
+        var tables = await TablesWithAsync(app, username);
 
         await using var connection = new NpgsqlConnection(app.ConnectionString);
         await connection.OpenAsync();
@@ -29,6 +25,15 @@ internal static class HeldWrites
         await WaitUntilBlockedAsync(app, requests.Length, running);
         await transaction.CommitAsync();
         return await running;
+    }
+
+    /// <summary>The tables with a row that holds the value, whatever they are called.</summary>
+    public static async Task<List<string>> TablesWithAsync(TestApp app, string value)
+    {
+        var tables = (await SecretScan.DumpAsync(app.ConnectionString))
+            .Where(row => SecretScan.ValuesOf(row).Contains(value, StringComparer.OrdinalIgnoreCase))
+            .Select(row => row[..row.IndexOf(" {", StringComparison.Ordinal)]).Distinct().ToList();
+        return tables.Count > 0 ? tables : throw new XunitException($"Setup: no table holds '{value}', so its rows cannot be held.");
     }
 
     // A correct server can let one request in at a time; then fewer connections wait and the time limit ends the wait.

@@ -6,11 +6,11 @@ namespace BimPlatform.Tests.Acceptance.A3;
 public sealed class OldAddressTests(ProjectServer server)
 {
     [Theory, Trait("Rule", "A3.17")]
-    [InlineData("GET", "/api/v1/ifc-files/{fileId}")]
-    [InlineData("DELETE", "/api/v1/ifc-files/{fileId}")]
-    [InlineData("GET", "/api/v1/ifc-files/{fileId}/download")]
-    [InlineData("GET", "/api/v1/ifc-files/{fileId}/model")]
-    [InlineData("GET", "/api/v1/ifc-files/{fileId}/model/elements")]
+    [InlineData("GET", "/api/v1/ifc-files/{versionId}")]
+    [InlineData("DELETE", "/api/v1/ifc-files/{versionId}")]
+    [InlineData("GET", "/api/v1/ifc-files/{versionId}/download")]
+    [InlineData("GET", "/api/v1/ifc-files/{versionId}/model")]
+    [InlineData("GET", "/api/v1/ifc-files/{versionId}/model/elements")]
     [InlineData("GET", "/api/v1/elements/{elementId}")]
     public async Task A3_17_Old_address_with_a_real_id_is_404(string method, string path)
     {

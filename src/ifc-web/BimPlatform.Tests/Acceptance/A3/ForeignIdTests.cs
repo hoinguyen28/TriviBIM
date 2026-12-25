@@ -7,7 +7,7 @@ namespace BimPlatform.Tests.Acceptance.A3;
 [Collection(A3Collection.Name)]
 public sealed class ForeignIdTests(ProjectServer server)
 {
-    [Theory, Trait("Rule", "A3.18"), Trait("Rule", "A3.14")]
+    [Theory, Trait("Rule", "A3.18"), Trait("Rule", "A3.14"), Trait("Rule", "A4.2")]
     [MemberData(nameof(AccessMatrix.WithInnerId), MemberType = typeof(AccessMatrix))]
     public async Task A3_18_Id_of_another_project_is_like_an_unknown_id(string method, string path)
     {
@@ -29,7 +29,7 @@ public sealed class ForeignIdTests(ProjectServer server)
             foreign.Mask(response).Should().Be(unknown.Mask(await caller.SendAnyAsync(method, unknown.Fill(path), body)), name);
         }
 
-        (await ProjectSnapshot.TakeAsync(server, own.ProjectId, other.ProjectId)).Should().Be(before);
+        await before.ExpectUnchangedAsync();
     }
 
     [Fact, Trait("Rule", "A3.18")]
@@ -40,7 +40,7 @@ public sealed class ForeignIdTests(ProjectServer server)
         var own = await cast.CreateProjectAsync();
         var foreign = house with { ProjectId = own.ProjectId };
 
-        foreach (var row in AccessMatrix.Rows.Where(r => r.Method == "GET" && (r.Tail.Contains("{fileId}") || r.Tail.Contains("{elementId}"))))
+        foreach (var row in AccessMatrix.Rows.Where(r => r.Method == "GET" && (r.Tail.Contains("{modelId}") || r.Tail.Contains("{elementId}"))))
         {
             (await cast.ManagerSession.GetAsync(foreign.Fill(row.Path))).Expect(HttpStatusCode.NotFound, "the wrong project");
             (await cast.ManagerSession.GetAsync(house.Fill(row.Path))).Expect(HttpStatusCode.OK, "the right project");
@@ -48,18 +48,17 @@ public sealed class ForeignIdTests(ProjectServer server)
     }
 
     [Fact, Trait("Rule", "A3.18")]
-    public async Task A3_18_File_list_and_count_have_only_the_files_of_the_project()
+    public async Task A3_18_Lists_and_count_have_only_the_models_and_files_of_the_project()
     {
         var (_, manager) = await server.NewUserAsync();
         using var _1 = manager;
-        var first = await manager.CreateProjectAsync();
+        var first = await ModelClient.CreateAsync(manager, await manager.CreateProjectAsync());
         var second = await manager.CreateProjectAsync();
-        var fileId = await manager.UploadSmallFileAsync(first);
+        var versionId = (await first.UploadAsync(UploadBody.Small)).GetProperty("id").GetGuid();
 
-        (await manager.GetAsync(ProjectCalls.PathOf(first, "/ifc-files"))).Json.EnumerateArray()
-            .Select(f => f.GetProperty("id").GetGuid()).Should().Equal(fileId);
-        (await manager.GetAsync(ProjectCalls.PathOf(second, "/ifc-files"))).Expect(HttpStatusCode.OK, "no files")
-            .Json.GetArrayLength().Should().Be(0);
-        (await manager.ReadProjectAsync(second)).GetProperty("ifcFileCount").GetInt32().Should().Be(0);
+        (await ModelClient.ListAsync(manager, first.ProjectId)).Select(m => m.GetProperty("id").GetGuid()).Should().Equal(first.Id);
+        (await first.ListVersionsAsync()).Select(v => v.GetProperty("id").GetGuid()).Should().Equal(versionId);
+        (await ModelClient.ListAsync(manager, second)).Should().BeEmpty();
+        (await manager.ReadProjectAsync(second)).GetProperty("modelCount").GetInt32().Should().Be(0);
     }
 }

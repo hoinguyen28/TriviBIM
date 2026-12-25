@@ -1,7 +1,6 @@
 using System.Net;
 using System.Text;
 using FluentAssertions;
-using FluentAssertions.Execution;
 
 namespace BimPlatform.Tests.Acceptance.A3;
 
@@ -9,6 +8,8 @@ namespace BimPlatform.Tests.Acceptance.A3;
 [Collection(A3Collection.Name)]
 public sealed class ReviewUploadTests(ProjectServer server)
 {
+    private const string UploadPath = AccessMatrix.Project + "/models/{modelId}/versions";
+
     [Theory, Trait("Rule", "A3.3"), Trait("Rule", "A3.7")]
     [InlineData(null)]
     [InlineData("application/json")]
@@ -16,7 +17,7 @@ public sealed class ReviewUploadTests(ProjectServer server)
     {
         var cast = await server.CastAsync();
         var project = await cast.CreateProjectAsync();
-        var path = ProjectCalls.PathOf(project.ProjectId, "/ifc-files");
+        var path = project.Fill(UploadPath);
 
         var viewer = await PostAsync(cast[Who.Viewer][0].Caller, path, contentType);
         var manager = await PostAsync(cast.ManagerSession, path, contentType);
@@ -32,37 +33,35 @@ public sealed class ReviewUploadTests(ProjectServer server)
     {
         using var nobody = server.Accounts.Anonymous();
 
-        var response = await PostAsync(nobody, ProjectCalls.PathOf(Guid.NewGuid(), "/ifc-files"), contentType);
+        var response = await PostAsync(nobody, ProjectIds.Unknown().Fill(UploadPath), contentType);
 
         response.Expect(HttpStatusCode.Unauthorized, "a known address without a sign-in");
     }
 
-    [Theory, Trait("Rule", "A3.16")]
+    [Theory, Trait("Rule", "A3.16"), Trait("Rule", "A4.14")]
     [InlineData("too long")]
     [InlineData("NUL")]
-    public async Task A3_16_File_name_that_cannot_be_stored_is_a_client_error_and_stores_nothing(string kind)
+    public async Task A3_16_File_name_that_cannot_be_stored_is_a_field_error_and_stores_nothing(string kind)
     {
-        var manager = (await server.CastAsync()).ManagerSession;
-        var projectId = await manager.CreateProjectAsync();
+        var model = await server.NewModelAsync();
         // The client library refuses a NUL in a header value, so the NUL goes in the encoded form of RFC 5987.
         var disposition = kind == "NUL" ? "filename*=UTF-8''nul%00name.ifc" : $"filename=\"{new string('n', 497)}.ifc\"";
-        var before = ProjectSnapshot.StoredFiles(server).ToList();
+        var files = StoredFiles.Remember(server.App);
 
-        var response = await PostAsync(manager, ProjectCalls.PathOf(projectId, "/ifc-files"), "multipart/form-data; boundary=b",
-            $"--b\r\nContent-Disposition: form-data; name=\"file\"; {disposition}\r\nContent-Type: application/octet-stream\r\n\r\nno model\r\n--b--\r\n");
+        var response = await PostAsync(model.Caller, model.PathOf("/versions"), "multipart/form-data; boundary=b",
+            $"--b\r\nContent-Disposition: form-data; name=\"file\"; {disposition}\r\nContent-Type: application/octet-stream\r\n\r\n{IfcText.Text()}\r\n--b--\r\n");
 
-        using var _ = new AssertionScope();
-        ((int)response.Status).Should().BeInRange(400, 499, "{0}", response);
-        ProjectSnapshot.StoredFiles(server).Should().Equal(before);
+        response.ExpectFieldError("file", "the name is " + kind);
+        (await model.ListVersionsAsync()).Should().BeEmpty();
+        await files.ExpectNothingNewAsync("refused");
     }
 
-    [Fact, Trait("Rule", "A3.16")]
+    [Fact, Trait("Rule", "A3.16"), Trait("Rule", "A4.14")]
     public async Task A3_16_File_name_of_500_characters_is_accepted()
     {
-        var manager = (await server.CastAsync()).ManagerSession;
-        var projectId = await manager.CreateProjectAsync();
+        var model = await server.NewModelAsync();
 
-        (await manager.SendAnyAsync("POST", ProjectCalls.PathOf(projectId, "/ifc-files"), UploadBody.Small with { FileName = new string('n', 496) + ".ifc" }))
+        (await model.TryUploadAsync(UploadBody.Small with { FileName = new string('n', 496) + ".ifc" }))
             .Expect(HttpStatusCode.Created, "the longest name the database can hold");
     }
 
@@ -71,10 +70,9 @@ public sealed class ReviewUploadTests(ProjectServer server)
     [InlineData("multipart/form-data; boundary=other")]
     public async Task A3_16_Broken_form_is_a_client_error(string contentType)
     {
-        var manager = (await server.CastAsync()).ManagerSession;
-        var projectId = await manager.CreateProjectAsync();
+        var model = await server.NewModelAsync();
 
-        var response = await PostAsync(manager, ProjectCalls.PathOf(projectId, "/ifc-files"), contentType, "--b\r\nbroken");
+        var response = await PostAsync(model.Caller, model.PathOf("/versions"), contentType, "--b\r\nbroken");
 
         ((int)response.Status).Should().BeInRange(400, 499, "{0}", response);
     }
