@@ -15,6 +15,6 @@ public class GetIfcFilesQueryHandler : IRequestHandler<GetIfcFilesQuery, IReadOn
     public async Task<IReadOnlyList<IfcFileDto>> Handle(GetIfcFilesQuery request, CancellationToken ct)
     {
         var files = await _ifcFileRepository.GetByProjectAsync(request.ProjectId, ct);
-        return files.Select(GetIfcFileQueryHandler.ToDto).ToList();
+        return files.Select(IfcFileDto.From).ToList();
     }
 }

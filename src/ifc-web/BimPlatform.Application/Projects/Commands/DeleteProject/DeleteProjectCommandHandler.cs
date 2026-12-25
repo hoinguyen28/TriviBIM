@@ -18,10 +18,8 @@ public class DeleteProjectCommandHandler : IRequestHandler<DeleteProjectCommand>
 
     public async Task Handle(DeleteProjectCommand request, CancellationToken ct)
     {
-        var project = await _projectRepository.GetByIdAsync(request.Id, ct)
-            ?? throw new ProjectNotFoundException(request.Id);
-
-        await _projectRepository.DeleteAsync(project.Id, ct);
-        await _fileStorage.DeleteContainerAsync($"projects/{project.Id}", ct);
+        if (!await _projectRepository.TryDeleteAsync(request.Id, ct))
+            throw new ProjectNotFoundException(request.Id);
+        await _fileStorage.DeleteContainerAsync($"projects/{request.Id}", ct);
     }
 }

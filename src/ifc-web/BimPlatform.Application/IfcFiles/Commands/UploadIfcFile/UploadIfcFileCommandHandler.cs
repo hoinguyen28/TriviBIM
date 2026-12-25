@@ -41,15 +41,17 @@ public class UploadIfcFileCommandHandler : IRequestHandler<UploadIfcFileCommand,
             new FilePath(storagePath),
             new FileSize(request.FileSizeInBytes));
 
-        await _ifcFileRepository.AddAsync(ifcFile, ct);
+        try
+        {
+            await _ifcFileRepository.AddAsync(ifcFile, ct);
+        }
+        catch
+        {
+            await _fileStorage.DeleteAsync(storagePath, CancellationToken.None);
+            throw;
+        }
         await _parsingQueue.EnqueueAsync(ifcFile.Id, ct);
 
-        return ToDto(ifcFile);
+        return IfcFileDto.From(ifcFile);
     }
-
-    private static IfcFileDto ToDto(IfcFile f) => new(
-        f.Id, f.ProjectId, f.OriginalFileName,
-        f.SizeInBytes.Value, f.SizeInBytes.ToHumanReadable(),
-        f.Status.ToString(), f.ParseErrorMessage,
-        f.CreatedAt, f.UpdatedAt);
 }

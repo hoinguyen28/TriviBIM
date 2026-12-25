@@ -14,7 +14,7 @@ public class CsrfMiddleware(RequestDelegate next)
     {
         if (IsReadOnly(context.Request.Method)
             || context.User.Identity?.AuthenticationType == AuthenticationSchemes.AccessToken
-            || context.GetEndpoint()?.Metadata.GetMetadata<CsrfExemptAttribute>() is not null
+            || context.GetEndpoint()?.Metadata.GetMetadata<UnknownAddressAttribute>() is not null
             || context.Request.Headers[Header] is ["1"])
             await next(context);
         else

@@ -31,7 +31,9 @@ public class LocalFileStorageService : IFileStorageService
     public Task<Stream> GetAsync(string storagePath, CancellationToken ct = default)
     {
         var fullPath = Path.Combine(_basePath, storagePath);
-        Stream stream = File.OpenRead(fullPath);
+        // On Windows an open download would otherwise block the deletion of the file.
+        Stream stream = new FileStream(fullPath, FileMode.Open, FileAccess.Read,
+            FileShare.Read | FileShare.Delete, bufferSize: 81920, useAsync: true);
         return Task.FromResult(stream);
     }
 

@@ -14,6 +14,9 @@ public class ProjectRepository : IProjectRepository
     public async Task<Project?> GetByIdAsync(Guid id, CancellationToken ct = default)
         => await _db.Projects.FirstOrDefaultAsync(p => p.Id == id, ct);
 
+    public Task<bool> ExistsAsync(Guid id, CancellationToken ct = default)
+        => _db.Projects.AnyAsync(p => p.Id == id, ct);
+
     public async Task<ProjectOverview?> GetOverviewAsync(Guid id, Guid userId, CancellationToken ct = default)
         => await Overviews(_db.Projects.Where(p => p.Id == id), userId).FirstOrDefaultAsync(ct);
 
@@ -30,21 +33,22 @@ public class ProjectRepository : IProjectRepository
         return project;
     }
 
-    public async Task UpdateAsync(Project project, CancellationToken ct = default)
+    public async Task<bool> TryUpdateAsync(Project project, CancellationToken ct = default)
     {
         _db.Projects.Update(project);
-        await _db.SaveChangesAsync(ct);
-    }
-
-    public async Task DeleteAsync(Guid id, CancellationToken ct = default)
-    {
-        var project = await _db.Projects.FindAsync(new object[] { id }, ct);
-        if (project is not null)
+        try
         {
-            _db.Projects.Remove(project);
             await _db.SaveChangesAsync(ct);
+            return true;
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return false;
         }
     }
+
+    public async Task<bool> TryDeleteAsync(Guid id, CancellationToken ct = default)
+        => await _db.Projects.Where(p => p.Id == id).ExecuteDeleteAsync(ct) > 0;
 
     private static IQueryable<ProjectOverview> Overviews(IQueryable<Project> projects, Guid userId)
         => projects.AsNoTracking().Select(p => new ProjectOverview(

@@ -22,7 +22,12 @@ builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUserService, HttpContextCurrentUserService>();
 builder.Services.AddControllers(JsonInput.AcceptUtf8Only)
-    .ConfigureApiBehaviorOptions(options => options.InvalidModelStateResponseFactory = InvalidRequest.Response);
+    .ConfigureApiBehaviorOptions(options =>
+    {
+        options.InvalidModelStateResponseFactory = InvalidRequest.Response;
+        // Otherwise an upload that is no form matches no endpoint and gets 404 instead of the real reason.
+        options.SuppressConsumesConstraintForFormFileParameters = true;
+    });
 builder.Services.AddSignIn();
 
 builder.Services.AddSingleton<DatabaseHealthCheck>();
@@ -93,7 +98,7 @@ app.MapHealthChecks("/health", new()
 {
     ResponseWriter = (context, report) => context.Response.WriteAsJsonAsync(new { status = report.Status.ToString() })
 });
-app.Map("/api/{**path}", () => Results.NotFound()).WithMetadata(new CsrfExemptAttribute());
+app.Map("/api/{**path}", () => Results.NotFound()).WithMetadata(new UnknownAddressAttribute());
 
 await app.RunAsync();
 return 0;

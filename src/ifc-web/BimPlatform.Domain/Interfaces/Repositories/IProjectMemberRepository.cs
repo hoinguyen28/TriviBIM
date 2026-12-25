@@ -10,6 +10,8 @@ public interface IProjectMemberRepository
 
     Task<ProjectMember?> GetAsync(Guid projectId, Guid userId, CancellationToken ct = default);
 
+    Task<ProjectRole?> GetRoleAsync(Guid projectId, Guid userId, CancellationToken ct = default);
+
     /// <summary>Returns false when the user is a member already.</summary>
     Task<bool> TryAddAsync(ProjectMember member, CancellationToken ct = default);
 

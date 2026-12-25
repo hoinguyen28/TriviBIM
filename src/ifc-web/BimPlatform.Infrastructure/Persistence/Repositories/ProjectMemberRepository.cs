@@ -18,6 +18,9 @@ public class ProjectMemberRepository(BimPlatformDbContext db) : IProjectMemberRe
     public Task<ProjectMember?> GetAsync(Guid projectId, Guid userId, CancellationToken ct = default)
         => Find(projectId, userId).AsNoTracking().Include(m => m.User).FirstOrDefaultAsync(ct);
 
+    public Task<ProjectRole?> GetRoleAsync(Guid projectId, Guid userId, CancellationToken ct = default)
+        => Find(projectId, userId).Select(m => (ProjectRole?)m.Role).FirstOrDefaultAsync(ct);
+
     public async Task<bool> TryAddAsync(ProjectMember member, CancellationToken ct = default)
     {
         db.ProjectMembers.Add(member);
@@ -51,15 +54,19 @@ public class ProjectMemberRepository(BimPlatformDbContext db) : IProjectMemberRe
         // Two managers who remove each other change different member rows, so the project row puts the changes in order.
         await db.Database.ExecuteSqlAsync($"""SELECT 1 FROM "Projects" WHERE "Id" = {projectId} FOR UPDATE""", ct);
 
-        if (!staysManager && !await db.ProjectMembers.AnyAsync(
-                m => m.ProjectId == projectId && m.UserId != userId && m.Role == ProjectRole.Manager, ct)
-            && await Find(projectId, userId).AnyAsync(ct))
-            return MemberChangeResult.LastManager;
-        if (await change(Find(projectId, userId)) == 0)
+        var role = await GetRoleAsync(projectId, userId, ct);
+        if (role is null)
             return MemberChangeResult.NotFound;
+        if (role == ProjectRole.Manager && !staysManager && !await HasOtherManagerAsync(projectId, userId, ct))
+            return MemberChangeResult.LastManager;
+
+        await change(Find(projectId, userId));
         await transaction.CommitAsync(ct);
         return MemberChangeResult.Changed;
     }
+
+    private Task<bool> HasOtherManagerAsync(Guid projectId, Guid userId, CancellationToken ct)
+        => db.ProjectMembers.AnyAsync(m => m.ProjectId == projectId && m.UserId != userId && m.Role == ProjectRole.Manager, ct);
 
     private IQueryable<ProjectMember> Find(Guid projectId, Guid userId)
         => db.ProjectMembers.Where(m => m.ProjectId == projectId && m.UserId == userId);

@@ -18,12 +18,6 @@ public class GetIfcFileQueryHandler : IRequestHandler<GetIfcFileQuery, IfcFileDt
         var file = await _ifcFileRepository.GetInProjectAsync(request.ProjectId, request.Id, ct)
             ?? throw new IfcFileNotFoundException(request.Id);
 
-        return ToDto(file);
+        return IfcFileDto.From(file);
     }
-
-    internal static IfcFileDto ToDto(IfcFile f) => new(
-        f.Id, f.ProjectId, f.OriginalFileName,
-        f.SizeInBytes.Value, f.SizeInBytes.ToHumanReadable(),
-        f.Status.ToString(), f.ParseErrorMessage,
-        f.CreatedAt, f.UpdatedAt);
 }

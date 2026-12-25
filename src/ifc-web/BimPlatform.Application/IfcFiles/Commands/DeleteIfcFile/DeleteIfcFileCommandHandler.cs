@@ -21,7 +21,9 @@ public class DeleteIfcFileCommandHandler : IRequestHandler<DeleteIfcFileCommand>
         var ifcFile = await _ifcFileRepository.GetInProjectAsync(request.ProjectId, request.Id, ct)
             ?? throw new IfcFileNotFoundException(request.Id);
 
+        // The row goes first: a stored file without a row is only wasted space, a row without its file is a broken file.
+        if (!await _ifcFileRepository.TryDeleteAsync(ifcFile.Id, ct))
+            throw new IfcFileNotFoundException(request.Id);
         await _fileStorage.DeleteAsync(ifcFile.StoragePath.Value, ct);
-        await _ifcFileRepository.DeleteAsync(ifcFile.Id, ct);
     }
 }

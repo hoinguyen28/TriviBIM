@@ -1,6 +1,8 @@
 using BimPlatform.Domain.Entities;
+using BimPlatform.Domain.Exceptions;
 using BimPlatform.Domain.Interfaces.Repositories;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace BimPlatform.Infrastructure.Persistence.Repositories;
 
@@ -25,8 +27,15 @@ public class IfcFileRepository : IIfcFileRepository
     public async Task<IfcFile> AddAsync(IfcFile file, CancellationToken ct = default)
     {
         await _db.IfcFiles.AddAsync(file, ct);
-        await _db.SaveChangesAsync(ct);
-        return file;
+        try
+        {
+            await _db.SaveChangesAsync(ct);
+            return file;
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.ForeignKeyViolation })
+        {
+            throw new ProjectNotFoundException(file.ProjectId);
+        }
     }
 
     public async Task UpdateAsync(IfcFile file, CancellationToken ct = default)
@@ -35,13 +44,6 @@ public class IfcFileRepository : IIfcFileRepository
         await _db.SaveChangesAsync(ct);
     }
 
-    public async Task DeleteAsync(Guid id, CancellationToken ct = default)
-    {
-        var file = await _db.IfcFiles.FindAsync(new object[] { id }, ct);
-        if (file is not null)
-        {
-            _db.IfcFiles.Remove(file);
-            await _db.SaveChangesAsync(ct);
-        }
-    }
+    public async Task<bool> TryDeleteAsync(Guid id, CancellationToken ct = default)
+        => await _db.IfcFiles.Where(f => f.Id == id).ExecuteDeleteAsync(ct) > 0;
 }

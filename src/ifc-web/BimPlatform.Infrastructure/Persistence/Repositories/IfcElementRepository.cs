@@ -52,6 +52,7 @@ public class IfcElementRepository : IIfcElementRepository
         var totalCount = await query.CountAsync(ct);
         var items = await query
             .OrderBy(e => e.Name)
+            .ThenBy(e => e.Id)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync(ct);
