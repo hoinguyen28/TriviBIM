@@ -18,6 +18,8 @@ namespace TriviBIM.Plugin.Views
             "M16,4 L29,27 L3,27 Z", "M16,12 V19 M16,23 V23.2");
         public static readonly DrawingImage Tools = CreateOutline(
             "M5,5 H13 V13 H5 Z M5,19 H13 V27 H5 Z", "M18,7 H27 M18,11 H24 M18,21 H27 M18,25 H24");
+        public static readonly DrawingImage Numbering = CreateOutline(
+            "M4,5 H28 V27 H4 Z", "M14,9 L12,23 M20,9 L18,23 M9,13 H24 M8,19 H23");
 
         private static DrawingImage CreateReport()
         {

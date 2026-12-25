@@ -19,6 +19,11 @@
     See `Checklist-Hoi-v0.1.0.md` P2-001 scope — "Option 2 refined".
   -->
   <ItemGroup>
+    <Compile Include="../../src/addin/Numbering/NumberingItem.cs" Link="Addin/Numbering/NumberingItem.cs" />
+    <Compile Include="../../src/addin/Numbering/NumberingRule.cs" Link="Addin/Numbering/NumberingRule.cs" />
+    <Compile Include="../../src/addin/Numbering/NumberingOrder.cs" Link="Addin/Numbering/NumberingOrder.cs" />
+    <Compile Include="../../src/addin/Numbering/NumberingPlan.cs" Link="Addin/Numbering/NumberingPlan.cs" />
+    <Compile Include="../../src/addin/Numbering/NumberingViewModel.cs" Link="Addin/Numbering/NumberingViewModel.cs" />
     <Compile Include="..\..\src\shared\Documents\**\*.cs" LinkBase="Shared\Documents" />
     <Compile Include="../../src/shared/Handlers/Elements/PlacementInput.cs" Link="Shared/Handlers/Elements/PlacementInput.cs" />
     <Compile Include="../../src/shared/Handlers/Mep/DuctSectionInput.cs" Link="Shared/Handlers/Mep/DuctSectionInput.cs" />

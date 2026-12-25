@@ -95,6 +95,7 @@ namespace TriviBIM.Plugin
             if (locChanged)
             {
                 RibbonSetup.RefreshPanelTitles();
+                Addin.AddinRibbon.RefreshText();
                 if (_ribbon.CopyInfoButton != null)
                 {
                     _ribbon.CopyInfoButton.ItemText = L.T("ribbon.copyInfo.text");

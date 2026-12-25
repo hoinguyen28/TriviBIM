@@ -27,6 +27,7 @@ namespace TriviBIM.Plugin
     public static class RibbonSetup
     {
         private const string TabName = "TriviBIM";
+        private const string AddinPanel = "Addin";
         private const string ConnectionPanel = "Connection";
         private const string MonitorPanel = "Monitor";
         private const string SettingsPanel = "Settings";
@@ -39,6 +40,8 @@ namespace TriviBIM.Plugin
         {
             EnsureTab(application);
             var result = new RibbonResult();
+
+            Addin.AddinRibbon.Create(ResolvePanel(application, AddinPanel));
 
             var connection = ResolvePanel(application, ConnectionPanel);
             result.ToggleButton = AddPushButton(connection, ButtonData("ToggleMcp", "ToggleMcpCommand",
@@ -179,6 +182,7 @@ namespace TriviBIM.Plugin
         {
             switch (panelName)
             {
+                case AddinPanel: return L.T("ribbon.panel.addin");
                 case ConnectionPanel: return L.T("ribbon.panel.connection");
                 case MonitorPanel: return L.T("ribbon.panel.monitor");
                 case SettingsPanel: return L.T("ribbon.panel.settings");

@@ -40,6 +40,7 @@
   <!-- Shared source compiled into this project -->
   <ItemGroup>
     <Compile Include="..\shared\**\*.cs" LinkBase="Shared" />
+    <Compile Include="..\addin\**\*.cs" LinkBase="Addin" />
     <EmbeddedResource Include="..\shared\Localization\Catalog\strings.*.json" WithCulture="false" Link="Shared\Localization\Catalog\%(Filename)%(Extension)">
       <LogicalName>TriviBIM.Localization.%(Filename)%(Extension)</LogicalName>
     </EmbeddedResource>

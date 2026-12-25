@@ -21,6 +21,23 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0AB3BF05
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TriviBIM.Tests", "..\tests\TriviBIM.Tests\TriviBIM.Tests.csproj", "{BD45F68F-C4F1-425B-8BCB-A518D22A507A}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Addin source", "Addin source", "{6E0B7B52-3C1D-4F0A-9A55-2D7C1E8F4B31}"
+	ProjectSection(SolutionItems) = preProject
+		addin\AddinRibbon.cs = addin\AddinRibbon.cs
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Numbering", "Numbering", "{6E0B7B52-3C1D-4F0A-9A55-2D7C1E8F4B32}"
+	ProjectSection(SolutionItems) = preProject
+		addin\Numbering\NumberingCommand.cs = addin\Numbering\NumberingCommand.cs
+		addin\Numbering\NumberingItem.cs = addin\Numbering\NumberingItem.cs
+		addin\Numbering\NumberingOrder.cs = addin\Numbering\NumberingOrder.cs
+		addin\Numbering\NumberingPlan.cs = addin\Numbering\NumberingPlan.cs
+		addin\Numbering\NumberingRule.cs = addin\Numbering\NumberingRule.cs
+		addin\Numbering\NumberingService.cs = addin\Numbering\NumberingService.cs
+		addin\Numbering\NumberingViewModel.cs = addin\Numbering\NumberingViewModel.cs
+		addin\Numbering\NumberingWindow.cs = addin\Numbering\NumberingWindow.cs
+	EndProjectSection
+EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Shared source", "Shared source", "{D9236F70-E4F6-575A-A362-AFCE340FB9D2}"
 	ProjectSection(SolutionItems) = preProject
 		shared\RibbonSetup.cs = shared\RibbonSetup.cs
@@ -798,6 +815,7 @@ Global
 		{F894AB56-21C4-5889-95B0-459ABF6A6981} = {9D79F3AE-FA71-57E5-AA2D-04E53C9F7719}
 		{C46F8B14-20C4-5235-96F9-B7D965B18F9F} = {9D79F3AE-FA71-57E5-AA2D-04E53C9F7719}
 		{0305F48E-318C-5233-B943-0DB8EBCA8ACE} = {9D79F3AE-FA71-57E5-AA2D-04E53C9F7719}
+		{6E0B7B52-3C1D-4F0A-9A55-2D7C1E8F4B32} = {6E0B7B52-3C1D-4F0A-9A55-2D7C1E8F4B31}
 		{BD45F68F-C4F1-425B-8BCB-A518D22A507A} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 	EndGlobalSection
 EndGlobal
