@@ -16,6 +16,6 @@ public interface IProjectRepository
     /// <summary>Returns false when the project was deleted in the meantime.</summary>
     Task<bool> TryUpdateAsync(Project project, CancellationToken ct = default);
 
-    /// <summary>Deletes the project with its members, files and models. Returns false when there is none.</summary>
+    /// <summary>Deletes the project with everything in it and gives the files up. Returns false when there is none.</summary>
     Task<bool> TryDeleteAsync(Guid id, CancellationToken ct = default);
 }

@@ -19,8 +19,8 @@ public class GetIfcElementsQueryHandler : IRequestHandler<GetIfcElementsQuery, P
 
     public async Task<PagedResult<IfcElementDto>> Handle(GetIfcElementsQuery request, CancellationToken ct)
     {
-        var model = await _modelRepository.GetInProjectAsync(request.ProjectId, request.IfcFileId, ct)
-            ?? throw new IfcModelNotFoundException(request.IfcFileId);
+        var model = await _modelRepository.GetOfVersionAsync(request.ProjectId, request.ModelId, request.VersionId, ct)
+            ?? throw new IfcModelNotFoundException(request.VersionId);
 
         var (items, totalCount) = await _elementRepository.GetByModelAsync(
             model.Id,

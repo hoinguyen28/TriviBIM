@@ -1,6 +1,7 @@
 using BimPlatform.API.Authentication;
 using BimPlatform.API.Middleware;
 using BimPlatform.API.Requests;
+using BimPlatform.API.Requests.Uploads;
 using BimPlatform.API.Responses;
 using BimPlatform.API.Services;
 using BimPlatform.API.Startup;
@@ -25,10 +26,10 @@ builder.Services.AddControllers(JsonInput.AcceptUtf8Only)
     .ConfigureApiBehaviorOptions(options =>
     {
         options.InvalidModelStateResponseFactory = InvalidRequest.Response;
-        // Otherwise an upload that is no form matches no endpoint and gets 404 instead of the real reason.
-        options.SuppressConsumesConstraintForFormFileParameters = true;
     });
 builder.Services.AddSignIn();
+builder.Services.AddSingleton(UploadLimitSetting.Read(builder.Configuration));
+builder.Services.AddScoped<VersionFormReader>();
 
 builder.Services.AddSingleton<DatabaseHealthCheck>();
 builder.Services.AddHealthChecks()

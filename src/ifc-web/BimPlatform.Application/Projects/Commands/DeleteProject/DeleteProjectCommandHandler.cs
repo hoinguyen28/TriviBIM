@@ -8,18 +8,18 @@ namespace BimPlatform.Application.Projects.Commands.DeleteProject;
 public class DeleteProjectCommandHandler : IRequestHandler<DeleteProjectCommand>
 {
     private readonly IProjectRepository _projectRepository;
-    private readonly IFileStorageService _fileStorage;
+    private readonly IUnusedFileCleanup _cleanup;
 
-    public DeleteProjectCommandHandler(IProjectRepository projectRepository, IFileStorageService fileStorage)
+    public DeleteProjectCommandHandler(IProjectRepository projectRepository, IUnusedFileCleanup cleanup)
     {
         _projectRepository = projectRepository;
-        _fileStorage = fileStorage;
+        _cleanup = cleanup;
     }
 
     public async Task Handle(DeleteProjectCommand request, CancellationToken ct)
     {
         if (!await _projectRepository.TryDeleteAsync(request.Id, ct))
             throw new ProjectNotFoundException(request.Id);
-        await _fileStorage.DeleteContainerAsync($"projects/{request.Id}", ct);
+        _cleanup.Request();
     }
 }

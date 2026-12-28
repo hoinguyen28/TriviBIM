@@ -1,0 +1,88 @@
+using System.Text;
+using BimPlatform.Application.Common.Exceptions;
+using BimPlatform.Application.ModelVersions.Rules;
+using BimPlatform.Application.ModelVersions.Services;
+using Microsoft.AspNetCore.Http.Features;
+using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.Net.Http.Headers;
+
+namespace BimPlatform.API.Requests.Uploads;
+
+/// <summary>Reads the fields <c>file</c> and <c>note</c> in any order and stores the file while it arrives.</summary>
+public class VersionFormReader(FileReceiver receiver, UploadLimit limit)
+{
+    private const string FileField = "file";
+    private const string NoteField = "note";
+
+    // For everything in the form that is not the file.
+    private const int MaxOverheadBytes = 1024 * 1024;
+
+    public async Task<VersionForm> ReadAsync(HttpRequest request, CancellationToken ct)
+    {
+        var parts = new MultipartReader(BoundaryOf(request), request.Body);
+        if (request.HttpContext.Features.Get<IHttpMaxRequestBodySizeFeature>() is { IsReadOnly: false } size)
+            size.MaxRequestBodySize = limit.MaxFileBytes + MaxOverheadBytes;
+
+        var form = new VersionForm();
+        try
+        {
+            while (await FromRequestAsync(() => parts.ReadNextSectionAsync(ct)) is { } part)
+                await ReadPartAsync(part, form, ct);
+            return form;
+        }
+        catch
+        {
+            await form.DisposeAsync();
+            throw;
+        }
+    }
+
+    // Not around the receiver: its errors can come from the storage, which is not the sender's fault.
+    private static async Task<T> FromRequestAsync<T>(Func<Task<T>> read)
+    {
+        try
+        {
+            return await read();
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException)
+        {
+            throw new IncompleteUploadException(ex);
+        }
+    }
+
+    private async Task ReadPartAsync(MultipartSection part, VersionForm form, CancellationToken ct)
+    {
+        if (part.GetContentDispositionHeader() is not { } header)
+            return;
+
+        var name = HeaderUtilities.RemoveQuotes(header.Name);
+        if (name.Equals(FileField, StringComparison.OrdinalIgnoreCase) && header.IsFileDisposition())
+        {
+            if (form.File is not null)
+                throw new ValidationException(FileField, "Send one file at a time.");
+            form.FileName = UploadedFileName.WithoutPath(FileNameOf(header));
+            form.File = await receiver.ReceiveAsync(part.Body, ct);
+        }
+        else if (name.Equals(NoteField, StringComparison.OrdinalIgnoreCase))
+            form.Note = await FromRequestAsync(() => ReadNoteAsync(part.Body, ct));
+    }
+
+    private static string FileNameOf(ContentDispositionHeaderValue header)
+        => HeaderUtilities.RemoveQuotes(header.FileNameStar.HasValue ? header.FileNameStar : header.FileName).ToString();
+
+    // One character more than allowed is enough to see that a note is too long.
+    private static async Task<string> ReadNoteAsync(Stream body, CancellationToken ct)
+    {
+        using var reader = new StreamReader(body, Encoding.UTF8, detectEncodingFromByteOrderMarks: false, leaveOpen: true);
+        var text = new char[ModelVersionRules.MaxNoteLength + 1];
+        return new string(text, 0, await reader.ReadBlockAsync(text, ct));
+    }
+
+    private static string BoundaryOf(HttpRequest request)
+    {
+        if (!MediaTypeHeaderValue.TryParse(request.ContentType, out var type) || !type.MediaType.Equals("multipart/form-data", StringComparison.OrdinalIgnoreCase))
+            throw new BadHttpRequestException("The upload must be a form.", StatusCodes.Status415UnsupportedMediaType);
+        var boundary = HeaderUtilities.RemoveQuotes(type.Boundary).ToString();
+        return boundary.Length > 0 ? boundary : throw new BadHttpRequestException("The form has no boundary.");
+    }
+}

@@ -1,4 +1,5 @@
 using BimPlatform.Domain.Entities;
+using BimPlatform.Domain.Enums;
 using BimPlatform.Domain.Interfaces.Repositories;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,9 +14,10 @@ public class IfcModelRepository : IIfcModelRepository
     public async Task<IfcModel?> GetByIdAsync(Guid id, CancellationToken ct = default)
         => await _db.IfcModels.FirstOrDefaultAsync(m => m.Id == id, ct);
 
-    public async Task<IfcModel?> GetInProjectAsync(Guid projectId, Guid ifcFileId, CancellationToken ct = default)
+    public async Task<IfcModel?> GetOfVersionAsync(Guid projectId, Guid modelId, Guid versionId, CancellationToken ct = default)
         => await _db.IfcModels.FirstOrDefaultAsync(
-            m => m.IfcFileId == ifcFileId && m.IfcFile.ProjectId == projectId, ct);
+            m => m.VersionId == versionId && m.Version.Status == ModelVersionStatus.Parsed
+                && m.Version.ModelId == modelId && m.Version.Model.ProjectId == projectId, ct);
 
     public async Task<IfcModel?> GetWithElementsAsync(Guid id, CancellationToken ct = default)
         => await _db.IfcModels.Include(m => m.Elements)
@@ -33,4 +35,7 @@ public class IfcModelRepository : IIfcModelRepository
         _db.IfcModels.Update(model);
         await _db.SaveChangesAsync(ct);
     }
+
+    public Task DeleteOfVersionAsync(Guid versionId, CancellationToken ct = default)
+        => _db.IfcModels.Where(m => m.VersionId == versionId).ExecuteDeleteAsync(ct);
 }

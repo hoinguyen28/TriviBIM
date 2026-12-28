@@ -15,6 +15,6 @@ public class CreateProjectCommandHandler(IProjectRepository projects, ICurrentUs
     {
         var project = new Project(request.Name!.Trim(), request.Description ?? string.Empty, currentUser.AccountId);
         await projects.AddAsync(project, ct);
-        return dtos.Create(new ProjectOverview(project, ProjectRole.Manager, IfcFileCount: 0));
+        return dtos.Create(new ProjectOverview(project, ProjectRole.Manager, ModelCount: 0));
     }
 }

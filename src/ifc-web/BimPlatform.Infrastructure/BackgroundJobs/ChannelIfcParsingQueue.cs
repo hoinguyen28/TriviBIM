@@ -1,24 +1,14 @@
-using BimPlatform.Domain.Interfaces.Services;
-using System.Runtime.CompilerServices;
 using System.Threading.Channels;
+using BimPlatform.Domain.Interfaces.Services;
 
 namespace BimPlatform.Infrastructure.BackgroundJobs;
 
 public class ChannelIfcParsingQueue : IIfcParsingQueue
 {
-    private readonly Channel<Guid> _channel = Channel.CreateBounded<Guid>(
-        new BoundedChannelOptions(100)
-        {
-            FullMode = BoundedChannelFullMode.Wait,
-            SingleReader = true
-        });
+    // Unbounded: it holds only ids, and an upload must not wait for the files in front of it.
+    private readonly Channel<Guid> _channel = Channel.CreateUnbounded<Guid>(new UnboundedChannelOptions { SingleReader = true });
 
-    public async ValueTask EnqueueAsync(Guid ifcFileId, CancellationToken ct = default)
-        => await _channel.Writer.WriteAsync(ifcFileId, ct);
+    public void Enqueue(Guid versionId) => _channel.Writer.TryWrite(versionId);
 
-    public async IAsyncEnumerable<Guid> DequeueAllAsync([EnumeratorCancellation] CancellationToken ct)
-    {
-        await foreach (var id in _channel.Reader.ReadAllAsync(ct))
-            yield return id;
-    }
+    public IAsyncEnumerable<Guid> DequeueAllAsync(CancellationToken ct) => _channel.Reader.ReadAllAsync(ct);
 }

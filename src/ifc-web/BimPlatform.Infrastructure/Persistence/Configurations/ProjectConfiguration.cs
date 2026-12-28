@@ -13,9 +13,9 @@ public class ProjectConfiguration : IEntityTypeConfiguration<Project>
         b.Property(p => p.Name).IsRequired().HasMaxLength(ProjectRuleExtensions.MaxNameLength);
         b.Property(p => p.Description).HasMaxLength(ProjectRuleExtensions.MaxDescriptionLength);
 
-        b.HasMany(p => p.IfcFiles)
-            .WithOne(f => f.Project)
-            .HasForeignKey(f => f.ProjectId)
+        b.HasMany(p => p.Models)
+            .WithOne()
+            .HasForeignKey(m => m.ProjectId)
             .OnDelete(DeleteBehavior.Cascade);
 
         b.HasMany(p => p.Members)

@@ -8,8 +8,8 @@ public class Project : BaseEntity
     public string Name { get; private set; } = default!;
     public string Description { get; private set; } = string.Empty;
 
-    private readonly List<IfcFile> _ifcFiles = new();
-    public IReadOnlyCollection<IfcFile> IfcFiles => _ifcFiles.AsReadOnly();
+    private readonly List<Model> _models = new();
+    public IReadOnlyCollection<Model> Models => _models.AsReadOnly();
 
     private readonly List<ProjectMember> _members = new();
     public IReadOnlyCollection<ProjectMember> Members => _members.AsReadOnly();
@@ -29,6 +29,4 @@ public class Project : BaseEntity
         Description = description;
         SetUpdated();
     }
-
-    public void AddIfcFile(IfcFile file) => _ifcFiles.Add(file);
 }

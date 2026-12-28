@@ -31,6 +31,7 @@ public class ProjectsController : ControllerBase
         => Ok(await _mediator.Send(new GetProjectQuery(projectId), ct));
 
     [HttpPost]
+    [Authorize(AuthorizationPolicies.Administrator)]
     public async Task<IActionResult> Create([FromBody] CreateProjectCommand command, CancellationToken ct)
     {
         var result = await _mediator.Send(command, ct);

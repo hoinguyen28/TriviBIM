@@ -6,7 +6,8 @@ namespace BimPlatform.Application.IfcModels.Queries.GetIfcElements;
 
 public record GetIfcElementsQuery(
     Guid ProjectId,
-    Guid IfcFileId,
+    Guid ModelId,
+    Guid VersionId,
     string? TypeFilter = null,
     string? StoreyFilter = null,
     string? SearchTerm = null,

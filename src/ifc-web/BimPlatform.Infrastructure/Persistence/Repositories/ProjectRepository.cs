@@ -48,11 +48,22 @@ public class ProjectRepository : IProjectRepository
     }
 
     public async Task<bool> TryDeleteAsync(Guid id, CancellationToken ct = default)
-        => await _db.Projects.Where(p => p.Id == id).ExecuteDeleteAsync(ct) > 0;
+    {
+        _db.AllowLongDeletion();
+        await using var transaction = await _db.Database.BeginTransactionAsync(ct);
+        // The project row keeps new models out, the model rows keep uploads out, until everything is deleted.
+        await _db.Database.ExecuteSqlAsync($"""SELECT 1 FROM "Projects" WHERE "Id" = {id} FOR UPDATE""", ct);
+        await _db.Database.ExecuteSqlAsync($"""SELECT 1 FROM "Models" WHERE "ProjectId" = {id} ORDER BY "Id" FOR UPDATE""", ct);
+        await _db.ReleaseFilesAsync(_db.ModelVersions.Where(v => v.Model.ProjectId == id), ct);
+        if (await _db.Projects.Where(p => p.Id == id).ExecuteDeleteAsync(ct) == 0)
+            return false;
+        await transaction.CommitAsync(ct);
+        return true;
+    }
 
     private static IQueryable<ProjectOverview> Overviews(IQueryable<Project> projects, Guid userId)
         => projects.AsNoTracking().Select(p => new ProjectOverview(
             p,
             p.Members.Where(m => m.UserId == userId).Select(m => (ProjectRole?)m.Role).FirstOrDefault(),
-            p.IfcFiles.Count));
+            p.Models.Count));
 }

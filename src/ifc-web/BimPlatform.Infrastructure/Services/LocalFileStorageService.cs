@@ -5,6 +5,8 @@ namespace BimPlatform.Infrastructure.Services;
 
 public class LocalFileStorageService : IFileStorageService
 {
+    private const int BufferSize = 81920;
+
     private readonly string _basePath;
 
     public LocalFileStorageService(IConfiguration config)
@@ -14,51 +16,30 @@ public class LocalFileStorageService : IFileStorageService
         Directory.CreateDirectory(_basePath);
     }
 
-    public async Task<string> SaveAsync(Stream fileStream, string fileName, string containerPath, CancellationToken ct = default)
+    // Nothing of the request is in the path. The subfolders keep single folders small and are never removed.
+    public string NewPath()
     {
-        var directory = Path.Combine(_basePath, containerPath);
-        Directory.CreateDirectory(directory);
-
-        var uniqueName = $"{Guid.NewGuid()}{Path.GetExtension(fileName)}";
-        var fullPath = Path.Combine(directory, uniqueName);
-
-        await using var fs = File.Create(fullPath);
-        await fileStream.CopyToAsync(fs, ct);
-
-        return Path.GetRelativePath(_basePath, fullPath).Replace('\\', '/');
+        var name = Guid.NewGuid().ToString("N");
+        return $"versions/{name[..2]}/{name}.ifc";
     }
 
-    public Task<Stream> GetAsync(string storagePath, CancellationToken ct = default)
+    public FileStream Create(string storagePath)
     {
-        var fullPath = Path.Combine(_basePath, storagePath);
-        // On Windows an open download would otherwise block the deletion of the file.
-        Stream stream = new FileStream(fullPath, FileMode.Open, FileAccess.Read,
-            FileShare.Read | FileShare.Delete, bufferSize: 81920, useAsync: true);
-        return Task.FromResult(stream);
+        var fullPath = GetAbsolutePath(storagePath);
+        Directory.CreateDirectory(Path.GetDirectoryName(fullPath)!);
+        return new FileStream(fullPath, FileMode.CreateNew, FileAccess.Write, FileShare.None, BufferSize, useAsync: true);
     }
 
-    public Task DeleteAsync(string storagePath, CancellationToken ct = default)
+    // On Windows an open download would otherwise block the deletion of the file.
+    public FileStream OpenRead(string storagePath)
+        => new(GetAbsolutePath(storagePath), FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete, BufferSize, useAsync: true);
+
+    public void Delete(string storagePath)
     {
-        var fullPath = Path.Combine(_basePath, storagePath);
+        var fullPath = GetAbsolutePath(storagePath);
         if (File.Exists(fullPath))
             File.Delete(fullPath);
-        return Task.CompletedTask;
     }
 
-    public Task DeleteContainerAsync(string containerPath, CancellationToken ct = default)
-    {
-        var fullPath = Path.Combine(_basePath, containerPath);
-        if (Directory.Exists(fullPath))
-            Directory.Delete(fullPath, recursive: true);
-        return Task.CompletedTask;
-    }
-
-    public Task<bool> ExistsAsync(string storagePath, CancellationToken ct = default)
-    {
-        var fullPath = Path.Combine(_basePath, storagePath);
-        return Task.FromResult(File.Exists(fullPath));
-    }
-
-    public string GetAbsolutePath(string storagePath)
-        => Path.Combine(_basePath, storagePath);
+    public string GetAbsolutePath(string storagePath) => Path.Combine(_basePath, storagePath);
 }

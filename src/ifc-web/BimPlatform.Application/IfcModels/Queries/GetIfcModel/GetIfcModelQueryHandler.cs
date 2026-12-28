@@ -14,11 +14,11 @@ public class GetIfcModelQueryHandler : IRequestHandler<GetIfcModelQuery, IfcMode
 
     public async Task<IfcModelDto> Handle(GetIfcModelQuery request, CancellationToken ct)
     {
-        var model = await _modelRepository.GetInProjectAsync(request.ProjectId, request.IfcFileId, ct)
-            ?? throw new IfcModelNotFoundException(request.IfcFileId);
+        var model = await _modelRepository.GetOfVersionAsync(request.ProjectId, request.ModelId, request.VersionId, ct)
+            ?? throw new IfcModelNotFoundException(request.VersionId);
 
         return new IfcModelDto(
-            model.Id, model.IfcFileId, model.SchemaVersion,
+            model.Id, model.VersionId, model.SchemaVersion,
             model.ProjectName, model.SiteName, model.BuildingName,
             model.ElementCount, model.CreatedAt);
     }

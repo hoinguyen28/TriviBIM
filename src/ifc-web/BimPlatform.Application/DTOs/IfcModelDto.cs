@@ -2,7 +2,7 @@ namespace BimPlatform.Application.DTOs;
 
 public record IfcModelDto(
     Guid Id,
-    Guid IfcFileId,
+    Guid VersionId,
     string SchemaVersion,
     string? ProjectName,
     string? SiteName,

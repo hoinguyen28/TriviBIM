@@ -20,6 +20,6 @@ public class IfcModelConfiguration : IEntityTypeConfiguration<IfcModel>
             .HasForeignKey(e => e.ModelId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        b.HasIndex(m => m.IfcFileId).IsUnique();
+        b.HasIndex(m => m.VersionId).IsUnique();
     }
 }

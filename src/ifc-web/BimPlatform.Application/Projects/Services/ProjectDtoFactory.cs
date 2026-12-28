@@ -11,6 +11,6 @@ public class ProjectDtoFactory(ProjectAccess access)
         var project = overview.Project;
         return new ProjectDto(project.Id, project.Name, project.Description,
             ProjectRoleNames.Of(access.EffectiveRole(overview.MemberRole)!.Value),
-            overview.IfcFileCount, project.CreatedAt, project.UpdatedAt);
+            overview.ModelCount, project.CreatedAt, project.UpdatedAt);
     }
 }

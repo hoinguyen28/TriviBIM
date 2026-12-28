@@ -1,5 +1,6 @@
 using BimPlatform.Application.Accounts.Services;
 using BimPlatform.Application.Common.Behaviors;
+using BimPlatform.Application.ModelVersions.Services;
 using BimPlatform.Application.Projects.Services;
 using FluentValidation;
 using MediatR;
@@ -22,6 +23,7 @@ public static class DependencyInjection
         services.AddScoped<SignInAuthenticator>();
         services.AddScoped<ProjectAccess>();
         services.AddScoped<ProjectDtoFactory>();
+        services.AddScoped<FileReceiver>();
 
         services.AddTransient(typeof(IPipelineBehavior<,>), typeof(LoggingBehavior<,>));
         services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));

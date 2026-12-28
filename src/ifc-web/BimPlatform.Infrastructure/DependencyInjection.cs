@@ -19,7 +19,9 @@ public static class DependencyInjection
 
         services.AddScoped<IProjectRepository, ProjectRepository>();
         services.AddScoped<IProjectMemberRepository, ProjectMemberRepository>();
-        services.AddScoped<IIfcFileRepository, IfcFileRepository>();
+        services.AddScoped<IModelRepository, ModelRepository>();
+        services.AddScoped<IModelVersionRepository, ModelVersionRepository>();
+        services.AddScoped<IUnusedFileRepository, UnusedFileRepository>();
         services.AddScoped<IIfcModelRepository, IfcModelRepository>();
         services.AddScoped<IIfcElementRepository, IfcElementRepository>();
 
@@ -30,6 +32,9 @@ public static class DependencyInjection
         services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
         services.AddScoped<IIfcParserService, XbimIfcParserService>();
         services.AddSingleton<IFileStorageService, LocalFileStorageService>();
+        services.AddSingleton<UnusedFileCleanupService>();
+        services.AddSingleton<IUnusedFileCleanup>(provider => provider.GetRequiredService<UnusedFileCleanupService>());
+        services.AddHostedService(provider => provider.GetRequiredService<UnusedFileCleanupService>());
         services.AddSingleton<IIfcParsingQueue, ChannelIfcParsingQueue>();
         services.AddHostedService<IfcParsingBackgroundService>();
 

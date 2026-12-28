@@ -13,7 +13,7 @@ The server is the only process that uses the database and the storage folder.
 
 ## Database
 3. The server brings the database to the current schema at start, in every environment, with EF Core migrations. An empty database works. The applied migrations are recorded in `__EFMigrationsHistory`.
-4. A second start on the same database works, applies nothing again, and keeps the data already there.
+4. A second start on the same database works, applies nothing again, and keeps the data already there. Data is what people entered or uploaded and what was made from it. A list of work that the server still has to do is no data: the server may do that work at the start and remove the entries.
 5. When the database cannot be reached at start, the server does not start.
 
    A database name that does not exist also stops the start; the server never creates a database.

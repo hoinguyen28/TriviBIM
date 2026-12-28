@@ -138,7 +138,7 @@ dotnet build src/ifc-web/BimPlatform.sln
 dotnet run --project src/ifc-web/BimPlatform.API                # http://localhost:5251
 ```
 
-`appsettings*.json` keep `ConnectionStrings:DefaultConnection` and `Storage:BasePath` empty. Set them with `dotnet user-secrets --project src/ifc-web/BimPlatform.API set <key> <value>`; never commit real values. The first administrator comes from `dotnet run --project src/ifc-web/BimPlatform.API -- create-admin --username <name>`, which asks for the password. Never commit project IFC files.
+`appsettings*.json` keep `ConnectionStrings:DefaultConnection` and `Storage:BasePath` empty. Set them with `dotnet user-secrets --project src/ifc-web/BimPlatform.API set <key> <value>`; never commit real values. The first administrator comes from `dotnet run --project src/ifc-web/BimPlatform.API -- create-admin --username <name>`, which asks for the password. `Storage:MaxUploadBytes` limits one IFC file (default 500,000,000). Never commit project IFC files.
 
 ## Code Architecture (main rule)
 

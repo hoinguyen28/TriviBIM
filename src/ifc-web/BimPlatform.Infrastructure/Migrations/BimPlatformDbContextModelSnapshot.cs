@@ -77,51 +77,6 @@ namespace BimPlatform.Infrastructure.Migrations
                     b.ToTable("IfcElements");
                 });
 
-            modelBuilder.Entity("BimPlatform.Domain.Entities.IfcFile", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("OriginalFileName")
-                        .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
-
-                    b.Property<string>("ParseErrorMessage")
-                        .HasColumnType("text");
-
-                    b.Property<Guid>("ProjectId")
-                        .HasColumnType("uuid");
-
-                    b.Property<long>("SizeInBytes")
-                        .HasColumnType("bigint")
-                        .HasColumnName("SizeInBytes");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
-
-                    b.Property<string>("StoragePath")
-                        .IsRequired()
-                        .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)")
-                        .HasColumnName("StoragePath");
-
-                    b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ProjectId");
-
-                    b.ToTable("IfcFiles");
-                });
-
             modelBuilder.Entity("BimPlatform.Domain.Entities.IfcModel", b =>
                 {
                     b.Property<Guid>("Id")
@@ -137,9 +92,6 @@ namespace BimPlatform.Infrastructure.Migrations
 
                     b.Property<int>("ElementCount")
                         .HasColumnType("integer");
-
-                    b.Property<Guid>("IfcFileId")
-                        .HasColumnType("uuid");
 
                     b.Property<string>("ProjectName")
                         .HasMaxLength(500)
@@ -157,12 +109,113 @@ namespace BimPlatform.Infrastructure.Migrations
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid>("VersionId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("IfcFileId")
+                    b.HasIndex("VersionId")
                         .IsUnique();
 
                     b.ToTable("IfcModels");
+                });
+
+            modelBuilder.Entity("BimPlatform.Domain.Entities.Model", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("LastVersionNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("NormalizedName")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .UseCollation("und-x-icu");
+
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProjectId", "NormalizedName")
+                        .IsUnique();
+
+                    b.ToTable("Models", (string)null);
+                });
+
+            modelBuilder.Entity("BimPlatform.Domain.Entities.ModelVersion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<Guid>("ModelId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Note")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ParseErrorMessage")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Sha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<long>("SizeInBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("StoragePath")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UploadedById")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UploadedById");
+
+                    b.HasIndex("ModelId", "Number")
+                        .IsUnique();
+
+                    b.ToTable("ModelVersions", (string)null);
                 });
 
             modelBuilder.Entity("BimPlatform.Domain.Entities.Project", b =>
@@ -296,6 +349,20 @@ namespace BimPlatform.Infrastructure.Migrations
                     b.ToTable("SignIns", (string)null);
                 });
 
+            modelBuilder.Entity("BimPlatform.Domain.Entities.UnusedFile", b =>
+                {
+                    b.Property<string>("StoragePath")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<bool>("IsReserved")
+                        .HasColumnType("boolean");
+
+                    b.HasKey("StoragePath");
+
+                    b.ToTable("UnusedFiles", (string)null);
+                });
+
             modelBuilder.Entity("BimPlatform.Domain.Entities.UserAccount", b =>
                 {
                     b.Property<Guid>("Id")
@@ -399,26 +466,42 @@ namespace BimPlatform.Infrastructure.Migrations
                     b.Navigation("Model");
                 });
 
-            modelBuilder.Entity("BimPlatform.Domain.Entities.IfcFile", b =>
+            modelBuilder.Entity("BimPlatform.Domain.Entities.IfcModel", b =>
                 {
-                    b.HasOne("BimPlatform.Domain.Entities.Project", "Project")
-                        .WithMany("IfcFiles")
+                    b.HasOne("BimPlatform.Domain.Entities.ModelVersion", "Version")
+                        .WithOne("Content")
+                        .HasForeignKey("BimPlatform.Domain.Entities.IfcModel", "VersionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Version");
+                });
+
+            modelBuilder.Entity("BimPlatform.Domain.Entities.Model", b =>
+                {
+                    b.HasOne("BimPlatform.Domain.Entities.Project", null)
+                        .WithMany("Models")
                         .HasForeignKey("ProjectId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.Navigation("Project");
                 });
 
-            modelBuilder.Entity("BimPlatform.Domain.Entities.IfcModel", b =>
+            modelBuilder.Entity("BimPlatform.Domain.Entities.ModelVersion", b =>
                 {
-                    b.HasOne("BimPlatform.Domain.Entities.IfcFile", "IfcFile")
-                        .WithOne("Model")
-                        .HasForeignKey("BimPlatform.Domain.Entities.IfcModel", "IfcFileId")
+                    b.HasOne("BimPlatform.Domain.Entities.Model", "Model")
+                        .WithMany("Versions")
+                        .HasForeignKey("ModelId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("IfcFile");
+                    b.HasOne("BimPlatform.Domain.Entities.UserAccount", "UploadedBy")
+                        .WithMany()
+                        .HasForeignKey("UploadedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Model");
+
+                    b.Navigation("UploadedBy");
                 });
 
             modelBuilder.Entity("BimPlatform.Domain.Entities.ProjectMember", b =>
@@ -465,21 +548,26 @@ namespace BimPlatform.Infrastructure.Migrations
                     b.Navigation("PropertySets");
                 });
 
-            modelBuilder.Entity("BimPlatform.Domain.Entities.IfcFile", b =>
-                {
-                    b.Navigation("Model");
-                });
-
             modelBuilder.Entity("BimPlatform.Domain.Entities.IfcModel", b =>
                 {
                     b.Navigation("Elements");
                 });
 
+            modelBuilder.Entity("BimPlatform.Domain.Entities.Model", b =>
+                {
+                    b.Navigation("Versions");
+                });
+
+            modelBuilder.Entity("BimPlatform.Domain.Entities.ModelVersion", b =>
+                {
+                    b.Navigation("Content");
+                });
+
             modelBuilder.Entity("BimPlatform.Domain.Entities.Project", b =>
                 {
-                    b.Navigation("IfcFiles");
-
                     b.Navigation("Members");
+
+                    b.Navigation("Models");
                 });
 #pragma warning restore 612, 618
         }

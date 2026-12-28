@@ -5,6 +5,6 @@ public record ProjectDto(
     string Name,
     string Description,
     string Role,
-    int IfcFileCount,
+    int ModelCount,
     DateTime CreatedAt,
     DateTime? UpdatedAt);

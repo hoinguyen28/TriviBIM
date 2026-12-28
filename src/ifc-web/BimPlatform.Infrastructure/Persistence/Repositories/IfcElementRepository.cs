@@ -19,7 +19,8 @@ public class IfcElementRepository : IIfcElementRepository
 
     public async Task<IfcElement?> GetInProjectAsync(Guid projectId, Guid id, CancellationToken ct = default)
         => await _db.IfcElements.Include(e => e.PropertySets)
-            .FirstOrDefaultAsync(e => e.Id == id && e.Model.IfcFile.ProjectId == projectId, ct);
+            .FirstOrDefaultAsync(e => e.Id == id && e.Model.Version.Status == Domain.Enums.ModelVersionStatus.Parsed
+                && e.Model.Version.Model.ProjectId == projectId, ct);
 
     public async Task<(IReadOnlyList<IfcElement> Items, int TotalCount)> GetByModelAsync(
         Guid modelId,

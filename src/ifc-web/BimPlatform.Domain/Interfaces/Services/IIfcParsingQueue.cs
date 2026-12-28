@@ -2,6 +2,6 @@ namespace BimPlatform.Domain.Interfaces.Services;
 
 public interface IIfcParsingQueue
 {
-    ValueTask EnqueueAsync(Guid ifcFileId, CancellationToken ct = default);
+    void Enqueue(Guid versionId);
     IAsyncEnumerable<Guid> DequeueAllAsync(CancellationToken ct);
 }

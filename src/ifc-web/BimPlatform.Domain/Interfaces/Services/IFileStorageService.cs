@@ -2,10 +2,16 @@ namespace BimPlatform.Domain.Interfaces.Services;
 
 public interface IFileStorageService
 {
-    Task<string> SaveAsync(Stream fileStream, string fileName, string containerPath, CancellationToken ct = default);
-    Task<Stream> GetAsync(string storagePath, CancellationToken ct = default);
-    Task DeleteAsync(string storagePath, CancellationToken ct = default);
-    Task DeleteContainerAsync(string containerPath, CancellationToken ct = default);
-    Task<bool> ExistsAsync(string storagePath, CancellationToken ct = default);
+    /// <summary>A path that no other file has or had.</summary>
+    string NewPath();
+
+    FileStream Create(string storagePath);
+
+    /// <summary>Throws <see cref="FileNotFoundException"/>. The open file does not block its deletion.</summary>
+    FileStream OpenRead(string storagePath);
+
+    /// <summary>Does nothing when the file does not exist.</summary>
+    void Delete(string storagePath);
+
     string GetAbsolutePath(string storagePath);
 }
