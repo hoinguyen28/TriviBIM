@@ -27,6 +27,7 @@ public class IfcElementRepository : IIfcElementRepository
         string? typeFilter,
         string? storeyFilter,
         string? searchTerm,
+        string? tag,
         string? globalId,
         int pageNumber,
         int pageSize,
@@ -37,7 +38,7 @@ public class IfcElementRepository : IIfcElementRepository
         if (!string.IsNullOrWhiteSpace(globalId))
         {
             var gid = new Domain.ValueObjects.GlobalId(globalId);
-            return (await query.Where(e => e.GlobalId == gid).Take(1).ToListAsync(ct), 1);
+            query = query.Where(e => e.GlobalId == gid);
         }
 
         if (!string.IsNullOrWhiteSpace(typeFilter))
@@ -49,6 +50,9 @@ public class IfcElementRepository : IIfcElementRepository
         if (!string.IsNullOrWhiteSpace(searchTerm))
             query = query.Where(e => e.Name.Contains(searchTerm) ||
                                      (e.Description != null && e.Description.Contains(searchTerm)));
+
+        if (tag is not null)
+            query = query.Where(e => e.Tag == tag);
 
         var totalCount = await query.CountAsync(ct);
         var items = await query
@@ -70,9 +74,8 @@ public class IfcElementRepository : IIfcElementRepository
         _db.Database.SetCommandTimeout(TimeSpan.FromMinutes(5));
 
         const int chunkSize = 500;
-        var allItems = items.ToList();
 
-        foreach (var chunk in allItems.Chunk(chunkSize))
+        foreach (var chunk in items.Chunk(chunkSize))
         {
             ct.ThrowIfCancellationRequested();
 

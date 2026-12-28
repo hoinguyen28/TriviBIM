@@ -1,8 +1,9 @@
+using BimPlatform.Application.ModelVersions.Rules;
+using BimPlatform.Application.ModelVersions.Services;
 using BimPlatform.Domain.Entities;
-using BimPlatform.Domain.Enums;
+using BimPlatform.Domain.Exceptions;
 using BimPlatform.Domain.Interfaces.Repositories;
 using BimPlatform.Domain.Interfaces.Services;
-using BimPlatform.Domain.ValueObjects;
 using MediatR;
 using Microsoft.Extensions.Logging;
 
@@ -11,68 +12,58 @@ namespace BimPlatform.Application.ModelVersions.Commands.ParseModelVersion;
 /// <summary>The version can be deleted at any moment; then the work just ends.</summary>
 public class ParseModelVersionCommandHandler(
     IModelVersionRepository versions,
+    IParseJobRepository jobs,
     IIfcModelRepository contents,
     IIfcElementRepository elements,
-    IIfcParserService parser,
-    IFileStorageService storage,
+    VersionFileParser parser,
+    IOutageCheck outages,
     ILogger<ParseModelVersionCommandHandler> logger)
     : IRequestHandler<ParseModelVersionCommand>
 {
+    private const int MaxRuns = 3;
+
     public async Task Handle(ParseModelVersionCommand request, CancellationToken ct)
     {
-        var version = await versions.GetByIdAsync(request.VersionId, ct);
-        if (version is null || !await versions.TrySetStatusAsync(version.Id, ModelVersionStatus.Parsing, ct: ct))
-            return;
+        var versionId = request.Job.VersionId;
+        if (await versions.GetByIdAsync(versionId, ct) is not { } version) return;
 
         try
         {
-            var parsed = await parser.ParseAsync(storage.GetAbsolutePath(version.StoragePath.Value), ct);
-            await StoreAsync(version.Id, parsed, ct);
-            await versions.TrySetStatusAsync(version.Id, ModelVersionStatus.Parsed, ct: ct);
-            logger.LogInformation("Read version {VersionId}: {ElementCount} elements", version.Id, parsed.Elements.Count);
+            if (request.Job.Runs > MaxRuns) throw new VersionParseException(ParseFailures.Interrupted);
+            var count = await StoreAsync(versionId, await parser.ParseAsync(version, ct), ct);
+            await jobs.CompleteAsync(versionId, ct);
+            logger.LogInformation("Read version {VersionId}: {ElementCount} elements", versionId, count);
         }
-        catch (Exception ex) when (ex is not OperationCanceledException)
+        catch (VersionParseException ex)
         {
-            await contents.DeleteOfVersionAsync(version.Id, ct);
-            if (await versions.TrySetStatusAsync(version.Id, ModelVersionStatus.Failed, ex.Message, ct))
-                logger.LogError(ex, "Failed to read version {VersionId}", version.Id);
+            await FailAsync(versionId, ex.Message, ex, ct);
+        }
+        catch (Exception ex) when (!ct.IsCancellationRequested && ex is not (IOException or UnauthorizedAccessException))
+        {
+            if (await versions.GetByIdAsync(versionId, ct) is null)
+                logger.LogInformation("Version {VersionId} was deleted while it was read", versionId);
+            else if (outages.IsOutage(ex))
+                throw;
             else
-                logger.LogInformation("Version {VersionId} was deleted while it was read", version.Id);
+                await FailAsync(versionId, ParseFailures.NotStored, ex, ct);
         }
     }
 
-    private async Task StoreAsync(Guid versionId, ParsedIfcData parsed, CancellationToken ct)
+    private async Task<int> StoreAsync(Guid versionId, ParsedIfcData parsed, CancellationToken ct)
     {
-        var model = new IfcModel(versionId, parsed.SchemaVersion, parsed.ProjectName, parsed.SiteName, parsed.BuildingName);
-        await contents.AddAsync(model, ct);
-        await elements.AddRangeAsync(model.Id, parsed.Elements.Select(e => CreateElement(model.Id, e)), ct);
-        model.SetElementCount(parsed.Elements.Count);
-        await contents.UpdateAsync(model, ct);
+        // An interrupted reading may have left a part.
+        await contents.DeleteOfVersionAsync(versionId, ct);
+
+        var selected = IfcContentFactory.SelectElements(parsed.Elements);
+        var model = await contents.AddAsync(IfcContentFactory.CreateModel(versionId, parsed, selected.Count), ct);
+        await elements.AddRangeAsync(model.Id, selected.Select(e => IfcContentFactory.CreateElement(model.Id, e)), ct);
+        return selected.Count;
     }
 
-    private static (IfcElement, IList<PropertySet>) CreateElement(Guid modelId, ParsedIfcElement e)
+    private async Task FailAsync(Guid versionId, string message, Exception cause, CancellationToken ct)
     {
-        var element = new IfcElement(modelId, new GlobalId(e.GlobalId), e.Name, e.Description,
-            MapElementType(e.IfcType), e.IfcType, e.StoreyName, e.BoundingBox);
-        return (element, e.PropertySets
-            .Select(ps => new PropertySet(element.Id, ps.SetName, ps.PropertyName, ps.Value, ps.Unit, ps.DataType)).ToList());
+        logger.LogError(cause, "Version {VersionId} cannot be read", versionId);
+        await contents.DeleteOfVersionAsync(versionId, ct);
+        await jobs.FailAsync(versionId, message, ct);
     }
-
-    private static IfcElementType MapElementType(string ifcType) => ifcType.ToUpperInvariant() switch
-    {
-        "IFCWALL" or "IFCWALLSTANDARDCASE" or "IFCWALLTYPE" => IfcElementType.Wall,
-        "IFCDOOR" or "IFCDOORTYPE" => IfcElementType.Door,
-        "IFCWINDOW" or "IFCWINDOWTYPE" => IfcElementType.Window,
-        "IFCSLAB" or "IFCSLABTYPE" => IfcElementType.Slab,
-        "IFCCOLUMN" or "IFCCOLUMNTYPE" => IfcElementType.Column,
-        "IFCBEAM" or "IFCBEAMTYPE" => IfcElementType.Beam,
-        "IFCSTAIR" or "IFCSTAIRTYPE" or "IFCSTAIRFLIGHT" => IfcElementType.Stair,
-        "IFCRAILING" or "IFCRAILINGTYPE" => IfcElementType.Railing,
-        "IFCSPACE" or "IFCSPACETYPE" => IfcElementType.Space,
-        "IFCROOF" or "IFCROOFTYPE" => IfcElementType.Roof,
-        "IFCCOVERING" or "IFCCOVERINGTYPE" => IfcElementType.Covering,
-        "IFCFURNITURE" or "IFCFURNITURETYPE" => IfcElementType.Furniture,
-        "IFCOPENINGELEMENT" => IfcElementType.Opening,
-        _ => IfcElementType.Other
-    };
 }

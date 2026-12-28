@@ -1,5 +1,4 @@
 using BimPlatform.Domain.Entities;
-using BimPlatform.Domain.Enums;
 using BimPlatform.Domain.Exceptions;
 using BimPlatform.Domain.Interfaces.Repositories;
 using Microsoft.EntityFrameworkCore;
@@ -31,19 +30,13 @@ public class ModelVersionRepository(BimPlatformDbContext db) : IModelVersionRepo
 
         var version = new ModelVersion(model.TakeNextVersionNumber(), upload);
         db.ModelVersions.Add(version);
+        db.ParseJobs.Add(new ParseJob(version.Id));
         await db.SaveChangesAsync(ct);
         if (await db.UnusedFiles.Where(f => f.StoragePath == upload.StoragePath.Value && f.IsReserved).ExecuteDeleteAsync(ct) != 1)
             throw new InvalidOperationException("The uploaded file is not reserved any more.");
         await transaction.CommitAsync(ct);
         return version.Id;
     }
-
-    public async Task<bool> TrySetStatusAsync(
-        Guid id, ModelVersionStatus status, string? parseErrorMessage = null, CancellationToken ct = default)
-        => await db.ModelVersions.Where(v => v.Id == id).ExecuteUpdateAsync(set => set
-            .SetProperty(v => v.Status, status)
-            .SetProperty(v => v.ParseErrorMessage, parseErrorMessage)
-            .SetProperty(v => v.UpdatedAt, DateTime.UtcNow), ct) > 0;
 
     public async Task<bool> TryDeleteAsync(Guid projectId, Guid modelId, Guid id, CancellationToken ct = default)
     {

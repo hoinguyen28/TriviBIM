@@ -48,5 +48,8 @@ public class LocalFileStorageService : IFileStorageService
         }
     }
 
+    public bool IsAway()
+        => !Directory.Exists(_basePath) || !Directory.EnumerateFileSystemEntries(_basePath).Any();
+
     public string GetAbsolutePath(string storagePath) => Path.Combine(_basePath, storagePath);
 }

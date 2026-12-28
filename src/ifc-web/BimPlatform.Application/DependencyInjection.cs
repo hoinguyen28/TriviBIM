@@ -24,6 +24,7 @@ public static class DependencyInjection
         services.AddScoped<ProjectAccess>();
         services.AddScoped<ProjectDtoFactory>();
         services.AddScoped<FileReceiver>();
+        services.AddScoped<VersionFileParser>();
 
         services.AddTransient(typeof(IPipelineBehavior<,>), typeof(LoggingBehavior<,>));
         services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));

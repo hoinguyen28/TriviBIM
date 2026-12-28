@@ -22,6 +22,7 @@ public static class DependencyInjection
         services.AddScoped<IModelRepository, ModelRepository>();
         services.AddScoped<IModelVersionRepository, ModelVersionRepository>();
         services.AddScoped<IUnusedFileRepository, UnusedFileRepository>();
+        services.AddScoped<IParseJobRepository, ParseJobRepository>();
         services.AddScoped<IIfcModelRepository, IfcModelRepository>();
         services.AddScoped<IIfcElementRepository, IfcElementRepository>();
 
@@ -30,14 +31,17 @@ public static class DependencyInjection
 
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
+        services.AddSingleton<IOutageCheck, PostgresOutageCheck>();
         services.AddScoped<IIfcParserService, XbimIfcParserService>();
         services.AddSingleton<IFileStorageService, LocalFileStorageService>();
         services.AddScoped<OldFileCompletion>();
         services.AddSingleton<UnusedFileCleanupService>();
         services.AddSingleton<IUnusedFileCleanup>(provider => provider.GetRequiredService<UnusedFileCleanupService>());
         services.AddHostedService(provider => provider.GetRequiredService<UnusedFileCleanupService>());
-        services.AddSingleton<IIfcParsingQueue, ChannelIfcParsingQueue>();
-        services.AddHostedService<IfcParsingBackgroundService>();
+        services.AddSingleton<StoppedRuns>();
+        services.AddSingleton<IfcParsingBackgroundService>();
+        services.AddSingleton<IIfcParsingQueue>(provider => provider.GetRequiredService<IfcParsingBackgroundService>());
+        services.AddHostedService(provider => provider.GetRequiredService<IfcParsingBackgroundService>());
 
         return services;
     }

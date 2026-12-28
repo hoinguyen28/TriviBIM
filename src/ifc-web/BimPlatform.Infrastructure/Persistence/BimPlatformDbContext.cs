@@ -11,6 +11,7 @@ public class BimPlatformDbContext : DbContext
     public DbSet<ProjectMember> ProjectMembers => Set<ProjectMember>();
     public DbSet<Model> Models => Set<Model>();
     public DbSet<ModelVersion> ModelVersions => Set<ModelVersion>();
+    public DbSet<ParseJob> ParseJobs => Set<ParseJob>();
     public DbSet<UnusedFile> UnusedFiles => Set<UnusedFile>();
     public DbSet<IfcModel> IfcModels => Set<IfcModel>();
     public DbSet<IfcElement> IfcElements => Set<IfcElement>();

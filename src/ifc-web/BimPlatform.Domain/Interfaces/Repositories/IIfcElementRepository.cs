@@ -13,6 +13,7 @@ public interface IIfcElementRepository
         string? typeFilter,
         string? storeyFilter,
         string? searchTerm,
+        string? tag,
         string? globalId,
         int pageNumber,
         int pageSize,

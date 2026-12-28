@@ -30,12 +30,9 @@ public class IfcModelRepository : IIfcModelRepository
         return model;
     }
 
-    public async Task UpdateAsync(IfcModel model, CancellationToken ct = default)
-    {
-        _db.IfcModels.Update(model);
-        await _db.SaveChangesAsync(ct);
-    }
-
     public Task DeleteOfVersionAsync(Guid versionId, CancellationToken ct = default)
-        => _db.IfcModels.Where(m => m.VersionId == versionId).ExecuteDeleteAsync(ct);
+    {
+        _db.AllowLongDeletion();
+        return _db.IfcModels.Where(m => m.VersionId == versionId).ExecuteDeleteAsync(ct);
+    }
 }

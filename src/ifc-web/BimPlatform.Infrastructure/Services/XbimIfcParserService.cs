@@ -1,139 +1,69 @@
+using System.Text;
 using BimPlatform.Domain.Interfaces.Services;
-using BimPlatform.Domain.ValueObjects;
-using Microsoft.Extensions.Logging;
-using Xbim.Ifc;
+using BimPlatform.Infrastructure.IfcReading;
+using Xbim.Common;
 using Xbim.Ifc4.Interfaces;
+using Xbim.IO.Memory;
 
 namespace BimPlatform.Infrastructure.Services;
 
 public class XbimIfcParserService : IIfcParserService
 {
-    private readonly ILogger<XbimIfcParserService> _logger;
+    // Without these xBIM loses every text that names its alphabet.
+    static XbimIfcParserService() => Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
 
-    public XbimIfcParserService(ILogger<XbimIfcParserService> logger)
-        => _logger = logger;
-
-    public Task<ParsedIfcData> ParseAsync(string filePath, CancellationToken ct = default)
+    public Task<ParsedIfcData> ParseAsync(Stream file, CancellationToken ct = default) => Task.Run(() =>
     {
-        return Task.Run(() =>
+        using var repaired = new StepRepairStream(file);
+        try
         {
-            _logger.LogInformation("Opening IFC file: {FilePath}", filePath);
+            using var model = MemoryModel.OpenReadStep21(repaired);
+            return Read(model, ct);
+        }
+        catch (Exception) when (repaired.FileError is not null)
+        {
+            throw repaired.FileError;
+        }
+    }, ct);
 
-            using var model = IfcStore.Open(filePath);
-            var schema = model.SchemaVersion.ToString();
-
-            var project = model.Instances.FirstOrDefault<IIfcProject>();
-            string? siteName = null, buildingName = null;
-
-            if (project != null)
-            {
-                var decomposition = project.IsDecomposedBy.SelectMany(r => r.RelatedObjects);
-                var site = decomposition.OfType<IIfcSite>().FirstOrDefault();
-                siteName = site?.Name?.ToString();
-
-                var buildingDecomposition = site?.IsDecomposedBy.SelectMany(r => r.RelatedObjects)
-                    ?? decomposition;
-                var building = buildingDecomposition.OfType<IIfcBuilding>().FirstOrDefault();
-                buildingName = building?.Name?.ToString();
-            }
-
-            var elements = new List<ParsedIfcElement>();
-            var seenGlobalIds = new HashSet<string>(StringComparer.Ordinal);
-
-            foreach (var element in model.Instances.OfType<IIfcElement>())
-            {
-                ct.ThrowIfCancellationRequested();
-
-                var globalId = element.GlobalId.ToString();
-                if (string.IsNullOrWhiteSpace(globalId) || globalId.Length != 22)
-                    continue;
-                if (!seenGlobalIds.Add(globalId))
-                    continue;
-
-                var propertySets = ExtractPropertySets(element);
-                var storeyName = GetStoreyName(element);
-                var ifcType = element.GetType().Name.ToUpperInvariant();
-
-                elements.Add(new ParsedIfcElement(
-                    globalId,
-                    element.Name?.ToString() ?? "Unnamed",
-                    element.Description?.ToString(),
-                    ifcType,
-                    storeyName,
-                    null, // BoundingBox requires Xbim.Geometry — add later
-                    propertySets));
-            }
-
-            _logger.LogInformation("Parsed {Count} elements from IFC file", elements.Count);
-
-            return new ParsedIfcData(
-                schema,
-                project?.Name?.ToString(),
-                siteName,
-                buildingName,
-                elements);
-        }, ct);
-    }
-
-    private static IReadOnlyList<ParsedPropertySet> ExtractPropertySets(IIfcElement element)
+    private static ParsedIfcData Read(IModel model, CancellationToken ct)
     {
-        var result = new List<ParsedPropertySet>();
+        var project = model.Instances.FirstOrDefault<IIfcProject>();
+        var (site, building) = FindPlace(project);
+        var storeys = new StoreyNames(model);
+        var properties = new ElementProperties(model, new AssignedUnits(project));
 
-        foreach (var relDefines in element.IsDefinedBy)
+        // Only the unfiltered list has the order of the file, on which the choice between repeated GlobalIds depends.
+        var elements = new List<ParsedIfcElement>();
+        foreach (var instance in model.Instances)
         {
-            if (relDefines.RelatingPropertyDefinition is not IIfcPropertySet pset)
-                continue;
+            ct.ThrowIfCancellationRequested();
+            if (instance is not IIfcProduct product || product is not (IIfcElement or IIfcSpace)) continue;
 
-            var setName = pset.Name?.ToString() ?? "Unknown";
-
-            foreach (var prop in pset.HasProperties.OfType<IIfcPropertySingleValue>())
-            {
-                var propName = prop.Name.ToString();
-                var rawValue = prop.NominalValue;
-                var (value, unit, dataType) = ExtractValue(rawValue);
-
-                result.Add(new ParsedPropertySet(setName, propName, value, unit, dataType));
-            }
+            elements.Add(new ParsedIfcElement(
+                product.GlobalId.ToString() ?? "",
+                product.Name?.ToString(),
+                product.Description?.ToString(),
+                product.GetType().Name.ToUpperInvariant(),
+                (product as IIfcElement)?.Tag?.ToString(),
+                (product as IIfcSpace)?.LongName?.ToString(),
+                storeys.Of(product),
+                BoundingBox: null,
+                properties.Of(product)));
         }
 
-        return result;
+        return new ParsedIfcData(
+            model.SchemaVersion.ToString(), project?.Name?.ToString(), site?.Name?.ToString(), building?.Name?.ToString(), elements);
     }
 
-    private static (string? Value, string? Unit, string DataType) ExtractValue(IIfcValue? rawValue)
+    private static (IIfcSite? Site, IIfcBuilding? Building) FindPlace(IIfcProject? project)
     {
-        if (rawValue is null)
-            return (null, null, "null");
-
-        var typeName = rawValue.GetType().Name.ToUpperInvariant();
-        var strValue = rawValue.ToString();
-        if (strValue?.Length > 2000)
-            strValue = strValue[..2000];
-
-        if (typeName.Contains("BOOLEAN")) return (strValue?.ToLower(), null, "bool");
-        if (typeName.Contains("INTEGER")) return (strValue, null, "integer");
-        if (typeName.Contains("REAL") || typeName.Contains("MEASURE") || typeName.Contains("RATIO")
-            || typeName.Contains("ANGLE") || typeName.Contains("PARAMETER"))
-            return (strValue, InferUnit(typeName), "double");
-        return (strValue, null, "string");
+        var parts = PartsOf(project).ToList();
+        var site = parts.OfType<IIfcSite>().FirstOrDefault();
+        var building = (site is null ? parts : PartsOf(site)).OfType<IIfcBuilding>().FirstOrDefault();
+        return (site, building);
     }
 
-    private static string? InferUnit(string typeName) => typeName switch
-    {
-        var t when t.Contains("LENGTH") => "m",
-        var t when t.Contains("AREA") => "m²",
-        var t when t.Contains("VOLUME") => "m³",
-        var t when t.Contains("MASS") => "kg",
-        _ => null
-    };
-
-    private static string? GetStoreyName(IIfcElement element)
-    {
-        foreach (var contained in element.ContainedInStructure)
-        {
-            var structure = contained.RelatingStructure;
-            if (structure is IIfcBuildingStorey storey)
-                return storey.Name?.ToString();
-        }
-        return null;
-    }
+    private static IEnumerable<IIfcObjectDefinition> PartsOf(IIfcObjectDefinition? whole)
+        => whole?.IsDecomposedBy.SelectMany(relation => relation.RelatedObjects) ?? [];
 }

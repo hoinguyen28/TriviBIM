@@ -9,6 +9,5 @@ public interface IIfcModelRepository
     Task<IfcModel?> GetOfVersionAsync(Guid projectId, Guid modelId, Guid versionId, CancellationToken ct = default);
     Task<IfcModel?> GetWithElementsAsync(Guid id, CancellationToken ct = default);
     Task<IfcModel> AddAsync(IfcModel model, CancellationToken ct = default);
-    Task UpdateAsync(IfcModel model, CancellationToken ct = default);
     Task DeleteOfVersionAsync(Guid versionId, CancellationToken ct = default);
 }

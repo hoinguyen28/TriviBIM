@@ -35,7 +35,7 @@ public class GetIfcElementQueryHandler : IRequestHandler<GetIfcElementQuery, Ifc
 
         return new IfcElementDetailDto(
             element.Id, element.GlobalId.Value, element.Name, element.Description,
-            element.ElementType.ToString(), element.IfcType, element.StoreyName,
+            element.ElementType.ToString(), element.IfcType, element.StoreyName, element.Tag, element.LongName,
             bboxDto, propertySets);
     }
 }

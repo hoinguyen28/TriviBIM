@@ -11,6 +11,7 @@ public record GetIfcElementsQuery(
     string? TypeFilter = null,
     string? StoreyFilter = null,
     string? SearchTerm = null,
+    string? Tag = null,
     string? GlobalId = null,
     int PageNumber = 1,
     int PageSize = 50) : IRequest<PagedResult<IfcElementDto>>;

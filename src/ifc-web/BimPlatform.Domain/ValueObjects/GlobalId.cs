@@ -8,7 +8,7 @@ public record GlobalId
 
     public GlobalId(string value)
     {
-        if (string.IsNullOrWhiteSpace(value) || value.Length != 22)
+        if (value is null || value.Length != 22)
             throw new DomainException($"Invalid IFC GlobalId: must be exactly 22 characters, got '{value}'.");
         Value = value;
     }

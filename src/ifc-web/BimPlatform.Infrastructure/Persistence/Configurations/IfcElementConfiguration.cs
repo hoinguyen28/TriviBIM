@@ -1,3 +1,4 @@
+using BimPlatform.Application.ModelVersions.Rules;
 using BimPlatform.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -9,11 +10,13 @@ public class IfcElementConfiguration : IEntityTypeConfiguration<IfcElement>
     public void Configure(EntityTypeBuilder<IfcElement> b)
     {
         b.HasKey(e => e.Id);
-        b.Property(e => e.Name).IsRequired().HasMaxLength(500);
-        b.Property(e => e.Description).HasMaxLength(2000);
+        b.Property(e => e.Name).IsRequired().HasMaxLength(IfcTextLimits.Name);
+        b.Property(e => e.Description).HasMaxLength(IfcTextLimits.Description);
         b.Property(e => e.ElementType).HasConversion<string>().IsRequired().HasMaxLength(100);
         b.Property(e => e.IfcType).IsRequired().HasMaxLength(100);
-        b.Property(e => e.StoreyName).HasMaxLength(500);
+        b.Property(e => e.StoreyName).HasMaxLength(IfcTextLimits.Name);
+        b.Property(e => e.Tag).HasMaxLength(IfcTextLimits.Name);
+        b.Property(e => e.LongName).HasMaxLength(IfcTextLimits.Name);
 
         b.Property(e => e.GlobalId)
             .HasConversion(g => g.Value, v => new Domain.ValueObjects.GlobalId(v))
@@ -37,6 +40,7 @@ public class IfcElementConfiguration : IEntityTypeConfiguration<IfcElement>
             .OnDelete(DeleteBehavior.Cascade);
 
         b.HasIndex(e => e.ModelId);
+        b.HasIndex(e => new { e.ModelId, e.Tag });
         b.HasIndex(e => new { e.ModelId, e.GlobalId })
             .IsUnique()
             .HasDatabaseName("IX_IfcElements_ModelId_GlobalId");

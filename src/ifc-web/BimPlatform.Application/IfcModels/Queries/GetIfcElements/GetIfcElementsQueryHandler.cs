@@ -27,6 +27,7 @@ public class GetIfcElementsQueryHandler : IRequestHandler<GetIfcElementsQuery, P
             request.TypeFilter,
             request.StoreyFilter,
             request.SearchTerm,
+            request.Tag,
             request.GlobalId,
             request.PageNumber,
             request.PageSize,
@@ -34,7 +35,7 @@ public class GetIfcElementsQueryHandler : IRequestHandler<GetIfcElementsQuery, P
 
         var dtos = items.Select(e => new IfcElementDto(
             e.Id, e.GlobalId.Value, e.Name, e.Description,
-            e.ElementType.ToString(), e.IfcType, e.StoreyName)).ToList();
+            e.ElementType.ToString(), e.IfcType, e.StoreyName, e.Tag, e.LongName)).ToList();
 
         return new PagedResult<IfcElementDto>(dtos, totalCount, request.PageNumber, request.PageSize);
     }

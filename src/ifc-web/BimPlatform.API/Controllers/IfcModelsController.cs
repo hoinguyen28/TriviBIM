@@ -29,13 +29,17 @@ public class IfcModelsController : ControllerBase
         [FromQuery] string? type,
         [FromQuery] string? storey,
         [FromQuery] string? search,
+        [FromQuery] string? tag,
         [FromQuery] string? globalId,
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 50,
         CancellationToken ct = default)
     {
         var result = await _mediator.Send(
-            new GetIfcElementsQuery(projectId, modelId, versionId, type, storey, search, globalId, page, pageSize), ct);
+            new GetIfcElementsQuery(projectId, modelId, versionId, type, storey, search, tag ?? BlankTag(), globalId, page, pageSize), ct);
         return Ok(result);
     }
+
+    // ASP.NET turns a blank query value into null, but a blank tag is one that an element can have.
+    private string? BlankTag() => Request.Query["tag"].FirstOrDefault();
 }

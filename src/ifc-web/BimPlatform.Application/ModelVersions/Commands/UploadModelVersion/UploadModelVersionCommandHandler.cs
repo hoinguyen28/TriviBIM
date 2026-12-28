@@ -19,10 +19,10 @@ public class UploadModelVersionCommandHandler(
         var id = await versions.AddAsync(new NewModelVersion(
             request.ProjectId, request.ModelId, request.FileName!, new FilePath(file.StoragePath), new FileSize(file.SizeInBytes),
             file.Sha256, request.Note ?? string.Empty, currentUser.AccountId), ct);
-        parsingQueue.Enqueue(id);
 
         var version = await versions.GetAsync(request.ProjectId, request.ModelId, id, ct)
             ?? throw new ModelVersionNotFoundException(id);
+        parsingQueue.Notify();
         return ModelVersionDto.From(version);
     }
 }

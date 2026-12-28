@@ -14,6 +14,7 @@ public class GetIfcElementsQueryValidator : AbstractValidator<GetIfcElementsQuer
         RuleFor(x => x.TypeFilter).Must(IsElementType).OverridePropertyName("type").WithMessage("Unknown element type.");
         RuleFor(x => x.StoreyFilter).Must(IsText).OverridePropertyName("storey").WithMessage("The storey is not valid.");
         RuleFor(x => x.SearchTerm).Must(IsText).OverridePropertyName("search").WithMessage("The search text is not valid.");
+        RuleFor(x => x.Tag).Must(IsText).OverridePropertyName("tag").WithMessage("The tag is not valid.");
         RuleFor(x => x.GlobalId).Must(IsText).OverridePropertyName("globalId").WithMessage("The GlobalId is not valid.");
         RuleFor(x => x.PageSize).GreaterThan(0).OverridePropertyName("pageSize");
         RuleFor(x => x.PageNumber).GreaterThan(0)

@@ -7,7 +7,9 @@ public record IfcElementDto(
     string? Description,
     string ElementType,
     string IfcType,
-    string? StoreyName);
+    string? StoreyName,
+    string? Tag,
+    string? LongName);
 
 public record BoundingBoxDto(
     double MinX, double MinY, double MinZ,
@@ -21,6 +23,8 @@ public record IfcElementDetailDto(
     string ElementType,
     string IfcType,
     string? StoreyName,
+    string? Tag,
+    string? LongName,
     BoundingBoxDto? BoundingBox,
     IReadOnlyList<PropertySetGroupDto> PropertySets);
 

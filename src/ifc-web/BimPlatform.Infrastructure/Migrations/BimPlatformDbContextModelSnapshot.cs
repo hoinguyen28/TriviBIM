@@ -51,6 +51,10 @@ namespace BimPlatform.Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<string>("LongName")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
                     b.Property<Guid>("ModelId")
                         .HasColumnType("uuid");
 
@@ -60,6 +64,10 @@ namespace BimPlatform.Infrastructure.Migrations
                         .HasColumnType("character varying(500)");
 
                     b.Property<string>("StoreyName")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("Tag")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
 
@@ -73,6 +81,8 @@ namespace BimPlatform.Infrastructure.Migrations
                     b.HasIndex("ModelId", "GlobalId")
                         .IsUnique()
                         .HasDatabaseName("IX_IfcElements_ModelId_GlobalId");
+
+                    b.HasIndex("ModelId", "Tag");
 
                     b.ToTable("IfcElements");
                 });
@@ -216,6 +226,31 @@ namespace BimPlatform.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("ModelVersions", (string)null);
+                });
+
+            modelBuilder.Entity("BimPlatform.Domain.Entities.ParseJob", b =>
+                {
+                    b.Property<Guid>("VersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("Position")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("Position"));
+
+                    b.Property<Guid?>("RunId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Runs")
+                        .HasColumnType("integer");
+
+                    b.HasKey("VersionId");
+
+                    b.HasIndex("Position")
+                        .IsUnique();
+
+                    b.ToTable("ParseJobs", (string)null);
                 });
 
             modelBuilder.Entity("BimPlatform.Domain.Entities.Project", b =>
@@ -502,6 +537,15 @@ namespace BimPlatform.Infrastructure.Migrations
                     b.Navigation("Model");
 
                     b.Navigation("UploadedBy");
+                });
+
+            modelBuilder.Entity("BimPlatform.Domain.Entities.ParseJob", b =>
+                {
+                    b.HasOne("BimPlatform.Domain.Entities.ModelVersion", null)
+                        .WithOne()
+                        .HasForeignKey("BimPlatform.Domain.Entities.ParseJob", "VersionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("BimPlatform.Domain.Entities.ProjectMember", b =>

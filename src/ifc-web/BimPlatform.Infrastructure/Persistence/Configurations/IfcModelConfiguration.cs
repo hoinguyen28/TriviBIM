@@ -1,3 +1,4 @@
+using BimPlatform.Application.ModelVersions.Rules;
 using BimPlatform.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -10,9 +11,9 @@ public class IfcModelConfiguration : IEntityTypeConfiguration<IfcModel>
     {
         b.HasKey(m => m.Id);
         b.Property(m => m.SchemaVersion).IsRequired().HasMaxLength(20);
-        b.Property(m => m.ProjectName).HasMaxLength(500);
-        b.Property(m => m.SiteName).HasMaxLength(500);
-        b.Property(m => m.BuildingName).HasMaxLength(500);
+        b.Property(m => m.ProjectName).HasMaxLength(IfcTextLimits.Name);
+        b.Property(m => m.SiteName).HasMaxLength(IfcTextLimits.Name);
+        b.Property(m => m.BuildingName).HasMaxLength(IfcTextLimits.Name);
         b.Property(m => m.ElementCount).IsRequired();
 
         b.HasMany(m => m.Elements)
