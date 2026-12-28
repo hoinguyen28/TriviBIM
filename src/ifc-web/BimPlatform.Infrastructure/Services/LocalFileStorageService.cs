@@ -25,6 +25,9 @@ public class LocalFileStorageService : IFileStorageService
 
     public FileStream Create(string storagePath)
     {
+        // Creating it here would hide that the real storage is not connected.
+        if (!Directory.Exists(_basePath))
+            throw new DirectoryNotFoundException("The storage folder cannot be reached.");
         var fullPath = GetAbsolutePath(storagePath);
         Directory.CreateDirectory(Path.GetDirectoryName(fullPath)!);
         return new FileStream(fullPath, FileMode.CreateNew, FileAccess.Write, FileShare.None, BufferSize, useAsync: true);
@@ -36,9 +39,13 @@ public class LocalFileStorageService : IFileStorageService
 
     public void Delete(string storagePath)
     {
-        var fullPath = GetAbsolutePath(storagePath);
-        if (File.Exists(fullPath))
-            File.Delete(fullPath);
+        try
+        {
+            File.Delete(GetAbsolutePath(storagePath));
+        }
+        catch (DirectoryNotFoundException) when (Directory.Exists(_basePath))
+        {
+        }
     }
 
     public string GetAbsolutePath(string storagePath) => Path.Combine(_basePath, storagePath);

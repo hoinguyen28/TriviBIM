@@ -45,7 +45,7 @@ public class ParseModelVersionCommandHandler(
     {
         var model = new IfcModel(versionId, parsed.SchemaVersion, parsed.ProjectName, parsed.SiteName, parsed.BuildingName);
         await contents.AddAsync(model, ct);
-        await elements.AddRangeAsync(parsed.Elements.Select(e => CreateElement(model.Id, e)), ct);
+        await elements.AddRangeAsync(model.Id, parsed.Elements.Select(e => CreateElement(model.Id, e)), ct);
         model.SetElementCount(parsed.Elements.Count);
         await contents.UpdateAsync(model, ct);
     }

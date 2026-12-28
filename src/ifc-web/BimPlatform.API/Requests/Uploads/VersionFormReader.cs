@@ -17,11 +17,14 @@ public class VersionFormReader(FileReceiver receiver, UploadLimit limit)
     // For everything in the form that is not the file.
     private const int MaxOverheadBytes = 1024 * 1024;
 
+    // RFC 2046 allows 70.
+    private const int MaxBoundaryLength = 128;
+
     public async Task<VersionForm> ReadAsync(HttpRequest request, CancellationToken ct)
     {
         var parts = new MultipartReader(BoundaryOf(request), request.Body);
         if (request.HttpContext.Features.Get<IHttpMaxRequestBodySizeFeature>() is { IsReadOnly: false } size)
-            size.MaxRequestBodySize = limit.MaxFileBytes + MaxOverheadBytes;
+            size.MaxRequestBodySize = Math.Min(limit.MaxFileBytes, long.MaxValue - MaxOverheadBytes) + MaxOverheadBytes;
 
         var form = new VersionForm();
         try
@@ -32,7 +35,7 @@ public class VersionFormReader(FileReceiver receiver, UploadLimit limit)
         }
         catch
         {
-            await form.DisposeAsync();
+            form.Dispose();
             throw;
         }
     }
@@ -67,8 +70,11 @@ public class VersionFormReader(FileReceiver receiver, UploadLimit limit)
             form.Note = await FromRequestAsync(() => ReadNoteAsync(part.Body, ct));
     }
 
+    // Browsers send a quote as %22, other clients as \". Other backslashes stay, because old clients send plain Windows paths.
     private static string FileNameOf(ContentDispositionHeaderValue header)
-        => HeaderUtilities.RemoveQuotes(header.FileNameStar.HasValue ? header.FileNameStar : header.FileName).ToString();
+        => header.FileNameStar.HasValue
+            ? header.FileNameStar.ToString()
+            : HeaderUtilities.RemoveQuotes(header.FileName).ToString().Replace("\\\"", "\"").Replace("%22", "\"");
 
     // One character more than allowed is enough to see that a note is too long.
     private static async Task<string> ReadNoteAsync(Stream body, CancellationToken ct)
@@ -83,6 +89,8 @@ public class VersionFormReader(FileReceiver receiver, UploadLimit limit)
         if (!MediaTypeHeaderValue.TryParse(request.ContentType, out var type) || !type.MediaType.Equals("multipart/form-data", StringComparison.OrdinalIgnoreCase))
             throw new BadHttpRequestException("The upload must be a form.", StatusCodes.Status415UnsupportedMediaType);
         var boundary = HeaderUtilities.RemoveQuotes(type.Boundary).ToString();
-        return boundary.Length > 0 ? boundary : throw new BadHttpRequestException("The form has no boundary.");
+        return boundary.Length is > 0 and <= MaxBoundaryLength
+            ? boundary
+            : throw new BadHttpRequestException("The form has no usable boundary.");
     }
 }

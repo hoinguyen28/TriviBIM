@@ -13,7 +13,7 @@ public class ModelVersion : BaseEntity
     public FilePath StoragePath { get; private set; } = default!;
     public FileSize SizeInBytes { get; private set; } = default!;
 
-    /// <summary>Lower-case hex. Empty for files from before the hash was stored.</summary>
+    /// <summary>Lower-case hex. Empty only for a file from before the hash was stored that cannot be read.</summary>
     public string Sha256 { get; private set; } = default!;
 
     public string Note { get; private set; } = default!;

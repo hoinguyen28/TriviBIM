@@ -16,23 +16,17 @@ public class FileReceiver(
     public async Task<ReceivedFile> ReceiveAsync(Stream source, CancellationToken ct)
     {
         var path = storage.NewPath();
-        await unusedFiles.ReserveAsync(path, ct);
         try
         {
+            await unusedFiles.ReserveAsync(path, ct);
             var (size, sha256, isCompleteIfc) = await StoreAsync(source, path, ct);
-            return new ReceivedFile(path, size, sha256, isCompleteIfc, () => GiveUpAsync(path));
+            return new ReceivedFile(path, size, sha256, isCompleteIfc, () => cleanup.GiveUp(path));
         }
         catch
         {
-            await GiveUpAsync(path);
+            cleanup.GiveUp(path);
             throw;
         }
-    }
-
-    private async Task GiveUpAsync(string path)
-    {
-        await unusedFiles.ReleaseAsync(path);
-        cleanup.Request();
     }
 
     private async Task<(long Size, string Sha256, bool IsCompleteIfc)> StoreAsync(Stream source, string path, CancellationToken ct)

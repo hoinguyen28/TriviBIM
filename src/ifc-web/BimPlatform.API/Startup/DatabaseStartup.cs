@@ -14,5 +14,6 @@ public static class DatabaseStartup
         // MigrateAsync alone would create a missing database, so a mistyped name would start an empty system.
         await database.OpenConnectionAsync();
         await database.MigrateAsync();
+        await scope.ServiceProvider.GetRequiredService<OldFileCompletion>().RunAsync();
     }
 }

@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using BimPlatform.Domain.Interfaces.Repositories;
 using BimPlatform.Domain.Interfaces.Services;
 using Microsoft.Extensions.DependencyInjection;
@@ -13,11 +14,19 @@ public sealed class UnusedFileCleanupService(
 {
     // On Windows a file cannot be deleted while the parser reads it.
     private static readonly TimeSpan RetryDelay = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan FailureDelay = TimeSpan.FromSeconds(3);
     private static readonly TimeSpan IdleDelay = TimeSpan.FromMinutes(1);
 
     private readonly SemaphoreSlim _requests = new(0);
+    private readonly ConcurrentQueue<string> _givenUp = new();
 
     public void Request() => _requests.Release();
+
+    public void GiveUp(string storagePath)
+    {
+        _givenUp.Enqueue(storagePath);
+        Request();
+    }
 
     /// <summary>Runs before the server takes requests, so every reserved file belongs to an upload that never ended.</summary>
     public override async Task StartAsync(CancellationToken cancellationToken)
@@ -34,11 +43,13 @@ public sealed class UnusedFileCleanupService(
             var delay = IdleDelay;
             try
             {
+                await ReleaseGivenUpAsync();
                 if (!await DeleteReleasedAsync(stoppingToken)) delay = RetryDelay;
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 logger.LogError(ex, "Deleting unused files failed; it is tried again later.");
+                delay = FailureDelay;
             }
             await _requests.WaitAsync(delay, stoppingToken);
         }
@@ -48,6 +59,17 @@ public sealed class UnusedFileCleanupService(
     {
         _requests.Dispose();
         base.Dispose();
+    }
+
+    private async Task ReleaseGivenUpAsync()
+    {
+        using var scope = scopes.CreateScope();
+        var files = scope.ServiceProvider.GetRequiredService<IUnusedFileRepository>();
+        while (_givenUp.TryPeek(out var path))
+        {
+            await files.ReleaseAsync(path);
+            _givenUp.TryDequeue(out _);
+        }
     }
 
     private async Task<bool> DeleteReleasedAsync(CancellationToken ct)
@@ -72,7 +94,7 @@ public sealed class UnusedFileCleanupService(
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            logger.LogDebug(ex, "{Path} is still in use.", path);
+            logger.LogDebug(ex, "{Path} cannot be deleted yet.", path);
             return false;
         }
     }

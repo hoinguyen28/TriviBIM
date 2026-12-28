@@ -32,6 +32,7 @@ public sealed class StepHeaderScanner
     public void Read(byte value)
     {
         var c = char.ToUpperInvariant((char)value);
+        var before = _place;
         switch (_place)
         {
             case Place.SchemaName:
@@ -47,7 +48,8 @@ public sealed class StepHeaderScanner
                 ReadCode(c);
                 break;
         }
-        _previous = c;
+        // The marks around a comment count once: "/*/" does not end it, and "*/*" does not start another.
+        _previous = _place == before ? c : '\0';
     }
 
     private void ReadSchemaName(char c)

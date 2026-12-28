@@ -17,5 +17,5 @@ public interface IIfcElementRepository
         int pageNumber,
         int pageSize,
         CancellationToken ct = default);
-    Task AddRangeAsync(IEnumerable<(IfcElement Element, IList<PropertySet> PropertySets)> items, CancellationToken ct = default);
+    Task AddRangeAsync(Guid modelId, IEnumerable<(IfcElement Element, IList<PropertySet> PropertySets)> items, CancellationToken ct = default);
 }

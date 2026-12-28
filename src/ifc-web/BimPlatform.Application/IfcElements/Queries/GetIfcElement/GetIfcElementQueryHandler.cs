@@ -21,7 +21,11 @@ public class GetIfcElementQueryHandler : IRequestHandler<GetIfcElementQuery, Ifc
             ? new BoundingBoxDto(bb.MinX, bb.MinY, bb.MinZ, bb.MaxX, bb.MaxY, bb.MaxZ)
             : null;
 
+        // The database has no order of its own, so without this the answer could change between two requests.
         var propertySets = element.PropertySets
+            .OrderBy(ps => ps.SetName, StringComparer.Ordinal)
+            .ThenBy(ps => ps.PropertyName, StringComparer.Ordinal)
+            .ThenBy(ps => ps.Value, StringComparer.Ordinal)
             .GroupBy(ps => ps.SetName)
             .Select(g => new PropertySetGroupDto(
                 g.Key,

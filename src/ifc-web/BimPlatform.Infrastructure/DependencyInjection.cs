@@ -32,6 +32,7 @@ public static class DependencyInjection
         services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
         services.AddScoped<IIfcParserService, XbimIfcParserService>();
         services.AddSingleton<IFileStorageService, LocalFileStorageService>();
+        services.AddScoped<OldFileCompletion>();
         services.AddSingleton<UnusedFileCleanupService>();
         services.AddSingleton<IUnusedFileCleanup>(provider => provider.GetRequiredService<UnusedFileCleanupService>());
         services.AddHostedService(provider => provider.GetRequiredService<UnusedFileCleanupService>());

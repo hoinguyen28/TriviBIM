@@ -40,7 +40,7 @@ public class ModelRepository(BimPlatformDbContext db) : IModelRepository
                 .SetProperty(m => m.Name, name)
                 .SetProperty(m => m.NormalizedName, normalized), ct) > 0;
         }
-        catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UniqueViolation)
+        catch (Exception ex) when (IsNameTaken(ex))
         {
             throw new ModelNameTakenException();
         }
@@ -58,6 +58,11 @@ public class ModelRepository(BimPlatformDbContext db) : IModelRepository
         await transaction.CommitAsync(ct);
         return true;
     }
+
+    // Models that take each other's names at once wait for each other, which the database ends as a deadlock.
+    // EF Core wraps that error, because it could go away by itself.
+    private static bool IsNameTaken(Exception ex)
+        => ex.GetBaseException() is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation or PostgresErrorCodes.DeadlockDetected };
 
     private IQueryable<Model> Find(Guid projectId, Guid id) => db.Models.Where(m => m.Id == id && m.ProjectId == projectId);
 

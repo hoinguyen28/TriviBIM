@@ -62,6 +62,7 @@ public class IfcElementRepository : IIfcElementRepository
     }
 
     public async Task AddRangeAsync(
+        Guid modelId,
         IEnumerable<(IfcElement Element, IList<PropertySet> PropertySets)> items,
         CancellationToken ct = default)
     {
@@ -75,6 +76,10 @@ public class IfcElementRepository : IIfcElementRepository
         {
             ct.ThrowIfCancellationRequested();
 
+            // A deletion locks this row before the elements, so taking it first keeps the two from blocking each other.
+            await using var transaction = await _db.Database.BeginTransactionAsync(ct);
+            await _db.Database.ExecuteSqlAsync($"""SELECT 1 FROM "IfcModels" WHERE "Id" = {modelId} FOR KEY SHARE""", ct);
+
             var elements = chunk.Select(x => x.Element).ToList();
             await _db.IfcElements.AddRangeAsync(elements, ct);
             await _db.SaveChangesAsync(ct);
@@ -85,6 +90,7 @@ public class IfcElementRepository : IIfcElementRepository
                 await _db.PropertySets.AddRangeAsync(propertySets, ct);
                 await _db.SaveChangesAsync(ct);
             }
+            await transaction.CommitAsync(ct);
 
             _db.ChangeTracker.Clear();
         }

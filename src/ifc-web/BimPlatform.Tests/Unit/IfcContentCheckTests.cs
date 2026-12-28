@@ -48,6 +48,8 @@ public sealed class IfcContentCheckTests
     [InlineData("MY_FILE_SCHEMA(('IFC4'));", false)]
     [InlineData("FILE_SCHEMAS(('IFC4'));", false)]
     [InlineData("/* FILE_SCHEMA(('IFC4')); */", false)]
+    [InlineData("/**/*FILE_SCHEMA(('IFC4'));", true)]
+    [InlineData("/***/FILE_SCHEMA(('IFC4'));", true)]
     [InlineData("FILE_NAME('it''s FILE_SCHEMA((''IFC4''));');", false)]
     [InlineData("ENDSEC;FILE_SCHEMA(('IFC4'));", false)]
     public void Only_the_first_schema_of_the_header_counts(string header, bool expected)

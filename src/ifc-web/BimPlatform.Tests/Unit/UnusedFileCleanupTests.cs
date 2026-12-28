@@ -53,6 +53,21 @@ public sealed class UnusedFileCleanupTests
         await WaitUntilAsync(() => !Exists(app, used));
     }
 
+    [Fact]
+    public async Task Given_up_file_is_deleted_but_not_one_that_a_version_took()
+    {
+        await using var app = await TestApp.StartAsync();
+        var (givenUp, taken) = (Store(app), Store(app));
+        await WriteDownAsync(app, new UnusedFile(givenUp, isReserved: true));
+        var cleanup = app.Services.GetRequiredService<IUnusedFileCleanup>();
+
+        cleanup.GiveUp(taken);
+        cleanup.GiveUp(givenUp);
+
+        await WaitUntilAsync(() => !Exists(app, givenUp));
+        Exists(app, taken).Should().BeTrue("the entry goes when a version takes the file");
+    }
+
     private static IFileStorageService Storage(TestApp app) => app.Services.GetRequiredService<IFileStorageService>();
 
     private static bool Exists(TestApp app, string path) => File.Exists(Storage(app).GetAbsolutePath(path));

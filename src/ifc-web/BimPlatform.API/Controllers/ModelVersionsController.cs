@@ -35,7 +35,7 @@ public class ModelVersionsController(IMediator mediator) : ControllerBase
         // Before the file is read: nobody should send 500 MB to a model that does not exist.
         await mediator.Send(new GetModelQuery(projectId, modelId), ct);
 
-        await using var form = await forms.ReadAsync(Request, ct);
+        using var form = await forms.ReadAsync(Request, ct);
         var result = await mediator.Send(new UploadModelVersionCommand(projectId, modelId, form.FileName, form.File, form.Note), ct);
         return CreatedAtAction(nameof(GetById), new { projectId, modelId, versionId = result.Id }, result);
     }
