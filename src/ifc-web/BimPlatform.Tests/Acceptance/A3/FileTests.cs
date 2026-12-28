@@ -8,7 +8,7 @@ namespace BimPlatform.Tests.Acceptance.A3;
 [Collection(A3Collection.Name)]
 public sealed class FileTests(ProjectServer server)
 {
-    [Fact, Trait("Rule", "A3.16"), Trait("Rule", "A4.22")]
+    [Fact, Trait("Rule", "A3.16"), Trait("Rule", "A4.22"), Trait("Rule", "A5.12")]
     public async Task A3_16_Content_and_element_answers_keep_their_form()
     {
         var model = await server.NewModelAsync();
@@ -19,9 +19,9 @@ public sealed class FileTests(ProjectServer server)
         content.GetProperty("versionId").GetGuid().Should().Be(versionId);
 
         var item = (await ReadAsync(model.PathOf(versionId, "/content/elements"))).GetProperty("items")[0];
-        ExpectFields(item, "id", "globalId", "name", "description", "elementType", "ifcType", "storeyName");
+        ExpectFields(item, "id", "globalId", "name", "description", "elementType", "ifcType", "storeyName", "tag", "longName");
         var element = await ReadAsync(ProjectCalls.PathOf(model.ProjectId, $"/elements/{item.GetProperty("id").GetGuid()}"));
-        ExpectFields(element, "id", "globalId", "name", "description", "elementType", "ifcType", "storeyName", "boundingBox", "propertySets");
+        ExpectFields(element, "id", "globalId", "name", "description", "elementType", "ifcType", "storeyName", "tag", "longName", "boundingBox", "propertySets");
         element.GetProperty("globalId").GetString().Should().Be(item.GetProperty("globalId").GetString());
 
         async Task<JsonElement> ReadAsync(string path) => (await model.Caller.GetAsync(path)).Expect(HttpStatusCode.OK, "read").Json;

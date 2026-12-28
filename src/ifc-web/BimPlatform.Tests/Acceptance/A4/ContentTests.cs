@@ -4,7 +4,10 @@ using FluentAssertions;
 
 namespace BimPlatform.Tests.Acceptance.A4;
 
-/// <summary>Rule 22. The expected values are what the server returned for this file at the addresses before A4.</summary>
+/// <summary>
+/// Rule 22. The expected values are what the server returned for this file at the addresses before A4, with the changes
+/// of A5: the two rooms are elements, and they, what stands in them and the parts of the curtain wall are on a storey.
+/// </summary>
 [Collection(A4Collection.Name)]
 public sealed class ContentTests(ProjectServer server)
 {
@@ -19,21 +22,21 @@ public sealed class ContentTests(ProjectServer server)
         content.Json.GetProperty("projectName").GetString().Should().Be("0001");
         content.Json.GetProperty("siteName").GetString().Should().Be("Default");
         content.Json.GetProperty("buildingName").GetString().Should().Be("");
-        content.Json.GetProperty("elementCount").GetInt32().Should().Be(48);
+        content.Json.GetProperty("elementCount").GetInt32().Should().Be(50);
     }
 
     [Theory, Trait("Rule", "A4.22")]
-    [InlineData("", 48, 48)]
+    [InlineData("", 50, 50)]
     [InlineData("type=Wall", 5, 5)]
     [InlineData("type=wall", 5, 5)]
     [InlineData("type=Column&page=2&pageSize=1", 2, 1)]
-    [InlineData("storey=Level%201", 12, 12)]
+    [InlineData("storey=Level%201", 46, 46)]
     [InlineData("search=Basic%20Wall", 5, 5)]
     [InlineData("search=352552", 2, 2)]
     [InlineData("search=NoSuchName", 0, 0)]
     [InlineData("type=Door&storey=Level%201&search=Flush", 1, 1)]
     [InlineData("globalId=2HnoFgOdXCnfEfyL9$pqIe", 1, 1)]
-    [InlineData("page=2&pageSize=30", 48, 18)]
+    [InlineData("page=2&pageSize=30", 50, 20)]
     public async Task A4_22_Element_list_understands_the_same_query_values(string query, int total, int items)
     {
         var list = (await GetAsync("/content/elements?" + query)).Json;

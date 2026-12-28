@@ -10,7 +10,7 @@ public sealed record UploadBody(string Field, string FileName, byte[] Content)
     /// <summary>A new valid file that the server reads quickly. It has no elements.</summary>
     public static UploadBody Small => Of(IfcText.Small());
 
-    /// <summary>A house with 48 elements.</summary>
+    /// <summary>A house with 48 elements and 2 rooms, which are elements too since A5.</summary>
     public static UploadBody House => new("file", "house.ifc", File.ReadAllBytes(Fixtures.HouseV1));
 
     public string? Note { get; init; }

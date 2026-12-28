@@ -49,3 +49,16 @@ Adds to A1–A4: the same addresses, rights, JSON style and errors. No address i
 
 ## Comparison with Revit
 23. For the sample files `house-v1.ifc`, `house-v2.ifc` and `house-v2-ifc4.ifc` the set of (GlobalId, IFC type, Tag) is exactly that of the instances of `IfcElement` and `IfcSpace` in the file text.
+
+## Clarifications
+Added after the tests were written, before the code. They settle what the rules above left open.
+
+- Rules 10, 22: a broken encoded form in a text (`\X2\zzzz\X0\`, `\X\zz`) spoils only that text. The version becomes `Parsed`, and no other element is lost. What the broken text becomes is open. The same holds for a pair of surrogates in `\X2\`.
+- Rule 12: an empty `Tag` in the file (`''`) is an empty text, not null.
+- Rule 14: `IfcRelNests` and the opening relations give no storey. When the parts of a file form a circle, `Parsed` and `Failed` are both allowed, and the server goes on.
+- Rule 19: a unit that is not in the list is null or has another name, never one of the list.
+- Rule 11: only the length of the GlobalId counts, not its characters.
+- Rule 22: 250 characters also hold for descriptions. A cut never leaves half a character, so one UTF-16 unit less is allowed.
+- Versions from before A5: a `Parsed` one is not read again, so its `tag` and `longName` are null and it has no rooms. The old message of a `Failed` one shows no internals either, and elements that are left of it answer 404.
+- Rule 9: the log names the id of the version.
+- A row that the database refuses, although the connection is there, may be tried again or make the version `Failed`. The message shows no text of the database.

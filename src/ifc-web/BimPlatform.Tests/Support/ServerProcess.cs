@@ -11,7 +11,7 @@ public sealed class ServerProcess : IAsyncDisposable
     private readonly Process _process;
     private readonly ConcurrentQueue<string> _output = new();
 
-    private ServerProcess(TestApp app, int port)
+    private ServerProcess(TestApp app, int port, string? culture)
     {
         Address = new Uri($"http://127.0.0.1:{port}");
         var start = new ProcessStartInfo("dotnet")
@@ -24,6 +24,11 @@ public sealed class ServerProcess : IAsyncDisposable
         start.Environment["ASPNETCORE_URLS"] = Address.ToString();
         foreach (var name in new[] { "TEMP", "TMP", "TMPDIR", "ASPNETCORE_TEMP" })
             start.Environment[name] = app.TempPath;
+        if (culture is not null)
+        {
+            start.Environment["DOTNET_STARTUP_HOOKS"] = typeof(StartupHook).Assembly.Location;
+            start.Environment[StartupHook.CultureVariable] = culture;
+        }
         foreach (var (key, value) in app.Settings)
             start.Environment[key.Replace(":", "__")] = value;
         _process = Process.Start(start)!;
@@ -35,10 +40,13 @@ public sealed class ServerProcess : IAsyncDisposable
 
     public Uri Address { get; }
 
-    public static async Task<ServerProcess> StartAsync(TestApp app)
+    /// <summary>Everything the program has written to its console so far.</summary>
+    public string Output => string.Join("\n", _output);
+
+    public static async Task<ServerProcess> StartAsync(TestApp app, string? culture = null)
     {
         Directory.CreateDirectory(app.TempPath);
-        var server = new ServerProcess(app, FreePort());
+        var server = new ServerProcess(app, FreePort(), culture);
         try
         {
             await server.WaitUntilHealthyAsync();
@@ -80,7 +88,7 @@ public sealed class ServerProcess : IAsyncDisposable
             }
             await Task.Delay(50);
         }
-        throw new TimeoutException($"Setup: the server did not start.\n{string.Join("\n", _output)}");
+        throw new TimeoutException($"Setup: the server did not start.\n{Output}");
     }
 
     private static int FreePort()

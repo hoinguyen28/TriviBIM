@@ -37,14 +37,17 @@ internal sealed class Database(string connectionString)
     {
         await QueryAsync(_maintenance, $"ALTER DATABASE {_name} WITH ALLOW_CONNECTIONS false");
         var deadline = DateTime.UtcNow.AddSeconds(10);
-        while ((await QueryAsync(_maintenance,
-                   $"SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = '{_name}' AND backend_type = 'client backend'")).Count > 0)
+        while (await EndConnectionsAsync() > 0)
         {
             if (DateTime.UtcNow > deadline)
                 throw new TimeoutException("The test could not close the database connections.");
             await Task.Delay(20);
         }
     }
+
+    /// <summary>Ends all connections, as a restart of the database does, but takes new ones at once. Returns their number.</summary>
+    public async Task<int> EndConnectionsAsync() => (await QueryAsync(_maintenance,
+        $"SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = '{_name}' AND backend_type = 'client backend'")).Count;
 
     public Task AllowConnectionsAsync() => QueryAsync(_maintenance, $"ALTER DATABASE {_name} WITH ALLOW_CONNECTIONS true");
 

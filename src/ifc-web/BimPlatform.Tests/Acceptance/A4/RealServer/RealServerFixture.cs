@@ -7,11 +7,16 @@ namespace BimPlatform.Tests.Acceptance.A4.RealServer;
 /// <summary>The server in its own process, for what the in-memory test server does not have: connections and a sudden end.</summary>
 public sealed class RealServerFixture : IAsyncLifetime
 {
-    private ServerProcess _process = null!;
+    private ServerProcess? _process;
     private string _cookie = "";
 
     public TestApp App { get; private set; } = null!;
-    public Uri Address => _process.Address;
+    public Uri Address => Process.Address;
+
+    /// <summary>What the present process has written to its console, which is where the log goes.</summary>
+    public string Output => Process.Output;
+
+    private ServerProcess Process => _process ?? throw new InvalidOperationException("The server is not running.");
 
     /// <summary>A token of the only account. It stays valid over a restart.</summary>
     public string Token { get; private set; } = "";
@@ -49,13 +54,22 @@ public sealed class RealServerFixture : IAsyncLifetime
 
     public async Task KillAndStartAsync()
     {
-        await _process.DisposeAsync();
-        _process = await ServerProcess.StartAsync(App);
+        await KillAsync();
+        await StartAsync();
     }
+
+    public async Task KillAsync()
+    {
+        if (_process is not null) await _process.DisposeAsync();
+        _process = null;
+    }
+
+    /// <param name="culture">The language of the server, for example "sv-SE"; without it that of the machine.</param>
+    public async Task StartAsync(string? culture = null) => _process = await ServerProcess.StartAsync(App, culture);
 
     public async Task DisposeAsync()
     {
-        if (_process is not null) await _process.DisposeAsync();
+        await KillAsync();
         await App.DisposeAsync();
     }
 }
