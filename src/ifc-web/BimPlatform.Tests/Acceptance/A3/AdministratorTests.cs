@@ -15,7 +15,7 @@ public sealed class AdministratorTests(ProjectServer server)
         using var _1 = manager;
         using var _2 = session;
         using var token = await server.TokenOfAsync(admin);
-        var projectId = await manager.CreateProjectAsync();
+        var projectId = await server.CreateProjectAsync(manager);
         var change = new { name = "Changed", description = "" };
 
         (await token.GetAsync(ProjectCalls.PathOf(projectId))).ExpectProblem(HttpStatusCode.NotFound, "token, no member");
@@ -35,7 +35,7 @@ public sealed class AdministratorTests(ProjectServer server)
         using var _1 = manager;
         using var _2 = session;
         using var token = await server.TokenOfAsync(admin);
-        var projectId = await manager.CreateProjectAsync();
+        var projectId = await server.CreateProjectAsync(manager);
 
         await session.AddMemberAsync(projectId, admin, "engineer");
 
@@ -50,8 +50,8 @@ public sealed class AdministratorTests(ProjectServer server)
         using var _1 = manager;
         using var _2 = session;
         using var token = await server.TokenOfAsync(admin);
-        var foreign = await manager.CreateProjectAsync();
-        var own = await token.CreateProjectAsync();
+        var foreign = await server.CreateProjectAsync(manager);
+        var own = await session.CreateProjectAsync();
 
         var all = await session.ListProjectsAsync();
 

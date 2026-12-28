@@ -21,10 +21,10 @@ public sealed class LastManagerTests(ProjectServer server)
             "the manager with a token" => await server.TokenOfAsync(owner),
             _ => await server.Accounts.SignInAsync(owner),
         };
-        var projectId = await session.CreateProjectAsync();
+        var projectId = await server.CreateProjectAsync(session);
         // Members with other roles and managers of other projects do not count.
         await session.AddMemberAsync(projectId, await server.Accounts.CreateAccountAsync(), "engineer");
-        await session.CreateProjectAsync();
+        await server.CreateProjectAsync(session);
         var before = await session.ListRolesAsync(projectId);
 
         foreach (var role in new[] { "checker", "engineer", "viewer" })
@@ -42,7 +42,7 @@ public sealed class LastManagerTests(ProjectServer server)
         var (second, session) = await server.NewUserAsync();
         using var _1 = first;
         using var _2 = session;
-        var projectId = await first.CreateProjectAsync();
+        var projectId = await server.CreateProjectAsync(first);
         await first.AddMemberAsync(projectId, second, "manager");
 
         (await session.RemoveMemberAsync(projectId, second)).Expect(HttpStatusCode.NoContent, "leave");
@@ -58,7 +58,7 @@ public sealed class LastManagerTests(ProjectServer server)
         using var _1 = manager;
         using var root = await server.Accounts.SignInAsRootAsync();
         var disabled = await AccountServer.CreateAccountAsync(root);
-        var projectId = await manager.CreateProjectAsync();
+        var projectId = await server.CreateProjectAsync(manager);
         await manager.AddMemberAsync(projectId, disabled, "manager");
         (await AccountServer.UpdateAsync(root, disabled, false, isDisabled: true)).Expect(HttpStatusCode.OK, "disable");
 

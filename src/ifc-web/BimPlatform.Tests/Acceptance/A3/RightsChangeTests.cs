@@ -15,7 +15,7 @@ public sealed class RightsChangeTests(ProjectServer server)
         using var _1 = manager;
         using var _2 = session;
         using var token = await server.TokenOfAsync(member);
-        var projectId = await manager.CreateProjectAsync();
+        var projectId = await server.CreateProjectAsync(manager);
         await ExpectAsync(HttpStatusCode.NotFound, HttpStatusCode.NotFound, null);
 
         await manager.AddMemberAsync(projectId, member, "viewer");
@@ -49,7 +49,7 @@ public sealed class RightsChangeTests(ProjectServer server)
         using var _2 = session;
         using var token = await server.TokenOfAsync(account);
         using var root = await server.Accounts.SignInAsRootAsync();
-        var projectId = await manager.CreateProjectAsync();
+        var projectId = await server.CreateProjectAsync(manager);
 
         foreach (var isAdmin in new[] { false, true, false })
         {

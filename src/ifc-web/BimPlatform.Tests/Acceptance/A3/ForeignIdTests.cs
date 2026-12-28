@@ -52,8 +52,8 @@ public sealed class ForeignIdTests(ProjectServer server)
     {
         var (_, manager) = await server.NewUserAsync();
         using var _1 = manager;
-        var first = await ModelClient.CreateAsync(manager, await manager.CreateProjectAsync());
-        var second = await manager.CreateProjectAsync();
+        var first = await ModelClient.CreateAsync(manager, await server.CreateProjectAsync(manager));
+        var second = await server.CreateProjectAsync(manager);
         var versionId = (await first.UploadAsync(UploadBody.Small)).GetProperty("id").GetGuid();
 
         (await ModelClient.ListAsync(manager, first.ProjectId)).Select(m => m.GetProperty("id").GetGuid()).Should().Equal(first.Id);

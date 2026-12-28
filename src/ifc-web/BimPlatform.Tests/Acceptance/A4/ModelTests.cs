@@ -13,7 +13,7 @@ public sealed class ModelTests(ProjectServer server)
     public async Task A4_3_New_model_has_the_agreed_fields_and_no_version()
     {
         var manager = (await server.CastAsync()).ManagerSession;
-        var projectId = await manager.CreateProjectAsync();
+        var projectId = await server.CreateProjectAsync(manager);
 
         var created = (await ModelClient.TryCreateAsync(manager, projectId, " \tArchitecture ")).Expect(HttpStatusCode.Created, "create").Json;
 
@@ -56,7 +56,7 @@ public sealed class ModelTests(ProjectServer server)
     public async Task A4_6_List_is_ordered_by_name_without_regard_to_case()
     {
         var manager = (await server.CastAsync()).ManagerSession;
-        var projectId = await manager.CreateProjectAsync();
+        var projectId = await server.CreateProjectAsync(manager);
         foreach (var name in new[] { "Delta", "beta", "Alpha", "gamma", "alpha 2", "Echo" })
             await ModelClient.CreateAsync(manager, projectId, name);
 

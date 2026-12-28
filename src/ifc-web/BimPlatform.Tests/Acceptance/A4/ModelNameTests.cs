@@ -19,7 +19,7 @@ public sealed class ModelNameTests(ProjectServer server)
         var renamed = await server.NewModelAsync();
 
         var changed = (await renamed.TryRenameAsync(name)).Expect(HttpStatusCode.OK, "rename").Json;
-        var created = await ModelClient.CreateAsync(renamed.Caller, await renamed.Caller.CreateProjectAsync(), name);
+        var created = await ModelClient.CreateAsync(renamed.Caller, await server.CreateProjectAsync(renamed.Caller), name);
 
         (await renamed.ReadAsync()).GetRawText().Should().Be(changed.GetRawText());
         foreach (var model in new[] { renamed, created })
@@ -47,7 +47,7 @@ public sealed class ModelNameTests(ProjectServer server)
     public async Task A4_4_Existing_name_is_409_in_the_project_and_fine_in_another_one(string existing, string same)
     {
         var manager = (await server.CastAsync()).ManagerSession;
-        var projectId = await manager.CreateProjectAsync();
+        var projectId = await server.CreateProjectAsync(manager);
         var first = await ModelClient.CreateAsync(manager, projectId, existing);
         var second = await ModelClient.CreateAsync(manager, projectId, "Other");
         var before = await ProjectSnapshot.TakeAsync(server, projectId);
@@ -56,7 +56,7 @@ public sealed class ModelNameTests(ProjectServer server)
         (await second.TryRenameAsync(same)).ExpectProblem(HttpStatusCode.Conflict, "rename");
 
         await before.ExpectUnchangedAsync();
-        await ModelClient.CreateAsync(manager, await manager.CreateProjectAsync(), same);
+        await ModelClient.CreateAsync(manager, await server.CreateProjectAsync(manager), same);
         (await first.TryDeleteAsync()).Expect(HttpStatusCode.NoContent, "delete");
         (await second.TryRenameAsync(same)).Expect(HttpStatusCode.OK, "the name is free again");
     }
@@ -65,7 +65,7 @@ public sealed class ModelNameTests(ProjectServer server)
     public async Task A4_5_Model_keeps_its_own_name_or_changes_only_the_case()
     {
         var manager = (await server.CastAsync()).ManagerSession;
-        var model = await ModelClient.CreateAsync(manager, await manager.CreateProjectAsync(), "Structure");
+        var model = await ModelClient.CreateAsync(manager, await server.CreateProjectAsync(manager), "Structure");
         var versionId = await model.UploadAndReadAsync(UploadBody.Small);
 
         foreach (var name in new[] { "Structure", "STRUCTURE", "Tragwerk" })

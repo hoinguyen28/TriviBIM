@@ -19,11 +19,24 @@ internal static class ProjectCalls
         return new ApiResponse($"{method} {path} (upload)", response, await response.Content.ReadAsStringAsync());
     }
 
+    /// <summary>Only the web session of an administrator may do this (A3.8).</summary>
     public static async Task<Guid> CreateProjectAsync(this ApiCaller caller, string name = "Project", string description = "")
     {
         var response = await caller.PostAsync("/api/v1/projects", new { name, description });
         response.Expect(HttpStatusCode.Created, "create a project");
         return response.Json.GetProperty("id").GetGuid();
+    }
+
+    /// <summary>
+    /// An administrator makes the project and hands it over: afterwards the given account is its only member and manager.
+    /// </summary>
+    public static async Task<Guid> CreateProjectForAsync(this ApiCaller admin, string manager, string name = "Project", string description = "")
+    {
+        var projectId = await admin.CreateProjectAsync(name, description);
+        var creatorId = (await admin.ListMembersAsync(projectId)).Single().GetProperty("userId").GetGuid();
+        (await admin.TryAddMemberAsync(projectId, manager, "manager")).Expect(HttpStatusCode.Created, "add the manager");
+        (await admin.DeleteAsync(PathOf(projectId, $"/members/{creatorId}"))).Expect(HttpStatusCode.NoContent, "the creator leaves");
+        return projectId;
     }
 
     public static async Task<JsonElement> ReadProjectAsync(this ApiCaller caller, Guid projectId) =>

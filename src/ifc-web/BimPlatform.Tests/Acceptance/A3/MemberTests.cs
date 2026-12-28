@@ -14,7 +14,7 @@ public sealed class MemberTests(ProjectServer server)
         var (owner, manager) = await server.NewUserAsync();
         using var _1 = manager;
         using var root = await server.Accounts.SignInAsRootAsync();
-        var projectId = await manager.CreateProjectAsync();
+        var projectId = await server.CreateProjectAsync(manager);
         // Starts after "user.", the prefix of the manager's name.
         var prefix = AccountServer.NewName("zz") + ".";
         foreach (var end in new[] { "D", "b", "a", "C", "e" })
@@ -36,7 +36,7 @@ public sealed class MemberTests(ProjectServer server)
     {
         var cast = await server.CastAsync();
         var (manager, added, changed) = (cast.ManagerSession, cast.Spare, cast.Target);
-        var projectId = await manager.CreateProjectAsync();
+        var projectId = await server.CreateProjectAsync(manager);
         await manager.AddMemberAsync(projectId, changed, role == "viewer" ? "engineer" : "viewer");
 
         var add = await manager.TryAddMemberAsync(projectId, added.Username.ToUpperInvariant(), role);
@@ -66,7 +66,7 @@ public sealed class MemberTests(ProjectServer server)
     {
         var cast = await server.CastAsync();
         var (manager, member, other) = (cast.ManagerSession, cast.Target, cast.Spare);
-        var projectId = await manager.CreateProjectAsync();
+        var projectId = await server.CreateProjectAsync(manager);
         await manager.AddMemberAsync(projectId, member, "checker");
         var before = await manager.ListRolesAsync(projectId);
 
@@ -89,7 +89,7 @@ public sealed class MemberTests(ProjectServer server)
         var (_, manager) = await server.NewUserAsync();
         using var _1 = manager;
         var member = await server.Accounts.CreateAccountAsync();
-        var projectId = await manager.CreateProjectAsync();
+        var projectId = await server.CreateProjectAsync(manager);
 
         (await manager.PostAsync(ProjectCalls.PathOf(projectId, "/members"), new { username = member.Username })).ExpectFieldError("role", "add");
         await manager.AddMemberAsync(projectId, member, "viewer");
@@ -104,7 +104,7 @@ public sealed class MemberTests(ProjectServer server)
         using var root = await server.Accounts.SignInAsRootAsync();
         var disabled = await AccountServer.CreateAccountAsync(root);
         (await AccountServer.UpdateAsync(root, disabled, false, isDisabled: true)).Expect(HttpStatusCode.OK, "disable");
-        var projectId = await manager.CreateProjectAsync();
+        var projectId = await server.CreateProjectAsync(manager);
         var before = await manager.ListRolesAsync(projectId);
 
         foreach (var username in new[] { AccountServer.NewName("nobody"), disabled.Username, "", "  ", "nul\0name", null })
@@ -121,7 +121,7 @@ public sealed class MemberTests(ProjectServer server)
         var (owner, manager) = await server.NewUserAsync();
         using var _1 = manager;
         var member = await server.Accounts.CreateAccountAsync();
-        var projectId = await manager.CreateProjectAsync();
+        var projectId = await server.CreateProjectAsync(manager);
         await manager.AddMemberAsync(projectId, member, "engineer");
         var before = await manager.ListRolesAsync(projectId);
 
@@ -137,7 +137,7 @@ public sealed class MemberTests(ProjectServer server)
         var (_, manager) = await server.NewUserAsync();
         using var _1 = manager;
         var outsider = await server.Accounts.CreateAccountAsync();
-        var projectId = await manager.CreateProjectAsync();
+        var projectId = await server.CreateProjectAsync(manager);
         var before = await manager.ListRolesAsync(projectId);
 
         foreach (var member in new[] { outsider, outsider with { UserId = Guid.NewGuid() } })
@@ -155,8 +155,8 @@ public sealed class MemberTests(ProjectServer server)
         var (_, manager) = await server.NewUserAsync();
         using var _1 = manager;
         var member = await server.Accounts.CreateAccountAsync();
-        var projectId = await manager.CreateProjectAsync();
-        var other = await manager.CreateProjectAsync();
+        var projectId = await server.CreateProjectAsync(manager);
+        var other = await server.CreateProjectAsync(manager);
         await manager.AddMemberAsync(projectId, member, "engineer");
         await manager.AddMemberAsync(other, member, "checker");
 

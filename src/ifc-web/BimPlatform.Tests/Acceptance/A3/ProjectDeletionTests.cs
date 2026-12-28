@@ -14,14 +14,14 @@ public sealed class ProjectDeletionTests(ProjectServer server)
         var (member, session) = await server.NewUserAsync();
         using var _1 = manager;
         using var _2 = session;
-        var kept = await manager.CreateProjectAsync("Kept");
+        var kept = await server.CreateProjectAsync(manager, "Kept");
         await manager.AddMemberAsync(kept, member, "viewer");
         var keptModel = await ModelClient.CreateAsync(manager, kept);
         var keptVersion = await keptModel.UploadAndReadAsync(UploadBody.Small);
         var rowsBefore = await ProjectRowsAsync();
         var files = StoredFiles.Remember(server.App);
 
-        var deleted = await manager.CreateProjectAsync("Deleted");
+        var deleted = await server.CreateProjectAsync(manager, "Deleted");
         await manager.AddMemberAsync(deleted, member, "engineer");
         await (await ModelClient.CreateAsync(manager, deleted)).UploadAndReadAsync(UploadBody.House);
         files.New.Should().NotBeEmpty("otherwise the check below would prove nothing");

@@ -53,7 +53,7 @@ public sealed class ProjectCast
     /// <summary>A project with the four roles, the target as engineer and one model with one version. An element id is real only when parsed.</summary>
     public async Task<ProjectIds> CreateProjectAsync(bool parsed = false)
     {
-        var projectId = await ManagerSession.CreateProjectAsync();
+        var projectId = await AdminSession.CreateProjectForAsync(Manager.Username);
         foreach (var (account, role) in new[] { (Checker, "checker"), (Engineer, "engineer"), (Viewer, "viewer"), (Target, "engineer") })
             await ManagerSession.AddMemberAsync(projectId, account, role);
         var model = await ModelClient.CreateAsync(ManagerSession, projectId);

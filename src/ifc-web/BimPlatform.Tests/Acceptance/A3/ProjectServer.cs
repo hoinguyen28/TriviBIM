@@ -1,3 +1,4 @@
+using System.Net;
 using BimPlatform.Tests.Support;
 
 namespace BimPlatform.Tests.Acceptance.A3;
@@ -31,11 +32,18 @@ public sealed class ProjectServer : IAsyncLifetime
         return (account, await Accounts.SignInAsync(account));
     }
 
+    /// <summary>A project whose only member is the caller as manager. The caller needs no administrator right.</summary>
+    public async Task<Guid> CreateProjectAsync(ApiCaller manager, string name = "Project", string description = "")
+    {
+        var username = (await manager.MeAsync()).Expect(HttpStatusCode.OK, "setup: who is the manager").Json.GetProperty("username").GetString()!;
+        return await (await _root.Value).CreateProjectForAsync(username, name, description);
+    }
+
     /// <summary>An empty model in a new project of the cast, used by the manager's session.</summary>
     public async Task<ModelClient> NewModelAsync()
     {
         var manager = (await CastAsync()).ManagerSession;
-        return await ModelClient.CreateAsync(manager, await manager.CreateProjectAsync());
+        return await ModelClient.CreateAsync(manager, await CreateProjectAsync(manager));
     }
 
     public async Task<ApiCaller> TokenOfAsync(Account account) =>

@@ -22,7 +22,7 @@ public sealed class MemberRaceTests(ProjectServer server)
         string[] roles = differentRoles ? ["viewer", "engineer", "checker", "manager"] : ["viewer", "viewer", "viewer", "viewer"];
         for (var round = 0; round < Rounds(holdWrites); round++)
         {
-            var projectId = await manager.CreateProjectAsync();
+            var projectId = await server.CreateProjectAsync(manager);
 
             var responses = await RunAsync(holdWrites, owner,
                 roles.Select(role => (Func<Task<ApiResponse>>)(() => manager.TryAddMemberAsync(projectId, member.Username, role))).ToArray());
@@ -50,7 +50,7 @@ public sealed class MemberRaceTests(ProjectServer server)
         var (byFirst, bySecond) = target == "each other" ? (second, first) : (first, second);
         for (var round = 0; round < Rounds(holdWrites); round++)
         {
-            var projectId = await firstSession.CreateProjectAsync();
+            var projectId = await server.CreateProjectAsync(firstSession);
             await firstSession.AddMemberAsync(projectId, second, "manager");
 
             // Both remove, both change, or one of each.

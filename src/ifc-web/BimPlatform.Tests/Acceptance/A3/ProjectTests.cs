@@ -9,22 +9,18 @@ namespace BimPlatform.Tests.Acceptance.A3;
 public sealed class ProjectTests(ProjectServer server)
 {
     [Fact, Trait("Rule", "A3.8"), Trait("Rule", "A3.9")]
-    public async Task A3_8_Every_signed_in_user_creates_a_project_and_becomes_its_manager()
+    public async Task A3_8_Administrator_creates_a_project_and_becomes_its_manager()
     {
-        var (user, session) = await server.NewUserAsync();
+        var (user, session) = await server.NewUserAsync(isAdmin: true);
         using var _1 = session;
-        using var token = await server.TokenOfAsync(user);
 
-        foreach (var caller in new[] { session, token })
-        {
-            var response = await caller.PostAsync("/api/v1/projects", new { name = "  Caf\u00e9  ", description = "Text" });
+        var response = await session.PostAsync("/api/v1/projects", new { name = "  Caf\u00e9  ", description = "Text" });
 
-            var project = response.Expect(HttpStatusCode.Created, "create").Json;
-            ExpectProject(project, "Caf\u00e9", "Text", "manager", modelCount: 0);
-            var projectId = project.GetProperty("id").GetGuid();
-            ExpectProject(await caller.ReadProjectAsync(projectId), "Caf\u00e9", "Text", "manager", modelCount: 0);
-            (await caller.ListRolesAsync(projectId)).Should().Equal(user.Username + " manager");
-        }
+        var project = response.Expect(HttpStatusCode.Created, "create").Json;
+        ExpectProject(project, "Caf\u00e9", "Text", "manager", modelCount: 0);
+        var projectId = project.GetProperty("id").GetGuid();
+        ExpectProject(await session.ReadProjectAsync(projectId), "Caf\u00e9", "Text", "manager", modelCount: 0);
+        (await session.ListRolesAsync(projectId)).Should().Equal(user.Username + " manager");
     }
 
     [Fact, Trait("Rule", "A3.8")]
@@ -43,7 +39,7 @@ public sealed class ProjectTests(ProjectServer server)
         var (member, session) = await server.NewUserAsync();
         using var _1 = manager;
         using var _2 = session;
-        var projectId = await manager.CreateProjectAsync("Counted", "Two models");
+        var projectId = await server.CreateProjectAsync(manager, "Counted", "Two models");
         var model = await ModelClient.CreateAsync(manager, projectId);
         await ModelClient.CreateAsync(manager, projectId);
         foreach (var _ in new[] { 1, 2, 3 })
@@ -64,10 +60,10 @@ public sealed class ProjectTests(ProjectServer server)
         var (member, session) = await server.NewUserAsync();
         using var _1 = manager;
         using var _2 = session;
-        var first = await manager.CreateProjectAsync("b");
-        var second = await session.CreateProjectAsync("c");
-        await manager.CreateProjectAsync("not for the member");
-        var third = await manager.CreateProjectAsync("a");
+        var first = await server.CreateProjectAsync(manager, "b");
+        var second = await server.CreateProjectAsync(session, "c");
+        await server.CreateProjectAsync(manager, "not for the member");
+        var third = await server.CreateProjectAsync(manager, "a");
         await manager.AddMemberAsync(third, member, "viewer");
         await manager.AddMemberAsync(first, member, "engineer");
 
@@ -91,7 +87,7 @@ public sealed class ProjectTests(ProjectServer server)
     {
         var (_, manager) = await server.NewUserAsync();
         using var _1 = manager;
-        var projectId = await manager.CreateProjectAsync("Before", "Before");
+        var projectId = await server.CreateProjectAsync(manager, "Before", "Before");
 
         (await manager.PutAsync(ProjectCalls.PathOf(projectId), new { name = " After ", description = "New" }))
             .Expect(HttpStatusCode.NoContent, "change").Body.Should().BeEmpty();

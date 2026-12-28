@@ -8,6 +8,7 @@ namespace BimPlatform.Tests.Acceptance.A4.RealServer;
 public sealed class RealServerFixture : IAsyncLifetime
 {
     private ServerProcess _process = null!;
+    private string _cookie = "";
 
     public TestApp App { get; private set; } = null!;
     public Uri Address => _process.Address;
@@ -20,24 +21,30 @@ public sealed class RealServerFixture : IAsyncLifetime
         App = await TestApp.CreateAsync();
         await AccountServer.CreateAdminAsync(App, AccountServer.RootName, AccountServer.RootPassword);
         _process = await ServerProcess.StartAsync(App);
-        using var anonymous = new ApiCaller(new HttpClient { BaseAddress = Address });
+        using var anonymous = NewCaller(null, null);
+        _cookie = (await anonymous.PostAsync("/api/v1/auth/login", new { username = AccountServer.RootName, password = AccountServer.RootPassword }))
+            .Expect(HttpStatusCode.OK, "setup: sign in").CookiePairs;
         Token = (await anonymous.PostAsync("/api/v1/auth/token",
                 new { username = AccountServer.RootName, password = AccountServer.RootPassword, deviceName = "test" }))
             .Expect(HttpStatusCode.OK, "setup: get a token").Json.GetProperty("token").GetString()!;
     }
 
     /// <summary>A caller for the present process. After a restart a new one is needed.</summary>
-    public ApiCaller NewCaller()
-    {
-        var client = new HttpClient { BaseAddress = Address };
-        client.DefaultRequestHeaders.TryAddWithoutValidation("Authorization", "Bearer " + Token);
-        return new ApiCaller(client);
-    }
+    public ApiCaller NewCaller() => NewCaller("Authorization", "Bearer " + Token);
 
+    /// <summary>Only a web session can create the project. Its creator is a member, so the token can do the rest.</summary>
     public async Task<ModelClient> NewModelAsync()
     {
-        var caller = NewCaller();
-        return await ModelClient.CreateAsync(caller, await caller.CreateProjectAsync());
+        using var session = NewCaller("Cookie", _cookie);
+        return await ModelClient.CreateAsync(NewCaller(), await session.CreateProjectAsync());
+    }
+
+    // The cookie is only for HTTPS, so a cookie jar would not send it to this address.
+    private ApiCaller NewCaller(string? header, string? value)
+    {
+        var client = new HttpClient(new HttpClientHandler { UseCookies = false }) { BaseAddress = Address };
+        if (header is not null) client.DefaultRequestHeaders.TryAddWithoutValidation(header, value);
+        return new ApiCaller(client);
     }
 
     public async Task KillAndStartAsync()

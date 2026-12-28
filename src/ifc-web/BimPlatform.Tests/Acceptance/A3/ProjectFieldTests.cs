@@ -37,15 +37,16 @@ public sealed class ProjectFieldTests(ProjectServer server)
     [MemberData(nameof(Accepted))]
     public async Task A3_8_Names_and_descriptions_up_to_the_limits_are_stored(string name, string description)
     {
-        var manager = (await server.CastAsync()).ManagerSession;
+        var cast = await server.CastAsync();
+        var (admin, manager) = (cast.AdminSession, cast.ManagerSession);
 
-        var created = await manager.CreateProjectAsync(name, description);
-        var changed = await manager.CreateProjectAsync("Before", "Before");
+        var created = await admin.CreateProjectAsync(name, description);
+        var changed = await server.CreateProjectAsync(manager, "Before", "Before");
         (await manager.PutAsync(ProjectCalls.PathOf(changed), new { name, description })).Expect(HttpStatusCode.NoContent, "change");
 
         foreach (var projectId in new[] { created, changed })
         {
-            var project = await manager.ReadProjectAsync(projectId);
+            var project = await admin.ReadProjectAsync(projectId);
             project.GetProperty("name").GetString().Should().Be(name.Trim());
             project.GetProperty("description").GetString().Should().Be(description);
         }
@@ -55,14 +56,15 @@ public sealed class ProjectFieldTests(ProjectServer server)
     [MemberData(nameof(Refused))]
     public async Task A3_8_Wrong_field_is_422_and_changes_nothing(string field, string? name, string? description)
     {
-        var manager = (await server.CastAsync()).ManagerSession;
-        var projectId = await manager.CreateProjectAsync("Before", "Before");
-        var before = (await manager.GetAsync("/api/v1/projects")).Body;
+        var cast = await server.CastAsync();
+        var (admin, manager) = (cast.AdminSession, cast.ManagerSession);
+        var projectId = await server.CreateProjectAsync(manager, "Before", "Before");
+        var before = (await admin.GetAsync("/api/v1/projects")).Body;
 
-        (await manager.PostAsync("/api/v1/projects", new { name, description })).ExpectFieldError(field, "create");
+        (await admin.PostAsync("/api/v1/projects", new { name, description })).ExpectFieldError(field, "create");
         (await manager.PutAsync(ProjectCalls.PathOf(projectId), new { name, description })).ExpectFieldError(field, "change");
 
-        (await manager.GetAsync("/api/v1/projects")).Body.Should().Be(before);
+        (await admin.GetAsync("/api/v1/projects")).Body.Should().Be(before);
     }
 
     [Theory, Trait("Rule", "A3.8"), Trait("Rule", "A3.9"), Trait("Rule", "A3.11")]
@@ -70,14 +72,15 @@ public sealed class ProjectFieldTests(ProjectServer server)
     [InlineData("""{"name":"Named","description":null}""")]
     public async Task A3_9_Missing_description_is_an_empty_text(string body)
     {
-        var manager = (await server.CastAsync()).ManagerSession;
-        var projectId = await manager.CreateProjectAsync("Before", "Before");
+        var cast = await server.CastAsync();
+        var (admin, manager) = (cast.AdminSession, cast.ManagerSession);
+        var projectId = await server.CreateProjectAsync(manager, "Before", "Before");
 
-        var created = await manager.PostAsync("/api/v1/projects", body);
+        var created = await admin.PostAsync("/api/v1/projects", body);
         (await manager.PutAsync(ProjectCalls.PathOf(projectId), body)).Expect(HttpStatusCode.NoContent, "change");
 
         created.Expect(HttpStatusCode.Created, "create").Json.GetProperty("description").GetString().Should().Be("");
-        (await manager.ReadProjectAsync(projectId)).GetProperty("description").GetString().Should().Be("");
+        (await admin.ReadProjectAsync(projectId)).GetProperty("description").GetString().Should().Be("");
     }
 
     [Theory, Trait("Rule", "A3.8")]
@@ -91,18 +94,19 @@ public sealed class ProjectFieldTests(ProjectServer server)
     [InlineData("", 400, 422)]
     public async Task A3_8_Body_of_the_wrong_form_is_a_client_error(string body, params int[] allowed)
     {
-        var manager = (await server.CastAsync()).ManagerSession;
-        var projectId = await manager.CreateProjectAsync("Before", "Before");
-        var before = (await manager.GetAsync("/api/v1/projects")).Body;
+        var cast = await server.CastAsync();
+        var (admin, manager) = (cast.AdminSession, cast.ManagerSession);
+        var projectId = await server.CreateProjectAsync(manager, "Before", "Before");
+        var before = (await admin.GetAsync("/api/v1/projects")).Body;
 
         foreach (var response in new[]
                  {
-                     await manager.PostAsync("/api/v1/projects", body),
+                     await admin.PostAsync("/api/v1/projects", body),
                      await manager.PutAsync(ProjectCalls.PathOf(projectId), body),
                  })
             ((int)response.Status).Should().BeOneOf(allowed, "{0}", response);
 
-        (await manager.GetAsync("/api/v1/projects")).Body.Should().Be(before);
+        (await admin.GetAsync("/api/v1/projects")).Body.Should().Be(before);
     }
 
     private static string Repeat(string text, int count) => string.Concat(Enumerable.Repeat(text, count));
