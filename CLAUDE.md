@@ -181,6 +181,11 @@ Anything the Revit API can do is written directly with the Revit API, not throug
 - `Nice3point.Revit.Api.RevitAPI` and `RevitAPIUI` are the only exception: they hold Autodesk's own API assemblies, are used at compile time only (`PrivateAssets="all"`) and are not shipped. They let CI and machines without that Revit year build all six shells.
 - A new NuGet package for something the Revit API or .NET does not cover needs the owner's approval first.
 
+## Long Sessions (main rule)
+
+- Save work in progress to `.claude/session-progress.md` before the context reaches 70% of the auto-compact window: what is done, what is in progress and where it stopped, next steps, decisions, running agents. Then go on working; do not stop to report the save.
+- Compaction runs automatically at 70%. Afterwards read that file and continue the unfinished work without waiting, unless it was already waiting for the user's decision.
+
 ## Key Patterns
 
 ### Threading
