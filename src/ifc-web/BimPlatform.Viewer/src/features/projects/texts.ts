@@ -1,0 +1,43 @@
+const vi = {
+  projectsTitle: 'Dự án',
+  projectTitle: 'Dự án',
+  projectName: 'Tên',
+  projectDescription: 'Mô tả',
+  newProject: 'Tạo dự án',
+  editProject: 'Sửa dự án',
+  editProjectNamed: 'Sửa {name}',
+  deleteProjectNamed: 'Xóa {name}',
+  deleteProjectQuestion: 'Xóa dự án "{name}" cùng mọi model và phiên bản bên trong? Không thể khôi phục.',
+  modelCount: 'Số model: {count}',
+  noProjectsAdmin: 'Chưa có dự án nào. Hãy tạo dự án đầu tiên.',
+  noProjectsMember: 'Bạn chưa ở trong dự án nào. Người quản lý dự án phải thêm bạn vào.',
+  projectNameInvalid: 'Hãy nhập tên dự án, tối đa 200 ký tự.',
+  descriptionTooLong: 'Mô tả dài tối đa 1000 ký tự.',
+  roleManager: 'Quản lý',
+  roleChecker: 'Kiểm tra',
+  roleEngineer: 'Kỹ sư',
+  roleViewer: 'Chỉ xem',
+}
+
+const en: Record<keyof typeof vi, string> = {
+  projectsTitle: 'Projects',
+  projectTitle: 'Project',
+  projectName: 'Name',
+  projectDescription: 'Description',
+  newProject: 'New project',
+  editProject: 'Edit project',
+  editProjectNamed: 'Edit {name}',
+  deleteProjectNamed: 'Delete {name}',
+  deleteProjectQuestion: 'Delete the project "{name}" with all its models and versions? This cannot be undone.',
+  modelCount: 'Models: {count}',
+  noProjectsAdmin: 'There are no projects yet. Create the first one.',
+  noProjectsMember: 'You are not in any project yet. A manager of a project must add you.',
+  projectNameInvalid: 'Enter a name of at most 200 characters.',
+  descriptionTooLong: 'The description can have at most 1000 characters.',
+  roleManager: 'Manager',
+  roleChecker: 'Checker',
+  roleEngineer: 'Engineer',
+  roleViewer: 'Viewer',
+}
+
+export default { vi, en }

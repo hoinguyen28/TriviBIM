@@ -1,0 +1,43 @@
+const vi = {
+  statusWaiting: 'Đang chờ',
+  statusReading: 'Đang đọc',
+  statusReady: 'Sẵn sàng',
+  statusFailed: 'Không đọc được',
+  modelTitle: 'Model',
+  modelName: 'Tên',
+  newModel: 'Tạo model',
+  rename: 'Đổi tên',
+  renameModel: 'Đổi tên model',
+  renameNamed: 'Đổi tên {name}',
+  deleteNamed: 'Xóa {name}',
+  deleteModelQuestion: 'Xóa model "{name}" cùng mọi phiên bản của nó? Không thể khôi phục.',
+  versionCount: 'Số phiên bản: {count}',
+  latestVersion: 'Mới nhất: phiên bản {number}',
+  noVersionYet: 'Chưa có phiên bản nào',
+  noModels: 'Dự án chưa có model nào.',
+  modelNameInvalid: 'Hãy nhập tên model, tối đa 200 ký tự.',
+  modelNameTaken: 'Dự án đã có model dùng tên này. Hãy chọn tên khác.',
+}
+
+const en: Record<keyof typeof vi, string> = {
+  statusWaiting: 'Waiting',
+  statusReading: 'Reading',
+  statusReady: 'Ready',
+  statusFailed: 'Failed',
+  modelTitle: 'Model',
+  modelName: 'Name',
+  newModel: 'New model',
+  rename: 'Rename',
+  renameModel: 'Rename model',
+  renameNamed: 'Rename {name}',
+  deleteNamed: 'Delete {name}',
+  deleteModelQuestion: 'Delete the model "{name}" with all its versions? This cannot be undone.',
+  versionCount: 'Versions: {count}',
+  latestVersion: 'Latest: version {number}',
+  noVersionYet: 'No version yet',
+  noModels: 'This project has no models yet.',
+  modelNameInvalid: 'Enter a name of at most 200 characters.',
+  modelNameTaken: 'A model with this name already exists in the project. Choose another name.',
+}
+
+export default { vi, en }

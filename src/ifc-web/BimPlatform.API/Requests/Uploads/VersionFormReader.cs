@@ -23,8 +23,15 @@ public class VersionFormReader(FileReceiver receiver, UploadLimit limit)
     public async Task<VersionForm> ReadAsync(HttpRequest request, CancellationToken ct)
     {
         var parts = new MultipartReader(BoundaryOf(request), request.Body);
+        var maxBodyBytes = Math.Min(limit.MaxFileBytes, long.MaxValue - MaxOverheadBytes) + MaxOverheadBytes;
+        var isTooLarge = request.ContentLength > maxBodyBytes;
         if (request.HttpContext.Features.Get<IHttpMaxRequestBodySizeFeature>() is { IsReadOnly: false } size)
-            size.MaxRequestBodySize = Math.Min(limit.MaxFileBytes, long.MaxValue - MaxOverheadBytes) + MaxOverheadBytes;
+            size.MaxRequestBodySize = isTooLarge ? null : maxBodyBytes;
+        if (isTooLarge)
+        {
+            await SkipRestAsync(request, ct);
+            throw new FileTooLargeException(limit.MaxFileBytes);
+        }
 
         var form = new VersionForm();
         try
@@ -36,7 +43,21 @@ public class VersionFormReader(FileReceiver receiver, UploadLimit limit)
         catch
         {
             form.Dispose();
+            await SkipRestAsync(request, ct);
             throw;
+        }
+    }
+
+    // Browsers read an answer only after they have sent everything; an earlier one looks like a lost connection.
+    private static async Task SkipRestAsync(HttpRequest request, CancellationToken ct)
+    {
+        try
+        {
+            await request.Body.CopyToAsync(Stream.Null, ct);
+        }
+        catch (Exception ex) when (ex is IOException or OperationCanceledException)
+        {
+            // The sender is gone or sends too much: the refusal that follows says what matters.
         }
     }
 
@@ -76,12 +97,13 @@ public class VersionFormReader(FileReceiver receiver, UploadLimit limit)
             ? header.FileNameStar.ToString()
             : HeaderUtilities.RemoveQuotes(header.FileName).ToString().Replace("\\\"", "\"").Replace("%22", "\"");
 
-    // One character more than allowed is enough to see that a note is too long.
+    // Forms send a line break as two characters, but it was typed as one.
+    // One character more than allowed is enough to see that a note is too long, even if all are line breaks.
     private static async Task<string> ReadNoteAsync(Stream body, CancellationToken ct)
     {
         using var reader = new StreamReader(body, Encoding.UTF8, detectEncodingFromByteOrderMarks: false, leaveOpen: true);
-        var text = new char[ModelVersionRules.MaxNoteLength + 1];
-        return new string(text, 0, await reader.ReadBlockAsync(text, ct));
+        var text = new char[2 * ModelVersionRules.MaxNoteLength + 2];
+        return new string(text, 0, await reader.ReadBlockAsync(text, ct)).Replace("\r\n", "\n");
     }
 
     private static string BoundaryOf(HttpRequest request)

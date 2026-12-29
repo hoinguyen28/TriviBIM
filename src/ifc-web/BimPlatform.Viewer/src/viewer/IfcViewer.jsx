@@ -1,13 +1,13 @@
 import { useEffect, useRef, forwardRef, useImperativeHandle } from 'react'
 import { ViewerEngine } from './engine/ViewerEngine'
 import { loadIfcBlob } from './engine/loadModel'
-import { ifcFiles } from '../api/bimApi'
 
 // Callers pass this back to the plan and shadow methods; one model is open at a time.
 const MODEL_ID = 0
 
+/** @type {import('react').ForwardRefExoticComponent<import('./viewerHandle').ViewerProps & import('react').RefAttributes<import('./viewerHandle').ViewerHandle>>} */
 const IfcViewer = forwardRef(function IfcViewer(
-  { ifcFileId, projectId, localFile, onElementPicked, onItemPicked, onLoaded, onProgress, onError },
+  { localFile, onElementPicked, onItemPicked, onLoaded, onProgress, onError },
   ref
 ) {
   const containerRef = useRef(null)
@@ -27,6 +27,7 @@ const IfcViewer = forwardRef(function IfcViewer(
     setDimensionsActive: (active) => engineRef.current?.setMeasuring(active),
     deleteAllDimensions: () => engineRef.current?.deleteMeasurements(),
 
+    selectByGlobalId: (globalId, zoom) => engineRef.current?.selectByGlobalId(globalId, zoom),
     select: (ids) => engineRef.current?.select(ids),
     fit: (ids) => engineRef.current?.fit(ids),
     hideSelected: () => engineRef.current?.hideSelected(),
@@ -50,21 +51,22 @@ const IfcViewer = forwardRef(function IfcViewer(
 
   useEffect(() => {
     const abort = new AbortController()
+    let latestPick = 0
     const engine = new ViewerEngine(containerRef.current, {
       onPick: async (localId) => {
         callbacks.current.onItemPicked?.(localId)
-        if (localId === null || !callbacks.current.onElementPicked) return
-        const globalId = await engine.getGuid(localId)
-        if (globalId) callbacks.current.onElementPicked(globalId)
+        if (!callbacks.current.onElementPicked) return
+        const pick = ++latestPick
+        const globalId = localId === null ? null : await engine.getGuid(localId)
+        if (pick === latestPick && !abort.signal.aborted) callbacks.current.onElementPicked(globalId)
       },
     })
     engineRef.current = engine
 
     const load = async () => {
-      if (!localFile && !ifcFileId) return
+      if (!localFile) return
       try {
-        const blob = localFile ?? await ifcFiles.downloadBlob(projectId, ifcFileId)
-        const { data, fromCache } = await loadIfcBlob(blob, v => callbacks.current.onProgress?.(v), abort.signal)
+        const { data, fromCache } = await loadIfcBlob(localFile, v => callbacks.current.onProgress?.(v), abort.signal)
         await engine.load(data)
         if (!abort.signal.aborted) callbacks.current.onLoaded?.(MODEL_ID, { fromCache })
       } catch (err) {
@@ -80,7 +82,7 @@ const IfcViewer = forwardRef(function IfcViewer(
       engine.dispose()
       if (engineRef.current === engine) engineRef.current = null
     }
-  }, [ifcFileId, projectId, localFile])
+  }, [localFile])
 
   return (
     <div ref={containerRef} style={{ width: '100%', height: '100%', position: 'relative', overflow: 'hidden' }} />

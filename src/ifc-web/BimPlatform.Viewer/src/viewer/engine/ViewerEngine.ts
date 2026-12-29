@@ -42,6 +42,7 @@ export class ViewerEngine {
 
   private model: FragmentsModel | null = null
   private selection: number[] = []
+  private selections = 0
   private hidden = new Set<number>()
   private isolated: number[] | null = null
   private sun: THREE.DirectionalLight | null = null
@@ -105,11 +106,33 @@ export class ViewerEngine {
   // Selection and visibility
 
   async select(ids: number[]): Promise<void> {
-    if (!this.model) return
+    await this.whileOpen(() => this.highlight(ids))
+  }
+
+  private async highlight(ids: number[]): Promise<void> {
+    if (!this.model || this.disposed) return
+    const turn = ++this.selections
     await this.model.resetHighlight()
+    // A later selection has started in the meantime.
+    if (turn !== this.selections || this.disposed) return
     this.selection = ids
     if (ids.length) await this.model.highlight(ids, SELECTION)
     await this.refresh(true)
+  }
+
+  /** Elements without geometry, such as many rooms, select nothing. */
+  async selectByGlobalId(globalId: string | null, zoom: boolean): Promise<void> {
+    await this.whileOpen(() => this.find(globalId, zoom))
+  }
+
+  private async find(globalId: string | null, zoom: boolean): Promise<void> {
+    if (!this.model || this.disposed) return
+    const turn = ++this.selections
+    const [localId] = globalId === null ? [null] : await this.model.getLocalIdsByGuids([globalId])
+    if (turn !== this.selections || this.disposed) return
+    const ids = localId === null || localId === undefined ? [] : [localId]
+    await this.highlight(ids)
+    if (zoom && !this.disposed && ids.length) await this.fit(ids)
   }
 
   async hideSelected(): Promise<void> {
@@ -280,6 +303,15 @@ export class ViewerEngine {
     if (this.clicks) clearTimeout(this.clicks)
     this.measure.dispose()
     this.components.dispose()
+  }
+
+  /** Closing the viewer makes the engine refuse what is still under way. Nobody waits for that any more. */
+  private async whileOpen(work: () => Promise<void>): Promise<void> {
+    try {
+      await work()
+    } catch (error) {
+      if (!this.disposed) throw error
+    }
   }
 
   // Input

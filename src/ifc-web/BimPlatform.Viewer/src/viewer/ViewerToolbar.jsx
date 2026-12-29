@@ -107,6 +107,7 @@ export default function ViewerToolbar({
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               <select
+                aria-label={t('plansPick')}
                 value={currentPlan ?? ''}
                 onChange={e => onGoToPlan(e.target.value)}
                 style={{

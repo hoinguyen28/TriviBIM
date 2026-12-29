@@ -88,8 +88,7 @@ if (app.Environment.IsDevelopment())
 if (!app.Environment.IsDevelopment())
     app.UseWhen(context => context.Request.Path != "/health", branch => branch.UseHttpsRedirection());
 app.UseCors();
-app.UseStaticFiles();
-app.MapFallbackToFile("viewer/{**path:nonfile}", "viewer/index.html");
+app.UseViewerPages();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseMiddleware<CsrfMiddleware>();

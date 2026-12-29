@@ -323,6 +323,7 @@ jobs:
           cache-dependency-path: src/ifc-web/BimPlatform.Viewer/package-lock.json
 
       - run: npm ci
+      - run: npm run lint -- --max-warnings 0
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
@@ -348,11 +349,62 @@ jobs:
       - name: Test
         run: dotnet test src/ifc-web/BimPlatform.Tests -c Release --no-build --blame-hang-timeout 3m
 
+  ifc-browser:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    name: ifc-browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: src/ifc-web/BimPlatform.E2E
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.404
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            src/ifc-web/BimPlatform.Viewer/package-lock.json
+            src/ifc-web/BimPlatform.E2E/package-lock.json
+
+      # The tests start their own cluster; the image brings an older version.
+      - name: Install PostgreSQL 18
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-18
+
+      - run: npm ci --prefix ../BimPlatform.Viewer
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build:app
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+        env:
+          BIMPLATFORM_E2E_PG_BIN: /usr/lib/postgresql/18/bin
+
+      - name: Upload the report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: ifc-browser-report
+          path: src/ifc-web/BimPlatform.E2E/report/
+          retention-days: 14
+
   # The one required check for main: green when every job passed or was skipped for a docs-only PR.
   ci-ok:
     name: ci-ok
     if: always()
-    needs: [changes, public-tree, installer, plugin, server, client-setup, tests, toast-wpf, ifc-viewer, ifc-server]
+    needs: [changes, public-tree, installer, plugin, server, client-setup, tests, toast-wpf, ifc-viewer, ifc-server, ifc-browser]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

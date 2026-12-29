@@ -32,10 +32,10 @@ export default function ModelTree({ nodes, selectedKey, reveal, onSelect, onZoom
         onChange={(e) => setQuery(e.target.value)}
         placeholder={t('search')}
         aria-label={t('search')}
-        style={{ margin: 8, padding: '5px 8px', fontSize: 12, borderRadius: 4, border: '1px solid #4b5563', background: '#374151', color: '#e5e5e5' }}
+        style={{ margin: 8, width: 'auto' }}
       />
       <div role="tree" aria-label={t('tree')} style={{ overflow: 'auto', flex: 1, paddingBottom: 8 }}>
-        {shown.length === 0 && <div style={{ padding: 12, fontSize: 12, color: '#9ca3af' }}>{t('noResults')}</div>}
+        {shown.length === 0 && <p className="empty">{t('noResults')}</p>}
         <Level
           nodes={shown} depth={0} toggled={toggled} searching={query.trim() !== ''} selectedKey={selectedKey}
           onToggle={(key, open) => setToggled((state) => ({ ...state, [key]: open }))}
@@ -67,7 +67,8 @@ function Level({ nodes, ...props }: LevelProps) {
       {nodes.length > count && (
         <button
           onClick={() => setLimit(count + PAGE)}
-          style={{ marginLeft: 12 + props.depth * 14, background: 'none', border: 'none', color: '#60a5fa', fontSize: 12, cursor: 'pointer', padding: '4px 0' }}
+          className="link"
+          style={{ marginLeft: 12 + props.depth * 14, padding: '4px 0' }}
         >
           + {nodes.length - count}
         </button>
@@ -106,19 +107,20 @@ function Row({ node, ...props }: Omit<LevelProps, 'nodes'> & { node: TreeNode })
         }}
         style={{
           display: 'flex', alignItems: 'center', gap: 4, padding: '3px 8px', paddingLeft: 4 + depth * 14,
-          fontSize: 12, cursor: 'pointer', whiteSpace: 'nowrap', background: selected ? '#1d4ed8' : 'transparent',
+          fontSize: 13, cursor: 'pointer', whiteSpace: 'nowrap',
+          background: selected ? 'var(--accent)' : 'transparent', color: selected ? 'var(--on-accent)' : 'inherit',
         }}
       >
         <span
           aria-hidden
           onClick={(e) => { e.stopPropagation(); if (hasChildren) onToggle(node.key, !open) }}
           onDoubleClick={(e) => e.stopPropagation()}
-          style={{ width: 16, textAlign: 'center', color: '#9ca3af', flexShrink: 0 }}
+          style={{ width: 16, textAlign: 'center', flexShrink: 0 }}
         >
           {hasChildren ? (open ? '▾' : '▸') : ''}
         </span>
         <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{node.label}</span>
-        {hasChildren && node.localId === null && <span style={{ color: '#9ca3af' }}>({node.children.length})</span>}
+        {hasChildren && node.localId === null && <span>({node.children.length})</span>}
       </div>
       {hasChildren && open && <Level {...props} nodes={node.children} depth={depth + 1} />}
     </>
